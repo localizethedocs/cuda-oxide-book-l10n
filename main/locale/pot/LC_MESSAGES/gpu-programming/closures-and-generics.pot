@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-21 14:41+0000\n"
+"POT-Creation-Date: 2026-12-07 21:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,51 +73,53 @@ msgid ""
 "as 32 lowercase hex characters:"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:40
 msgid "Instantiation"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:40
 msgid "PTX entry point name"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:40
 msgid "`vecadd` (non-generic)"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:42
 msgid "`vecadd`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:42
 msgid "`scale::<f32>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:43
+#: ../../../gpu-programming/closures-and-generics.md:44
 msgid "`scale_TID_<hex32>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:43
 msgid "`scale::<MyType>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:44
 msgid "`tile::<4>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:45
+#: ../../../gpu-programming/closures-and-generics.md:46
 msgid "`tile_TID_<hex32>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:45
 msgid "`tile::<8>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:46
 msgid "`map::<f32, _>` (closure)"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:47
 msgid "`map_TID_<hex32>`"
 msgstr ""
 
@@ -150,7 +152,7 @@ msgstr ""
 
 #: ../../../gpu-programming/closures-and-generics.md:65
 msgid ""
-"use cuda_core::simt::LaunchConfig;\n"
+"use cuda_core::LaunchConfig;\n"
 "\n"
 "// SAFETY: config is 1D and both buffers cover every launched index.\n"
 "unsafe {\n"
@@ -182,9 +184,6 @@ msgstr ""
 
 #: ../../../gpu-programming/closures-and-generics.md:89
 msgid ""
-"#![feature(generic_const_exprs)]\n"
-"#![allow(incomplete_features)]\n"
-"\n"
 "use cuda_core::LaunchConfig1D;\n"
 "use cuda_device::{DisjointSlice, cuda_module, kernel, launch_bounds, "
 "launch_contract, thread};\n"
@@ -244,17 +243,17 @@ msgid ""
 "    .expect(\"launch Wide kernel\");\n"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:151
+#: ../../../gpu-programming/closures-and-generics.md:148
 msgid ""
 "`Small` and `Wide` produce separate PTX kernels. The policy is not a kernel "
 "argument, and the GPU does not choose a policy at runtime."
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:154
+#: ../../../gpu-programming/closures-and-generics.md:151
 msgid "A policy can also carry metadata-only descriptions:"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:156
+#: ../../../gpu-programming/closures-and-generics.md:153
 msgid ""
 "use cuda_device::config::{Atom, AtomKind, Block, Global, RowMajor, Shape1, "
 "Thread, Tile};\n"
@@ -266,7 +265,7 @@ msgid ""
 "type ElementOp = Atom<Rotate, Shape1<1>, Thread>;\n"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:166
+#: ../../../gpu-programming/closures-and-generics.md:163
 msgid ""
 "`BlockTile` describes 1,024 row-major global-memory elements handled by a "
 "block. `ElementOp` names a one-element operation handled by a thread; a "
@@ -274,7 +273,7 @@ msgid ""
 "calculates an address, or runs an operation."
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:171
+#: ../../../gpu-programming/closures-and-generics.md:168
 msgid ""
 "`MAX_THREADS` is a maximum, not an exact block size. The prepared launch for "
 "`Small` accepts at most 64 threads per block; `Wide` accepts at most 256. "
@@ -282,17 +281,20 @@ msgid ""
 "exact. `MIN_BLOCKS` is a compiler occupancy hint, not a requested grid size."
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:176
+#: ../../../gpu-programming/closures-and-generics.md:173
 msgid ""
 "`UNROLL = 4` groups four loop iterations. It does not stop the loop after "
 "four iterations, and remaining iterations are still handled."
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:179
+#: ../../../gpu-programming/closures-and-generics.md:176
 msgid ""
-"Generic policy expressions currently need Rust's `generic_const_exprs` "
-"feature. Other named constants used in a contracted `launch_bounds` maximum "
-"must be visible at module scope."
+"Policy expressions are evaluated for every specialization, and an invalid "
+"value (a zero maximum, an unroll factor of 1) fails compilation for the "
+"specialization that has it. Host code can be generic over the policy too: "
+"`fn launch<P: TransformPolicy>(module: &kernels::LoadedModule)` can call "
+"`module.prepare_transform::<P>(...)`. Other named constants used in a "
+"contracted `launch_bounds` maximum must be visible at module scope."
 msgstr ""
 
 #: ../../../gpu-programming/closures-and-generics.md:183
@@ -387,8 +389,8 @@ msgstr ""
 msgid ""
 "The closure passes through the launch as one value -- not as a list of "
 "captured fields. The launcher pushes a single driver argument (the whole "
-"closure struct, captures and all), and the kernel receives it as one byval `."
-"param`:"
+"closure struct, captures and all), and the kernel receives it as one byval "
+"`.param`:"
 msgstr ""
 
 #: ../../../gpu-programming/closures-and-generics.md:251
@@ -414,9 +416,9 @@ msgstr ""
 
 #: ../../../gpu-programming/closures-and-generics.md:268
 msgid ""
-"A closure with no captures is a zero-sized type -- the backend drops the `."
-"param` entirely, and the host launcher knows to skip it so the packet stays "
-"aligned."
+"A closure with no captures is a zero-sized type -- the backend drops the "
+"`.param` entirely, and the host launcher knows to skip it so the packet "
+"stays aligned."
 msgstr ""
 
 #: ../../../gpu-programming/closures-and-generics.md:272
@@ -431,27 +433,27 @@ msgid ""
 "`Fn` signature -- produce two distinct entry points:"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:279
 msgid "Closure"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:279
 msgid "PTX entry point"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:279
 msgid "`move |x| x * factor` (one capture)"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:281
 msgid "`map_TID_<hex_a>`"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:281
 msgid "`move |x| x + offset` (one capture)"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:282
 msgid "`map_TID_<hex_b>`"
 msgstr ""
 
@@ -524,43 +526,43 @@ msgstr ""
 msgid "When to use which"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:317
 msgid "Scenario"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:317
 msgid "Use"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:317
 msgid "Small scalar captures (numbers, booleans)"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:317
 msgid "`move` (zero-copy overhead)"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:319
 msgid "Large struct captures"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:319
 msgid "`move` if the kernel reads it many times; HMM if rarely accessed"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:320
 msgid "Prototyping"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:320
 msgid "Either works; `move` is more portable"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:321
 msgid "Shared mutable state between host and device"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:0
+#: ../../../gpu-programming/closures-and-generics.md:321
 msgid "Reference (HMM) -- but beware synchronization"
 msgstr ""
 
@@ -594,29 +596,30 @@ msgid ""
 "        clamped * clamped\n"
 "    };\n"
 "\n"
+"    let i = idx.get();\n"
 "    if let Some(out_elem) = out.get_mut(idx) {\n"
-"        *out_elem = transform(input[idx.get()]);\n"
+"        *out_elem = transform(input[i]);\n"
 "    }\n"
 "}\n"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:351
+#: ../../../gpu-programming/closures-and-generics.md:352
 msgid ""
 "In-kernel closures are inlined by the compiler and have zero overhead. They "
 "are useful for factoring logic within a kernel without introducing a "
 "separate device function."
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:355
+#: ../../../gpu-programming/closures-and-generics.md:356
 msgid "Cross-crate kernels"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:357
+#: ../../../gpu-programming/closures-and-generics.md:358
 msgid ""
 "Kernels can be defined in a library crate and launched from a binary crate:"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:359
+#: ../../../gpu-programming/closures-and-generics.md:360
 msgid ""
 "// In lib crate `my_kernels`:\n"
 "use cuda_device::{DisjointSlice, cuda_module, kernel, thread};\n"
@@ -636,7 +639,7 @@ msgid ""
 "}\n"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:378
+#: ../../../gpu-programming/closures-and-generics.md:379
 msgid ""
 "// In binary crate:\n"
 "use my_kernels::kernels;\n"
@@ -647,14 +650,14 @@ msgid ""
 "    .expect(\"Launch failed\");\n"
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:388
+#: ../../../gpu-programming/closures-and-generics.md:389
 msgid ""
 "The compiler handles cross-crate kernel discovery through the marker traits "
 "generated by `#[kernel]`. The typed module resolves the PTX name at compile "
 "time and caches the loaded function handle."
 msgstr ""
 
-#: ../../../gpu-programming/closures-and-generics.md:393
+#: ../../../gpu-programming/closures-and-generics.md:394
 msgid ""
 "For generic cross-crate kernels, the monomorphization happens in the "
 "**calling** crate (where the concrete type is known), so the PTX is "
