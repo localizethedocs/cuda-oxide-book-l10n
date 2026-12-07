@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-16 04:35+0000\n"
+"POT-Creation-Date: 2026-12-07 21:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,25 +35,27 @@ msgstr ""
 
 #: ../../../advanced/matrix-multiply-accelerators.md:12
 msgid ""
-"cuda-oxide provides access to two generations of matrix accelerators: "
-"**WGMMA** on Hopper (SM 90) and **tcgen05** on Blackwell (SM 100). This "
-"chapter covers both, their programming models, and how they connect to the "
-"TMA and barrier machinery from the previous chapters."
+"cuda-oxide provides three matrix accelerator programming models: warp-level "
+"**mma.sync** through `cuda_device::wmma`, **WGMMA** on Hopper (SM 90), and "
+"**tcgen05** on datacenter Blackwell (SM 100a). Consumer and workstation "
+"Blackwell GPUs (SM 12x, such as SM 120) use the warp-level `wmma` API rather "
+"than tcgen05. This chapter explains the programming models and how the newer "
+"accelerators connect to TMA and barriers."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:18
+#: ../../../advanced/matrix-multiply-accelerators.md:20
 msgid ""
-"[CUDA Programming Guide — Warpgroup Level Matrix Operations](https://docs."
-"nvidia.com/cuda/cuda-programming-guide/#warpgroup-level-matrix-operations) "
-"for the hardware specification of WGMMA shapes, element types, and "
-"synchronization requirements."
+"[CUDA Programming Guide — Warpgroup Level Matrix Operations](https://"
+"docs.nvidia.com/cuda/cuda-programming-guide/#warpgroup-level-matrix-"
+"operations) for the hardware specification of WGMMA shapes, element types, "
+"and synchronization requirements."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:25
+#: ../../../advanced/matrix-multiply-accelerators.md:27
 msgid "The big picture"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:31
+#: ../../../advanced/matrix-multiply-accelerators.md:33
 msgid ""
 "Data paths for Hopper WGMMA and Blackwell tcgen05. Both read operands from "
 "shared memory via descriptors. WGMMA accumulates into per-thread registers "
@@ -61,7 +63,7 @@ msgid ""
 "(TMEM), issued by a single thread."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:37
+#: ../../../advanced/matrix-multiply-accelerators.md:39
 msgid ""
 "The evolution across generations follows a clear trend: operands move closer "
 "to the compute units, the issuing scope widens, and the programmer writes "
@@ -69,11 +71,64 @@ msgid ""
 "generation-specific APIs rather than a one-size-fits-all abstraction."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:44
+#: ../../../advanced/matrix-multiply-accelerators.md:46
+msgid "Warp-level MMA (SM 75+, including SM 12x)"
+msgstr ""
+
+#: ../../../advanced/matrix-multiply-accelerators.md:48
+msgid ""
+"The `cuda_device::wmma` module exposes warp-synchronous `mma.sync` "
+"instructions alongside `ldmatrix` and `movmatrix`. All 32 lanes of a warp "
+"execute the same instruction with register-distributed operand and "
+"accumulator fragments, requiring neither warpgroup descriptors nor Tensor "
+"Memory (TMEM)."
+msgstr ""
+
+#: ../../../advanced/matrix-multiply-accelerators.md:54
+msgid ""
+"Consumer and workstation Blackwell GPUs (`sm_120a` and GB10 `sm_121a`) use "
+"this warp-level path rather than `tcgen05`, including both Ampere-era shapes "
+"(`mma_m16n8k16_f32_f16`, `mma_m16n8k16_f32_bf16`, `mma_m16n8k16_s32_s8` on "
+"SM 80+) and SM 12x block-scaled FP8/FP6/FP4 shapes "
+"(`mma_m16n8k64_mxf8f6f4_f32_*`, `mma_m16n8k64_mxf4_f32`). Higher-level tiled "
+"SM 12x kernels can also be written with [`cute-rs`](../cute/overview.md)."
+msgstr ""
+
+#: ../../../advanced/matrix-multiply-accelerators.md:61
+#: ../../../advanced/matrix-multiply-accelerators.md:113
+msgid "cuda-oxide API sketch"
+msgstr ""
+
+#: ../../../advanced/matrix-multiply-accelerators.md:63
+msgid ""
+"use cuda_device::wmma::{ldmatrix_x2_trans, ldmatrix_x4, "
+"mma_m16n8k16_f32_f16};\n"
+"\n"
+"// Load a 16x16 FP16 A tile (4 u32 regs/lane) and 16x8 FP16 B tile (2 u32 "
+"regs/lane)\n"
+"let a_frag: [u32; 4] = unsafe { ldmatrix_x4(smem_a_row_ptr) };\n"
+"let b_frag: [u32; 2] = unsafe { ldmatrix_x2_trans(smem_b_col_ptr) };\n"
+"\n"
+"// Accumulate a 16x8x16 tile across all 32 lanes (4 f32 accumulators/lane)\n"
+"let acc: [f32; 4] = unsafe { mma_m16n8k16_f32_f16([0.0; 4], a_frag, "
+"b_frag) };\n"
+msgstr ""
+
+#: ../../../advanced/matrix-multiply-accelerators.md:74
+msgid ""
+"`ldmatrix` converges the warp but is not a memory fence: synchronize shared "
+"memory writes before loading, and keep all 32 lanes participating in both "
+"`ldmatrix` and `mma_*`. See the [PTX MMA fragment layouts](https://"
+"docs.nvidia.com/cuda/parallel-thread-execution/#warp-level-matrix-"
+"instructions-mma) and `crates/cuda-device/src/wmma.rs` for lane-to-element "
+"mappings and safety contracts."
+msgstr ""
+
+#: ../../../advanced/matrix-multiply-accelerators.md:82
 msgid "WGMMA — Hopper (SM 90)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:46
+#: ../../../advanced/matrix-multiply-accelerators.md:84
 msgid ""
 "WGMMA (**W**arp**G**roup **M**atrix **M**ultiply-**A**ccumulate) is a "
 "**warpgroup-collective** operation: 4 warps (128 threads) cooperate to "
@@ -81,93 +136,89 @@ msgid ""
 "descriptors, and the result accumulates into per-thread registers."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:51
+#: ../../../advanced/matrix-multiply-accelerators.md:89
 msgid "The programming model"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:53
+#: ../../../advanced/matrix-multiply-accelerators.md:91
 msgid ""
 "**TMA loads** tiles of A and B into shared memory (see [Tensor Memory "
 "Accelerator](tensor-memory-accelerator.md))."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:55
+#: ../../../advanced/matrix-multiply-accelerators.md:93
 msgid ""
 "**SMEM descriptors** encode the base address, stride, and swizzle mode for "
 "each operand."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:57
+#: ../../../advanced/matrix-multiply-accelerators.md:95
 msgid ""
 "**WGMMA instructions** consume the descriptors and produce the accumulator "
 "update. The instruction is async — it commits to a barrier."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:59
+#: ../../../advanced/matrix-multiply-accelerators.md:97
 msgid ""
 "**Barrier wait** ensures the MMA has completed before reading the "
 "accumulator."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:62
+#: ../../../advanced/matrix-multiply-accelerators.md:100
 msgid "Hardware-supported shapes"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:64
+#: ../../../advanced/matrix-multiply-accelerators.md:102
 msgid ""
 "WGMMA always has M=64 (rows), with N and K depending on the element type:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "Element type"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "K"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "N options"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "f16, bf16"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "16"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "64, 128, 256"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "tf32"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:27
+#: ../../../advanced/matrix-multiply-accelerators.md:104
 msgid "8"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:71
+#: ../../../advanced/matrix-multiply-accelerators.md:109
 msgid ""
 "Each instruction computes a 64×N×K tile. For larger K dimensions, you issue "
 "multiple WGMMA instructions in a loop, accumulating into the same register "
 "tile."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:75
-msgid "cuda-oxide API sketch"
-msgstr ""
-
-#: ../../../advanced/matrix-multiply-accelerators.md:77
+#: ../../../advanced/matrix-multiply-accelerators.md:115
 msgid ""
 "cuda-oxide exposes WGMMA through low-level intrinsics that map directly to "
 "the hardware instructions. A typical usage pattern:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:80
+#: ../../../advanced/matrix-multiply-accelerators.md:118
 msgid ""
 "use cuda_device::wgmma::{\n"
 "    make_smem_desc, wgmma_commit_group, wgmma_fence, "
@@ -193,13 +244,13 @@ msgid ""
 "// `acc` is now safe to observe.\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:104
+#: ../../../advanced/matrix-multiply-accelerators.md:142
 msgid ""
 "The BF16 m64n128 full-drain variant uses the same synchronization contract "
 "but a 64-value per-thread accumulator:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:107
+#: ../../../advanced/matrix-multiply-accelerators.md:145
 msgid ""
 "use cuda_device::wgmma::wgmma_mma_m64n128k16_f32_bf16;\n"
 "\n"
@@ -212,29 +263,30 @@ msgid ""
 "}\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:119
+#: ../../../advanced/matrix-multiply-accelerators.md:157
 msgid ""
 "For TF32, use `wgmma_mma_m64n64k8_f32_tf32`. The K=16 TF32 compatibility "
 "entry point remains unsupported because Hopper's TF32 WGMMA hardware shape "
 "uses K=8."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:123
+#: ../../../advanced/matrix-multiply-accelerators.md:161
 msgid "Current cuda-oxide WGMMA lowering"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:125
+#: ../../../advanced/matrix-multiply-accelerators.md:163
 msgid ""
 "The compiler supports `m64n64k16.f32.bf16.bf16` across three conservative "
 "lowering shapes, `m64n64k16.f32.f16.f16` for canonical linear full-drain and "
 "counted K-loop regions, `m64n64k8.f32.tf32.tf32` for canonical linear full-"
-"drain regions only, and `m64n128k16.f32.bf16.bf16` for canonical linear full-"
-"drain regions. In every accepted case, the entire asynchronous accumulator "
-"lifetime stays inside one convergent inline-PTX statement so LLVM cannot "
-"insert a spill boundary while a WGMMA group is pending."
+"drain regions only, and `m64n128k16.f32.bf16.bf16` and "
+"`m64n128k16.f32.f16.f16` for canonical linear full-drain regions. In every "
+"accepted case, the entire asynchronous accumulator lifetime stays inside one "
+"convergent inline-PTX statement so LLVM cannot insert a spill boundary while "
+"a WGMMA group is pending."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:133
+#: ../../../advanced/matrix-multiply-accelerators.md:172
 msgid ""
 "**m64n64 linear full drain.** A canonical `[[f32; 8]; 4]` accumulator is "
 "loaded into 32 SSA `f32` values before the WGMMA region and stored once "
@@ -244,18 +296,20 @@ msgid ""
 "fallback."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:139
+#: ../../../advanced/matrix-multiply-accelerators.md:178
 msgid ""
-"**m64n128 BF16 linear full drain.** A canonical `[[f32; 8]; 8]` accumulator "
-"is carried as 64 tied SSA `f32` values through one or more homogeneous "
-"`m64n128k16.f32.bf16.bf16` instructions, one commit, and a final "
-"`wait_group<0>`. Accumulator element addresses are recomputed after the "
+"**m64n128 BF16 and F16 linear full drain.** A canonical `[[f32; 8]; 8]` "
+"accumulator is carried as 64 tied SSA `f32` values through one or more "
+"homogeneous `m64n128k16.f32.bf16.bf16` or `m64n128k16.f32.f16.f16` "
+"instructions, one commit, and a final `wait_group<0>`. The F16 form uses the "
+"same accumulator layout and immediate controls as BF16; only the input "
+"element type changes. Accumulator element addresses are recomputed after the "
 "fused inline-PTX scope instead of being kept live across it. This shape has "
 "no pointer-form fallback, counted-loop lowering, or partial-wait pipeline "
 "lowering."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:146
+#: ../../../advanced/matrix-multiply-accelerators.md:187
 msgid ""
 "**Canonical counted K-loop.** For a compile-time counted BF16 or F16 m64n64 "
 "loop with one MMA per iteration and affine `u64` descriptor recurrences, "
@@ -265,7 +319,7 @@ msgid ""
 "than round-tripped every iteration."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:153
+#: ../../../advanced/matrix-multiply-accelerators.md:194
 msgid ""
 "**Static partial-wait pipeline.** A BF16 m64n64 `wait_group<N>` with `N > 0` "
 "uses `N + 1` independent accumulator slots. Groups are committed separately "
@@ -273,7 +327,7 @@ msgid ""
 "oldest slot safe. For example, two groups can remain overlapped with:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:158
+#: ../../../advanced/matrix-multiply-accelerators.md:199
 msgid ""
 "wgmma_fence\n"
 "mma acc0\n"
@@ -284,14 +338,14 @@ msgid ""
 "wait_group<0>\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:168
+#: ../../../advanced/matrix-multiply-accelerators.md:209
 msgid ""
 "Longer pipelines repeat the slot schedule and partial wait before reusing an "
 "accumulator. A final `wait_group<0>` is mandatory before any accumulator "
 "value escapes the fused region."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:172
+#: ../../../advanced/matrix-multiply-accelerators.md:213
 msgid ""
 "Selection is intentionally fail-closed. Dynamic partial waits, unsupported "
 "control flow, malformed accumulator schedules, F16 partial-wait shapes, TF32 "
@@ -301,7 +355,7 @@ msgid ""
 "accumulator to LLVM."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:180
+#: ../../../advanced/matrix-multiply-accelerators.md:221
 msgid ""
 "WGMMA is often paired with a **multi-stage pipeline**: while the tensor "
 "cores process tile *k*, TMA loads tile *k+1* into a second shared memory "
@@ -309,46 +363,46 @@ msgid ""
 "data movement and computation."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:188
+#: ../../../advanced/matrix-multiply-accelerators.md:229
 msgid "tcgen05 — Blackwell (SM 100)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:190
+#: ../../../advanced/matrix-multiply-accelerators.md:231
 msgid ""
 "Blackwell introduces a fundamentally different matrix accelerator: "
 "**tcgen05**. The key innovations are:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:193
+#: ../../../advanced/matrix-multiply-accelerators.md:234
 msgid ""
 "**Single-thread issue.** Instead of a warpgroup-collective instruction, one "
 "thread issues the MMA. The hardware distributes work internally."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:195
+#: ../../../advanced/matrix-multiply-accelerators.md:236
 msgid ""
 "**Tensor Memory (TMEM).** A dedicated on-chip memory for accumulators, "
 "separate from the register file. TMEM is larger and has different access "
 "characteristics than registers."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:198
+#: ../../../advanced/matrix-multiply-accelerators.md:239
 msgid ""
 "**Larger tiles.** tcgen05 supports shapes up to 256×256, vs WGMMA's 64×256."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:201
+#: ../../../advanced/matrix-multiply-accelerators.md:242
 msgid "TMEM — Tensor Memory"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:203
+#: ../../../advanced/matrix-multiply-accelerators.md:244
 msgid ""
 "TMEM is a new tier in the memory hierarchy, sitting alongside the register "
 "file but dedicated to matrix accumulation. It must be explicitly allocated "
 "and deallocated:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:207
+#: ../../../advanced/matrix-multiply-accelerators.md:248
 msgid ""
 "use cuda_device::SharedArray;\n"
 "use cuda_device::tcgen05::{TmemGuard, TmemReady, TmemUninit};\n"
@@ -367,7 +421,7 @@ msgid ""
 "unsafe { tmem.dealloc(); }\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:225
+#: ../../../advanced/matrix-multiply-accelerators.md:266
 msgid ""
 "`TmemGuard` uses typestates: `TmemUninit` → `alloc()` → `TmemReady` → "
 "`dealloc()` → `TmemDeallocated`. The type system prevents using TMEM before "
@@ -375,73 +429,73 @@ msgid ""
 "resources and fault."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:230
+#: ../../../advanced/matrix-multiply-accelerators.md:271
 msgid ""
 "The `N_COLS` const parameter determines the TMEM tile width. Common "
 "configurations:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "`N_COLS`"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "TMEM per warp"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Use case"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "64"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Smallest allocation"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Narrow tiles"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "128"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Default"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Standard GEMM tiles"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "256"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Maximum"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:179
+#: ../../../advanced/matrix-multiply-accelerators.md:274
 msgid "Wide tiles, higher throughput"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:239
+#: ../../../advanced/matrix-multiply-accelerators.md:280
 msgid "Instruction and SMEM descriptors"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:241
+#: ../../../advanced/matrix-multiply-accelerators.md:282
 msgid "tcgen05 uses two descriptors per MMA instruction:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:243
+#: ../../../advanced/matrix-multiply-accelerators.md:284
 msgid "**Instruction descriptor** — encodes the MMA configuration:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:245
+#: ../../../advanced/matrix-multiply-accelerators.md:286
 msgid ""
 "use cuda_device::tcgen05::{Tcgen05ElementType, Tcgen05InstructionDescriptor, "
 "Tcgen05MmaShape};\n"
@@ -453,11 +507,11 @@ msgid ""
 "    .build();\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:255
+#: ../../../advanced/matrix-multiply-accelerators.md:296
 msgid "**SMEM descriptor** — points to the operand tile in shared memory:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:257
+#: ../../../advanced/matrix-multiply-accelerators.md:298
 msgid ""
 "use cuda_device::tcgen05::{Tcgen05SmemDescriptor, Tcgen05SwizzleMode};\n"
 "\n"
@@ -469,16 +523,16 @@ msgid ""
 ");\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:268
+#: ../../../advanced/matrix-multiply-accelerators.md:309
 msgid "Issuing MMA"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:270
+#: ../../../advanced/matrix-multiply-accelerators.md:311
 msgid ""
 "One thread issues the MMA instruction, then all threads wait on a barrier:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:273
+#: ../../../advanced/matrix-multiply-accelerators.md:314
 msgid ""
 "use cuda_device::tcgen05::{tcgen05_commit, tcgen05_mma_f16};\n"
 "\n"
@@ -499,18 +553,18 @@ msgid ""
 "mma_barrier.wait(token);\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:293
+#: ../../../advanced/matrix-multiply-accelerators.md:334
 msgid "Epilog — reading results from TMEM"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:295
+#: ../../../advanced/matrix-multiply-accelerators.md:336
 msgid ""
 "After the MMA loop, the accumulator lives in TMEM. To move it to shared "
 "memory (for a subsequent TMA store to global), you load from TMEM into "
 "registers and then use `stmatrix` to write to shared memory:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:299
+#: ../../../advanced/matrix-multiply-accelerators.md:340
 msgid ""
 "use cuda_device::convert::cvt_bf16x2_f32;\n"
 "use cuda_device::tcgen05::{\n"
@@ -533,163 +587,164 @@ msgid ""
 "}\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:319
+#: ../../../advanced/matrix-multiply-accelerators.md:360
 msgid ""
 "`stmatrix` is a warp-collective operation — all 32 threads participate, each "
 "contributing its register slice to form the shared memory tile."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:322
+#: ../../../advanced/matrix-multiply-accelerators.md:363
 msgid "CTA-group-2 (CG2)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:324
+#: ../../../advanced/matrix-multiply-accelerators.md:365
 msgid ""
 "Blackwell also supports **CG2 mode**, where two CTAs (from a cluster) issue "
 "MMA instructions that are coordinated as a pair. This doubles the effective "
 "tile width and requires the `_cg2` API variants:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:328
+#: ../../../advanced/matrix-multiply-accelerators.md:369
 msgid "use cuda_device::tcgen05::{tcgen05_alloc_cg2, tcgen05_mma_f16_cg2};\n"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:332
+#: ../../../advanced/matrix-multiply-accelerators.md:373
 msgid "CG2 and CG1 (standard) must not be mixed in the same kernel."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:335
+#: ../../../advanced/matrix-multiply-accelerators.md:376
 msgid ""
 "tcgen05 is only available on **Blackwell datacenter** GPUs (SM 100a). "
-"Consumer Blackwell (SM 120) uses the older `mma.sync` instruction set. Check "
-"the target architecture before reaching for the tcgen05 API."
+"Consumer and workstation Blackwell (SM 12x) use `mma.sync` through "
+"`cuda_device::wmma`. Check the target architecture before reaching for the "
+"tcgen05 API."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:342
+#: ../../../advanced/matrix-multiply-accelerators.md:384
 msgid "Choosing the right accelerator"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Feature"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "WGMMA (Hopper)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "tcgen05 (Blackwell DC)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
-msgid "mma.sync (Ampere/consumer)"
+#: ../../../advanced/matrix-multiply-accelerators.md:386
+msgid "mma.sync (including SM 12x)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Issue model"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Warpgroup (128 threads)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Single thread"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Warp (32 threads)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Accumulator"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Registers"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "TMEM (dedicated)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Max tile (M×N)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "64×256"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "256×256"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "16×8"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Async execution"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Yes (commit+barrier)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Synchronous"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "TMA integration"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Native"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Native + multicast CG2"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Manual loads"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Cluster support"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Yes"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Yes + CG2"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "No"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "Minimum SM"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "90 (Hopper)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
+#: ../../../advanced/matrix-multiply-accelerators.md:386
 msgid "100a (Blackwell DC)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:334
-msgid "80 (Ampere)"
+#: ../../../advanced/matrix-multiply-accelerators.md:386
+msgid "75 or 80+ (shape-dependent)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:354
+#: ../../../advanced/matrix-multiply-accelerators.md:396
 msgid ""
 "For most users, the choice is determined by the target GPU. If you are "
 "writing a library that targets multiple architectures, you will need compile-"
@@ -697,44 +752,44 @@ msgid ""
 "code path."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:361
+#: ../../../advanced/matrix-multiply-accelerators.md:403
 msgid "The GEMM progression"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:363
+#: ../../../advanced/matrix-multiply-accelerators.md:405
 msgid ""
 "These accelerators do not exist in isolation. A high-performance GEMM kernel "
 "combines every technique from this chapter and the preceding ones:"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:366
+#: ../../../advanced/matrix-multiply-accelerators.md:408
 msgid "**TMA** loads tiles from global to shared memory (no thread loads)"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:367
+#: ../../../advanced/matrix-multiply-accelerators.md:409
 msgid "**Barriers** track TMA completion per stage"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:368
+#: ../../../advanced/matrix-multiply-accelerators.md:410
 msgid ""
 "**MMA instructions** (WGMMA or tcgen05) consume tiles from shared memory"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:369
+#: ../../../advanced/matrix-multiply-accelerators.md:411
 msgid ""
 "**Multi-stage pipeline** overlaps load of tile *k+1* with MMA on tile *k*"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:370
+#: ../../../advanced/matrix-multiply-accelerators.md:412
 msgid "**Warp specialization** dedicates some warps to loading, others to MMA"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:371
+#: ../../../advanced/matrix-multiply-accelerators.md:413
 msgid ""
 "**Epilog** (tcgen05) loads from TMEM, converts precision, stores via TMA"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:373
+#: ../../../advanced/matrix-multiply-accelerators.md:415
 msgid ""
 "This is the kernel structure that cuBLAS and CUTLASS use internally. With "
 "cuda-oxide, you can build this same structure in Rust — using `SharedArray` "
@@ -742,7 +797,7 @@ msgid ""
 "compute."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:378
+#: ../../../advanced/matrix-multiply-accelerators.md:420
 msgid ""
 "The [`gemm_sol` example](https://github.com/NVIDIA/cuda-rust/tree/main/cuda-"
 "oxide/crates/rustc-codegen-cuda/examples/gemm_sol) is the worked-out "
@@ -756,19 +811,19 @@ msgid ""
 "than a fixed B200 number."
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:390
+#: ../../../advanced/matrix-multiply-accelerators.md:432
 msgid ""
 "[Shared Memory and Synchronization](shared-memory-and-synchronization.md) — "
 "tile management for MMA operands"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:392
+#: ../../../advanced/matrix-multiply-accelerators.md:434
 msgid ""
 "[Tensor Memory Accelerator](tensor-memory-accelerator.md) — feeding tiles to "
 "the tensor cores"
 msgstr ""
 
-#: ../../../advanced/matrix-multiply-accelerators.md:394
+#: ../../../advanced/matrix-multiply-accelerators.md:436
 msgid ""
 "[Cluster Programming](cluster-programming.md) — CG2 mode and multicast for "
 "multi-CTA MMA"
