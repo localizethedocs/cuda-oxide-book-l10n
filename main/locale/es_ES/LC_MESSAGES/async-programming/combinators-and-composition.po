@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-21 14:41+0000\n"
+"POT-Creation-Date: 2026-12-21 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,8 +398,7 @@ msgstr ""
 
 #: ../../../async-programming/combinators-and-composition.md:256
 msgid ""
-"use cuda_async::simt::launch::{AsyncKernelLaunchBuilder, "
-"OwnedAsyncKernelLaunch};\n"
+"use cuda_async::launch::{AsyncKernelLaunchBuilder, OwnedAsyncKernelLaunch};\n"
 "\n"
 "fn forward_pass(\n"
 "    batch: Vec<f32>,\n"
@@ -523,123 +522,123 @@ msgstr ""
 msgid "Quick reference"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:341
 msgid "Combinator"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:341
 msgid "What it does"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:341
 msgid "When to use it"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:343
 msgid "`.and_then(f)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:343
 msgid "Run self, then `f(result)` on the same stream"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:343
 msgid "Sequential dependent stages"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:344
 msgid "`.and_then_with_context(f)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:344
 msgid "Like `and_then` but `f` also gets the `ExecutionContext`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:344
 msgid "When the closure needs the raw stream"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:345
 msgid "`.apply(f)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:345
 msgid "Alias for `and_then`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:345
 msgid "Whichever reads better in context"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:346
 msgid "`zip!(a, b)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:346
 msgid "Run both, return `(A, B)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:346
 msgid "Independent setup steps"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:347
 msgid "`zip!(a, b, c)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:347
 msgid "Run all three, return `(A, B, C)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:347
 msgid "Same, for three operands"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:348
 msgid "`.arc()`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:348
 msgid "Wrap output in `Arc<T>`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:348
 msgid "Sharing results across pipelines"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:349
 msgid "`unzip!(op)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:349
 msgid "Split a tuple-producing op into two"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:349
 msgid "Diverging downstream chains"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:350
 msgid "`value(x)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:350
 msgid "Wrap `x` as a no-op operation"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:350
 msgid "Feeding host data into pipelines"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:351
 msgid "`with_context(f)`"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:351
 msgid "Defer construction until the stream is known"
 msgstr ""
 
-#: ../../../async-programming/combinators-and-composition.md:241
+#: ../../../async-programming/combinators-and-composition.md:351
 msgid "Wrapping raw CUDA driver calls"
 msgstr ""
 

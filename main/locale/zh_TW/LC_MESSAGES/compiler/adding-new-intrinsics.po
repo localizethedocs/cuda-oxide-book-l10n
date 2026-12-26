@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-16 04:35+0000\n"
+"POT-Creation-Date: 2026-12-21 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,40 +68,40 @@ msgstr ""
 msgid "At the `mir-lower` stage you pick one of two strategies:"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:39
 msgid "Strategy"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:39
 msgid "When to use"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:39
 msgid "Examples"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:41
 msgid "LLVM intrinsic call"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:41
 msgid "LLVM already has a built-in for it"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:41
 msgid "`threadIdx_x`, warp shuffles, barriers"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:42
 msgid "Inline PTX assembly"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:42
 msgid ""
 "No LLVM intrinsic exists, or you need exact control over the PTX instruction"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:0
+#: ../../../compiler/adding-new-intrinsics.md:42
 msgid "`trap`, `wgmma`, `tcgen05`, `mbarrier`"
 msgstr ""
 
@@ -729,51 +729,51 @@ msgstr ""
 msgid "The constraint string follows LLVM inline assembly syntax:"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:518
 msgid "Constraint"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:518
 msgid "Meaning"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:520
 msgid "`=l`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:520
 msgid "Output: 64-bit register"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:521
 msgid "`=r`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:521
 msgid "Output: 32-bit register"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:522
 msgid "`r`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:522
 msgid "Input: 32-bit register"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:523
 msgid "`l`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:523
 msgid "Input: 64-bit register"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:524
 msgid "(empty)"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:524
 msgid "No inputs or outputs (side-effect only)"
 msgstr ""
 
@@ -891,87 +891,87 @@ msgstr ""
 msgid "Side-by-Side Comparison"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:600
 msgid "Stage"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:600
 msgid "`threadIdx_x` (simple)"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:600
 msgid "`shuffle_xor_sync` (complex)"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:602
 msgid "cuda-device"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:602
 msgid "`fn() -> u32`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:602
 msgid "`fn(u32, u32, u32) -> u32`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:603
 msgid "dialect-nvvm"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:603
 msgid "0 operands, 1 result"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:603
 msgid "3 operands, 1 result"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:604
 msgid "mir-importer"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:604
 msgid "Generated arm, generic helper"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:604
 msgid "Generated arm, operand translation"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:605
 msgid "mir-lower"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:605
 msgid "`call @intrinsic()`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:605
 msgid "`call @intrinsic(4 args)`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:606
 msgid "Convergent?"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:606
 msgid "No"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:606
 msgid "Yes (`#0`)"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:607
 msgid "PTX"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:607
 msgid "`mov.u32 %r1, %tid.x`"
 msgstr ""
 
-#: ../../../compiler/adding-new-intrinsics.md:344
+#: ../../../compiler/adding-new-intrinsics.md:607
 msgid "`shfl.sync.bfly.b32 ...`"
 msgstr ""
 

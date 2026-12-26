@@ -1,0 +1,1014 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2025-2026, NVIDIA Corporation
+# This file is distributed under the same license as the cuda-oxide package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: cuda-oxide \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../../../cute/support-matrix.md:1
+msgid "Support Matrix (preview)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:3
+msgid ""
+"cute-rs is a **preview**. It compiles Rust CuTe kernels ahead of time "
+"through the pinned CUTLASS 4.8.1 compiler for four targets, `sm_100a`, "
+"`sm_103a`, `sm_107a` and `sm_120a`, and covers a validated subset of what "
+"CuTeDSL 4.8 offers on them. This page lists what the subset holds, what it "
+"does not, and what cute-rs adds."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:9
+msgid ""
+"One glance: CuTeDSL 4.8 across its architectures against the cute-rs preview "
+"on its four targets (`sm_100a`, `sm_103a`, `sm_107a`, and `sm_120a`)."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:12
+msgid "Targets"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:18
+msgid "The four targets the preview compiles for, and the ones it rejects."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:0
+msgid "Text version"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:23
+msgid "Target"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:23
+msgid "GPU"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:23 ../../../cute/support-matrix.md:71
+#: ../../../cute/support-matrix.md:110
+msgid "CuTeDSL 4.8"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:23 ../../../cute/support-matrix.md:71
+#: ../../../cute/support-matrix.md:110
+msgid "cute-rs preview"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:25
+msgid "`sm_80`, `sm_86`, `sm_87`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:25
+msgid "Ampere"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:25 ../../../cute/support-matrix.md:26
+#: ../../../cute/support-matrix.md:27 ../../../cute/support-matrix.md:28
+#: ../../../cute/support-matrix.md:29 ../../../cute/support-matrix.md:31
+#: ../../../cute/support-matrix.md:32 ../../../cute/support-matrix.md:33
+#: ../../../cute/support-matrix.md:73 ../../../cute/support-matrix.md:74
+#: ../../../cute/support-matrix.md:75 ../../../cute/support-matrix.md:76
+#: ../../../cute/support-matrix.md:77 ../../../cute/support-matrix.md:78
+#: ../../../cute/support-matrix.md:79 ../../../cute/support-matrix.md:80
+#: ../../../cute/support-matrix.md:81 ../../../cute/support-matrix.md:82
+#: ../../../cute/support-matrix.md:83 ../../../cute/support-matrix.md:84
+#: ../../../cute/support-matrix.md:85 ../../../cute/support-matrix.md:86
+#: ../../../cute/support-matrix.md:87 ../../../cute/support-matrix.md:88
+#: ../../../cute/support-matrix.md:89 ../../../cute/support-matrix.md:90
+#: ../../../cute/support-matrix.md:91 ../../../cute/support-matrix.md:92
+#: ../../../cute/support-matrix.md:93 ../../../cute/support-matrix.md:94
+msgid "yes"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:25 ../../../cute/support-matrix.md:26
+#: ../../../cute/support-matrix.md:27 ../../../cute/support-matrix.md:31
+#: ../../../cute/support-matrix.md:33
+msgid "**rejected**"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:26
+msgid "`sm_89`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:26
+msgid "Ada"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:27
+msgid "`sm_90a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:27
+msgid "Hopper"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:28
+msgid "`sm_100a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:28
+msgid "Blackwell datacenter, B200 class"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:28 ../../../cute/support-matrix.md:29
+#: ../../../cute/support-matrix.md:30 ../../../cute/support-matrix.md:32
+msgid "**yes**"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:29
+msgid "`sm_103a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:29
+msgid "Blackwell Ultra datacenter, B300 class"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:30
+msgid "`sm_107a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:30
+msgid "Vera Rubin datacenter, GR100/VR200 class"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:30
+msgid "yes (4.8+)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:31
+msgid "`sm_100`, `sm_100f`, `sm_107`, `sm_110a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:31
+msgid "Blackwell/Rubin datacenter, other variants"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:32
+msgid "`sm_120a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:32
+msgid "Blackwell GeForce, RTX 50 series"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:33
+msgid "`sm_120`, `sm_120f`, `sm_121a`"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:33
+msgid "Blackwell GeForce, other variants"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:37
+msgid ""
+"The target check runs before any MLIR is built, and the error names the "
+"target. Within the validated set, `tcgen05` operations need `sm_100a`, "
+"`sm_103a`, or `sm_107a`; SM107 `MXF8F6F4` block-scaled MMA needs `sm_107a`; "
+"and MXF4 register MMA needs `sm_120a`. `cargo oxide run` uses the detected "
+"GPU, so an RTX 5090 gets `sm_120a` and a Vera Rubin GPU gets `sm_107a`; "
+"`cargo oxide build` needs `--arch`. Every CuTe kernel needs "
+"`CUDA_OXIDE_DEVICE_BACKEND=cutlass-mlir`; the native backend has no CuTe "
+"lowering."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:39
+msgid "Feature areas"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:41
+msgid ""
+"The figure at the top of the page is the feature table, with the cute-rs "
+"column split by target. Where each row is proven:"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:43
+msgid ""
+"Layout algebra, static: cute-layout tests, elementwise_cute, "
+"blockscale_gemm_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:44
+msgid ""
+"Dynamic layouts, runtime shapes: fmha_prefill_sm120a_cute, "
+"fmha_decode_sm120a_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:45
+msgid ""
+"Tensors, partitions, tiled atoms: elementwise_cute, nvfp4_gemv_cute, "
+"blockscale_gemm_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:46
+msgid ""
+"TMA copies: blockscale_gemm_cute, fp16_gemm_256x352_cute, "
+"sm100_fmha_prefill_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:47
+msgid "cp.async, bulk, DSMEM copies: fmha_prefill_sm120a_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:48
+msgid ""
+"ldmatrix, stmatrix, atomics: blockscale_gemm_cute, ffn_cute, "
+"sm100_mla_decode_fp16_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:49
+msgid ""
+"tcgen05 MMA kinds: fp16_gemm_256x352_cute, sm100_fmha_prefill_cute, "
+"sm100_mla_decode_fp16_cute, sm100_qkv_epilogue_cute, sm107_bf16_gemm_cute, "
+"sm107_mxfp8_gemm_cute, nemotron3_moe_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:50
+msgid ""
+"Warp MMA kinds (mma.sync): blockscale_gemm_cute, ffn_cute, "
+"fmha_prefill_sm120a_cute, qwen3_8b_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:51
+msgid ""
+"NVFP4 and MXFP8 tensor cores: nemotron3_moe_cute (SM100/SM107 tcgen05 "
+"mxf4nvf4 block-scaled MMA), sm107_mxfp8_gemm_cute (SM107 tcgen05 mxf8f6f4 "
+"K=64 + B-collector reuse), and qwen3_8b_cute (SM120 m16n8k64 E2M1 + E4M3 "
+"SF_VEC=16 prefill)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:52
+msgid "wgmma (Hopper): none"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:53
+msgid ""
+"TMEM: fp16_gemm_256x352_cute, sm100_fmha_prefill_cute, "
+"sm100_mla_decode_fp16_cute, sm100_qkv_epilogue_cute, sm107_bf16_gemm_cute, "
+"sm107_mxfp8_gemm_cute, nemotron3_moe_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:54
+msgid ""
+"Pipelines and barriers: blockscale_gemm_cute, fp16_gemm_256x352_cute, "
+"sm100_mla_decode_fp16_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:55
+msgid ""
+"Schedulers, persistence, PDL: blockscale_gemm_cute, sm100_fmha_prefill_cute, "
+"sm107_bf16_gemm_cute, sm107_mxfp8_gemm_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:56
+msgid ""
+"Clusters and multicast: fp16_gemm_256x352_cute, sm100_mla_decode_fp16_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:57
+msgid ""
+"Epilogue fusion (EFC): blockscale_gemm_cute, fp16_gemm_256x352_cute, "
+"swiglu_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:58
+msgid "Numerics and intrinsics: rmsnorm_cute, swiglu_cute, qwen_decoder_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:59
+msgid "Control flow, printf, debugging: every example"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:60
+msgid ""
+"Host: JIT, torch, JAX, AOT export: every example; fp16_gemm_256x352_cute for "
+"CUDA graphs"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:61
+msgid "Autotuning, Task Scheduling, IKET: none"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:62
+msgid ""
+"Verification before codegen: dialect-cute verify tests, 48 cute-rs and 30 "
+"cutlass-primitives compile-fail cases"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:63
+msgid ""
+"Grouped, MoE, mixed-input, FP8: nemotron3_moe_cute (NVFP4 ReLU² grouped "
+"MoE), sm100_qkv_epilogue_cute (fused QKV + RMSNorm + FP8 quant + paged KV "
+"scatter), sm107_mxfp8_gemm_cute (Rubin MXFP8 + B-collector reuse)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:64
+msgid "Shipped kernel examples: the 17 crates under cute-rs-preview/examples"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:65
+msgid "End-to-end models: qwen_decoder_cute, qwen3_8b_cute, nemotron3_moe_cute"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:0
+msgid "Text version of the feature table"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:69
+msgid ""
+"\"partial\" means a fixed or narrower form of the feature exists; \"n/a\" "
+"means the feature does not apply to those targets."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:71
+msgid "Feature area"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:71
+msgid "What the preview has"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:73
+msgid "Layout algebra, static"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:73 ../../../cute/support-matrix.md:74
+#: ../../../cute/support-matrix.md:75 ../../../cute/support-matrix.md:76
+#: ../../../cute/support-matrix.md:77 ../../../cute/support-matrix.md:78
+#: ../../../cute/support-matrix.md:80 ../../../cute/support-matrix.md:84
+#: ../../../cute/support-matrix.md:85 ../../../cute/support-matrix.md:87
+#: ../../../cute/support-matrix.md:88 ../../../cute/support-matrix.md:89
+#: ../../../cute/support-matrix.md:90 ../../../cute/support-matrix.md:94
+#: ../../../cute/support-matrix.md:112 ../../../cute/support-matrix.md:113
+#: ../../../cute/support-matrix.md:115 ../../../cute/support-matrix.md:120
+#: ../../../cute/support-matrix.md:122 ../../../cute/support-matrix.md:123
+#: ../../../cute/support-matrix.md:124 ../../../cute/support-matrix.md:125
+#: ../../../cute/support-matrix.md:131 ../../../cute/support-matrix.md:132
+#: ../../../cute/support-matrix.md:133
+msgid "partial"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:73
+msgid ""
+"layouts are Rust types checked at compile time; no layout ops in kernels"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:74
+msgid "Dynamic layouts, runtime shapes"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:74
+msgid "runtime lengths and one runtime row pitch; strides and tiles are types"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:75
+msgid "Tensors, partitions, tiled atoms"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:75
+msgid ""
+"1D tiles (zipped_divide, slice, 1D local_tile), StridedTensor, and "
+"TiledCopy / ThrCopy (copy_g2s, copy_s2g, copy_r2s)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:76
+msgid "TMA copies"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:76
+msgid ""
+"2D tile load and store, two-CTA load (f16, BFloat16, Float8E4M3FN); no "
+"im2col, reduce-store, multicast"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:77
+msgid "cp.async, bulk, DSMEM copies"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:77
+msgid ""
+"cooperative cp.async with a coverage proof; no bulk or DSMEM data copies"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:78
+msgid "ldmatrix, stmatrix, atomics"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:78
+msgid ""
+"ldmatrix x4 and x2.trans (f16 and BFloat16), stmatrix x2, no-allocate "
+"stores; no atomics"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:79
+msgid "tcgen05 MMA kinds"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:79 ../../../cute/support-matrix.md:83
+#: ../../../cute/support-matrix.md:86
+msgid "partial, sm_100a/sm_103a/sm_107a"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:79
+msgid ""
+"F16 and BF16 (`Sm100TiledMma`, `MmaSs`, `MmaTs`), block-scaled NVFP4 "
+"(`Sm100BlockScaledTiledMma`), and SM107 MXFP8 "
+"(`SM107BlockScaledMmaMXF8F6F4Op` with `CollectorOp` B-collector reuse), F32 "
+"accumulate"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:80
+msgid "Warp MMA kinds (mma.sync)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:80
+msgid ""
+"4 of 7 kinds: MXF4 with UE8M0 scales, NVFP4 with E4M3 scales (sm_120a), F16, "
+"BF16"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:81
+msgid "NVFP4 and MXFP8 tensor cores"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:81
+msgid "partial, sm_100a/sm_107a + sm_120a"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:81
+msgid ""
+"SM100/107 `Sm100BlockScaledTiledMma` (`mxf4nvf4`), SM107 "
+"`SM107BlockScaledMmaMXF8F6F4Op` (`mxf8f6f4`, `K=64`), and SM120 "
+"`Nvfp4TiledMma` (`m16n8k64`)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:82
+msgid "wgmma (Hopper)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:82 ../../../cute/support-matrix.md:114
+msgid "n/a"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:82
+msgid "no sm_90a target"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:83
+msgid "TMEM"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:83
+msgid ""
+"`Sm100Tmem`, `TmemAllocator`, 32x32b load and store (`TmemFragment`), FP32 "
+"to FP16/BF16 epilogues; no 16xNb, LdRed or S2T"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:84
+msgid "Pipelines and barriers"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:84
+msgid ""
+"typed 1-CTA (`PipelineTmaAsync`, `PipelineTmaStore`, `PipelineTmaUmma`, "
+"`PipelineUmmaAsync`, `PipelineAsyncUmma`, `PipelineAsync`, `SingleCtaRing`) "
+"and 2-CTA (`TwoCtaRing`) pipelines; no CLC"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:85
+msgid "Schedulers, persistence, PDL"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:85
+msgid ""
+"1D `StaticPersistentTileScheduler`, 2D L2-swizzled "
+"`PersistentTileSchedulerParams`, and device-side "
+"`griddepcontrol_{wait,launch_dependents}`; no grouped, CLC or stream-K"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:86
+msgid "Clusters and multicast"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:86
+msgid "two-CTA clusters validated; no N-CTA multicast plan"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:87 ../../../cute/support-matrix.md:112
+msgid "Epilogue fusion (EFC)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:87
+msgid ""
+"two fixed FP16 epilogues, bias on sm_100a/sm_103a/sm_107a; activations fused "
+"by hand"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:88
+msgid "Numerics and intrinsics"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:88
+msgid ""
+"f16, f32 native; BF16, FP8 (`E4M3`, `UE8M0`) and FP4 carriers; no inline PTX "
+"or libdevice"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:89
+msgid "Control flow, printf, debugging"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:89
+msgid "full Rust control flow and traps, MLIR dumps; no device printf"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:90
+msgid "Host: JIT, torch, JAX, AOT export"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:90
+msgid "AOT cubin inside the Rust binary; no JIT, no Python interop"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:91
+msgid "Autotuning, Task Scheduling, IKET"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:91 ../../../cute/support-matrix.md:95
+#: ../../../cute/support-matrix.md:116 ../../../cute/support-matrix.md:117
+#: ../../../cute/support-matrix.md:118 ../../../cute/support-matrix.md:119
+#: ../../../cute/support-matrix.md:121 ../../../cute/support-matrix.md:126
+#: ../../../cute/support-matrix.md:127 ../../../cute/support-matrix.md:128
+#: ../../../cute/support-matrix.md:129 ../../../cute/support-matrix.md:130
+msgid "no"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:91
+msgid "no autotuner, schedule checker or in-kernel tracing"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:92
+msgid "Verification before codegen"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:92
+msgid "whole-module layout, pipeline and role checks; CuTeDSL checks at trace"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:93
+msgid "Grouped, MoE, mixed-input, FP8"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:93
+msgid "partial, sm_100a/sm_107a"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:93
+msgid ""
+"NVFP4 grouped MoE (nemotron3_moe_cute), FP8 QKV epilogue "
+"(sm100_qkv_epilogue_cute), and Rubin MXFP8 GEMM (sm107_mxfp8_gemm_cute)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:94
+msgid "Shipped kernel examples"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:94
+msgid ""
+"7 sm_100a/sm_107a and 10 sm_120a example crates versus 86+ CuTeDSL kernel "
+"files"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:95
+msgid "End-to-end models"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:95
+msgid "sm_100a/107a + sm_120a"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:95
+msgid ""
+"Nemotron-3 MoE (sm_100a/107a), Qwen3-TTS 1.7B and Qwen3-8B (sm_120a); "
+"CuTeDSL ships none"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:99
+msgid "Feature additions in CuTeDSL 4.4 to 4.8"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:105
+msgid ""
+"What a CuTeDSL user relies on beyond the per-architecture atoms, and what "
+"the preview has instead. Epilogue fusion is the row most often asked about."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:0
+msgid "Text version, with the full comparison"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:110
+msgid "Feature"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:110
+msgid "Status"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:112
+msgid ""
+"A Python epilogue function over the accumulator and extra tensors; the GEMM "
+"stages its inputs through TMA, runs it per sub-tile with built-in "
+"activations, alpha, beta and bias, and stores every output."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:112
+msgid ""
+"Two fixed epilogues: FP32 to FP16 with a row bias on sm_100a/sm_103a, FP32 "
+"to FP16 through stmatrix on sm_120a. Activations are fused by hand in "
+"register code (swiglu_cute, ffn_cute). No user hook."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:113
+msgid "Dynamic layouts"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:113
+msgid "Fully dynamic layouts; one compiled kernel serves any shape."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:113
+msgid ""
+"Runtime lengths and one runtime row pitch; tile sizes, strides and swizzles "
+"are types. One binary covers any M, N, K the static tile divides."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:114
+msgid "JIT and caching"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:114
+msgid "Trace and compile at call time with an on-disk cache."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:114
+msgid "Ahead of time through rustc and Cargo; nothing to JIT."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:115
+msgid "AOT export"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:115
+msgid "Export a kernel as a .so plus C header; aarch64 cross build."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:115
+msgid ""
+"The cubin is embedded in the Rust binary. No C export; write an extern C "
+"wrapper by hand."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:116
+msgid "TVM FFI, PyTorch, JAX, DLPack"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:116
+msgid ""
+"Framework tensors flow in through DLPack; TVM FFI modules for C++, PyTorch "
+"and JAX."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:116
+msgid ""
+"None. Buffers live in cuda-core DeviceBuffer; Python appears only in "
+"reference harnesses."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:117
+msgid "Autotuning"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:117
+msgid ""
+"autotune_jit and benchmark helpers search a configuration space and cache "
+"the winner."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:117
+msgid ""
+"None. Tile shapes are const generics; tune by instantiating variants in a "
+"host harness."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:118
+msgid "Task Scheduling"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:118
+msgid ""
+"Static analysis of warp-specialized schedules; compilation stops on known "
+"concurrency issues (4.7, Primitives-only kernels)."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:118
+msgid ""
+"None. The whole-module verifier checks pipeline and epilogue protocol order, "
+"not schedules or races."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:119
+msgid "Inline PTX and cute.ffi"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:119
+msgid "llvm.inline_asm in kernels; external LLVM bitcode functions."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:119
+msgid ""
+"None on the CuTe path; hardware access goes through the cutlass-primitives "
+"and cuda-device intrinsics."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:120
+msgid "printf, print_tensor, IR dumps"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:120
+msgid ""
+"Device printf and tensor printing, LaTeX layouts, IR, PTX and SASS dumps."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:120
+msgid ""
+"MLIR, MIR and LLVM dumps and host-side layout Display. No device printf in "
+"CuTe kernels."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:121
+msgid "IKET profiling"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:121
+msgid "In-kernel event markers collected into timelines."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:121
+msgid "None. Use Nsight on the embedded cubin."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:122
+msgid "CUDA graphs, PDL, cooperative launch"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:122
+msgid ""
+"Graph capture, programmatic dependent launch, cooperative launch, launch "
+"events."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:122
+msgid ""
+"Graphs, the PDL launch attribute, cooperative launch from the Rust host, and "
+"device-side `cute_rs::arch::{griddepcontrol_wait, "
+"griddepcontrol_launch_dependents}` in kernels."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:123
+msgid "Typed shared memory"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:123
+msgid "SmemAllocator bump allocator, cute.struct, auto-deduced smem size."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:123
+msgid ""
+"Typed static and dynamic shared arrays and layout-typed tiles; carve dynamic "
+"shared memory by hand."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:124
+msgid "TensorSSA register vectors"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:124
+msgid ""
+"Immutable register vectors with arithmetic, where, conversions and "
+"reductions."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:124
+msgid ""
+"`RegisterTile<T, N>` (`TensorSSA<T, N>`) lowered through `dialect-cute` to "
+"MLIR `vector<NxT>` ops (`+`, `-`, `*`, `/`, `-`, `abs`, `fmax`, "
+"`reduce(ReductionOp, init)`, `to::<Dst>()`, `bitcast::<Dst, M>()`, `slice::"
+"<OFFSET, M>()`, `concat`, `splat`)."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:125
+msgid "block_copy"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:125
+msgid "One call issues TMA (multicast hidden) or shared-to-TMEM copies."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:125
+msgid "A typed two-CTA TMA copy. No shared-to-TMEM copy."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:126
+msgid "Grouped GEMM, MoE, ptr-array"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:126
+msgid "Grouped and MoE persistent schedulers, device-only problem shapes."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:126
+msgid "None. One launch per group."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:127
+msgid "Mixed-input GEMM"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:127
+msgid ""
+"Narrow int4 and int8 weights with bf16 or fp8 activations, dequant in the "
+"mainloop."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:127
+msgid "None. Operands share one type."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:128
+msgid "Distributed kernels"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:128
+msgid "NVSHMEM all-reduce and GEMM plus collective kernels."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:128
+msgid "None. Single GPU."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:129
+msgid "Grouped block-scaled and blockwise GEMM"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:129
+msgid "Grouped MXFP4 and NVFP4 GEMM, 128x128 blockwise scaling."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:129
+msgid "Dense block-scaled GEMM and GEMV only."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:130
+msgid "FMHA backward"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:130
+msgid "dQ, dK, dV in one SM100 kernel."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:130
+msgid "Forward only."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:131
+msgid "Convolution"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:131
+msgid "TMA im2col copy atom; the 4.7 example tree ships no convolution kernel."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:131
+msgid ""
+"Implicit im2col on the BF16 mma.sync register path in the Qwen codec "
+"kernels; no TMA im2col."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:132
+msgid "Sub-byte types"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:132
+msgid "Int4, FP4, two FP6 formats, packed carriers, MXF8F6F4 mixes."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:132
+msgid "FP4 and scale carriers for block-scaled GEMM and GEMV. No Int4, no FP6."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:133
+msgid "Primitives API (4.7, experimental)"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:133
+msgid ""
+"A thin NVVM wrapper beneath CuTe for Tensor Core programming through SIMT."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:133
+msgid ""
+"cutlass-primitives: typed tcgen05, TMEM, TMA, mbarrier, named barrier, "
+"fence, cluster, cp.async and warp primitives for the shipped kernels. No "
+"atomics, reductions, wgmma or libdevice."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:137
+msgid "What cute-rs adds"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:139
+msgid ""
+"Ahead-of-time compilation with no Python runtime: one Rust binary carries "
+"the cubin."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:140
+msgid ""
+"Layouts, swizzles, operand roles and pipeline states are Rust types, decoded "
+"by the compiler and checked at compile time."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:141
+msgid ""
+"A whole-module verifier runs before any MLIR is built: tensor provenance, "
+"pipeline lifecycle, operand roles, TMA encodability and swizzle alignment."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:142
+msgid ""
+"Three end-to-end models: Nemotron-3 NVFP4 ReLU² MoE (8-expert and 192-expert "
+"on `sm_100a` and `sm_107a`), Qwen3-TTS 1.7B, and Qwen3-8B on `sm_120a`, with "
+"reference comparisons. CuTeDSL 4.8 ships component kernels only."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:144
+msgid "What the compiler does not prove"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:146
+msgid ""
+"The verifier checks what it can see in types and in the module. These stay "
+"with the author at every `unsafe` boundary:"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:148
+msgid "Thread convergence and lane participation at collective operations."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:149
+msgid "Barrier phases and asynchronous completion before a buffer is reused."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:150
+msgid "Pointer lifetimes behind raw views and descriptors."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:151
+msgid "Disjoint writes across threads."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:153
+msgid "Sources"
+msgstr ""
+
+#: ../../../cute/support-matrix.md:155
+msgid ""
+"CuTeDSL 4.8 at tag `v4.8.1` of the public CUTLASS repository: the `python/"
+"CuTeDSL/cutlass` package, the `examples/python/CuTeDSL` tree and the Python "
+"DSL documentation. CuTeDSL calls itself a public beta."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:156
+msgid ""
+"The target gate: `crates/cuda-oxide-mlir-export/src/profile.rs`. The pinned "
+"compiler: `cargo oxide toolchain install cutlass` installs CUTLASS 4.8.1 and "
+"checks its digest."
+msgstr ""
+
+#: ../../../cute/support-matrix.md:157
+msgid ""
+"The figure is generated from the same row data as this table; regenerate "
+"both when the compiler surface changes."
+msgstr ""
