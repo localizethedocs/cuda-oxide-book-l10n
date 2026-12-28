@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Safe Kernels Using Rust&#39;s Type System &#8212; cuda-oxide</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/nvidia-sphinx-theme.css?v=5d97cc0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4b0b61df" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.css?v=9a4ecef8" />
+  
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../_static/documentation_options.js?v=32729429"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'gpu-safety/the-safety-model';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/lightbox.js?v=dda6eb66"></script>
+    <script src="../_static/js/spa-nav.js?v=793c9294"></script>
+    <link rel="canonical" href="https://projects.localizethedocs.org/cuda-oxide-book-l10n/gpu-safety/the-safety-model.html" />
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="Bounds Checks: Pay Once or Opt Out" href="bounds-checks.html" />
+    <link rel="prev" title="Error Handling and Debugging" href="../gpu-programming/error-handling-and-debugging.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+<script type="text/javascript" src="../ltd-provenance.js"></script>
+<script type="text/javascript" src="../ltd-current.js"></script>
+<script type="text/javascript" src="../../../ltd-config.js"></script>
+<script type="text/javascript" src="../../../ltd-flyout.js"></script>
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">cuda-oxide</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="sidebar-tree">
+    <p class="sidebar-tree-title">
+        Table of Contents
+    </p>
+    <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/windows.html">Windows Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/hello-gpu.html">Writing Your First Kernel</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Writing GPU Programs</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/execution-model.html">The CUDA Execution Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html">Kernels and Device Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/memory-and-data-movement.html">Memory and Data Movement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/virtual-memory-and-peer-access.html">Virtual Memory Management and Peer Access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/launching-kernels.html">Launching Kernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernel-families.html">Kernel Families</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/closures-and-generics.html">Closures and Generics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/error-handling-and-debugging.html">Error Handling and Debugging</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Safety on the GPU</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Safe Kernels Using Rust's Type System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bounds-checks.html">Bounds Checks: Pay Once or Opt Out</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verified-kernels.html">Provably Safe Kernels (preview)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async GPU Programming</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/the-device-operation-model.html">The DeviceOperation Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/combinators-and-composition.html">Combinators and Composition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/scheduling-and-streams.html">Scheduling and Streams</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/concurrent-execution.html">Concurrent Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/overlapping-transfers-and-compute.html">Overlapping Transfers and Compute</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async Host Pipeline Walkthrough</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../projects/async-mlp-pipeline.html">Project: Async MLP Pipeline</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">CuTe in Rust (preview)</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../cute/overview.html">Overview: cute-rs and cutlass-primitives (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/support-matrix.html">Support Matrix (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/build-with-cutlass.html">Build with the CUTLASS Compiler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/cutedsl-comparison.html">From Python CuTeDSL to cute-rs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/layouts-and-tiling.html">Layouts, Tiling, and Partitions by Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/gemm-and-pipelines.html">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/contracts.html">Checks and Obligations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced GPU Features</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/shared-memory-and-synchronization.html">Shared Memory and Synchronization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/warp-level-programming.html">Warp-Level Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tensor-memory-accelerator.html">Tensor Memory Accelerator (TMA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/matrix-multiply-accelerators.html">Matrix Multiply Accelerators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/cluster-programming.html">Cluster Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tile-libraries.html">Tile Libraries</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inside the Compiler</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/architecture-overview.html">Architecture Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/pliron.html">Pliron -- Pliron IR (MLIR-like)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-public.html">rustc_public -- Stable MIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-codegen-cuda.html">The Code Generator: rustc-codegen-cuda</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mir-importer.html">The MIR Importer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/compiler-optimizations.html">Compiler Optimizations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mlir-dialects.html">Pliron Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/lowering-pipeline.html">The Lowering Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/adding-new-intrinsics.html">Adding New Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/catalog-generated-intrinsics.html">Catalog-Generated Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/fuzzing-and-differential-testing.html">Fuzzing and Differential Testing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Appendix</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/building-from-source.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/api-quick-reference.html">API Quick Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/supported-features.html">Supported Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/cuda-cpp-comparison.html">cuda-oxide vs CUDA C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/ecosystem.html">The Rust + GPU Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/glossary.html">Glossary</a></li>
+</ul>
+
+</div></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Safe Kernels Using Rust's Type System</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="safe-kernels-using-rust-s-type-system">
+<h1>Safe Kernels Using Rust's Type System<a class="headerlink" href="#safe-kernels-using-rust-s-type-system" title="链接到此标题。">#</a></h1>
+<p>On a CPU, <code class="docutils literal notranslate"><span class="pre">rustc</span></code> prevents data races through single-thread ownership: one mutable reference, zero aliases. On a GPU, thousands of threads execute the same kernel function at once against the same output buffer, so single-thread borrow checking alone is not enough.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cuda-oxide</span></code> closes that gap in <strong>three layers</strong>, so most kernels need zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Layer</p></th>
+<th class="head text-left"><p>Mechanism</p></th>
+<th class="head text-left"><p>What It Covers</p></th>
+<th class="head text-left"><p><code class="docutils literal notranslate"><span class="pre">unsafe</span></code> Needed?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Layer 1</strong></p></td>
+<td class="text-left"><p>Rust types (<code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> + <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code>)</p></td>
+<td class="text-left"><p>One-thread-per-slot and tiled global writes (<code class="docutils literal notranslate"><span class="pre">PreparedLaunch</span></code>)</p></td>
+<td class="text-left"><p>No</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Layer 2</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> (Lean 4 proof, preview)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">SharedArray</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code>, barriers, TMA, clusters, <code class="docutils literal notranslate"><span class="pre">TMEM</span></code></p></td>
+<td class="text-left"><p>No</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Layer 3</strong></p></td>
+<td class="text-left"><p>Scoped <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> + <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">SAFETY:</span></code> contract</p></td>
+<td class="text-left"><p>Raw pointer casts, custom warp masks, unverified intrinsics</p></td>
+<td class="text-left"><p>Yes, scoped</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Start in Layer 1</strong> for elementwise, stencil, and view-based kernels (requires only <code class="docutils literal notranslate"><span class="pre">rustc</span></code>).</p></li>
+<li><p><strong>Reach for Layer 2 (<code class="docutils literal notranslate"><span class="pre">#[verify]</span></code>, preview)</strong> when threads cooperate through shared memory, plain <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code>, <code class="docutils literal notranslate"><span class="pre">mbarrier</span></code> rings, 2-CTA clusters, or Blackwell <code class="docutils literal notranslate"><span class="pre">tcgen05</span></code> / <code class="docutils literal notranslate"><span class="pre">TMEM</span></code>; see <a class="reference internal" href="verified-kernels.html"><span class="std std-doc">Provably Safe Kernels (preview)</span></a>.</p></li>
+<li><p><strong>Drop to Layer 3 (<code class="docutils literal notranslate"><span class="pre">unsafe</span></code>)</strong> only for operations outside both layers.</p></li>
+</ul>
+<hr class="docutils" />
+<section id="layer-1-safe-by-construction-disjointslice-threadindex">
+<h2>Layer 1: Safe by Construction (<code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> + <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code>)<a class="headerlink" href="#layer-1-safe-by-construction-disjointslice-threadindex" title="链接到此标题。">#</a></h2>
+<section id="how-disjointslice-prevents-cross-thread-write-races">
+<h3>How <code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> prevents cross-thread write races<a class="headerlink" href="#how-disjointslice-prevents-cross-thread-write-races" title="链接到此标题。">#</a></h3>
+<p>Layer 1 pairs two types so distinct threads never obtain <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">T</span></code> to the same element:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ThreadIndex&lt;'kernel,</span> <span class="pre">IndexSpace&gt;</span></code></strong>: An unforgeable witness around a <code class="docutils literal notranslate"><span class="pre">usize</span></code> with no public constructor. It is minted only from hardware registers (<code class="docutils literal notranslate"><span class="pre">threadIdx</span></code>, <code class="docutils literal notranslate"><span class="pre">blockIdx</span></code>, <code class="docutils literal notranslate"><span class="pre">blockDim</span></code>) and is <code class="docutils literal notranslate"><span class="pre">!Send</span> <span class="pre">+</span> <span class="pre">!Sync</span> <span class="pre">+</span> <span class="pre">!Copy</span> <span class="pre">+</span> <span class="pre">!Clone</span></code> with a <code class="docutils literal notranslate"><span class="pre">'kernel</span></code> lifetime, so threads cannot copy it or pass it through shared memory.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisjointSlice&lt;T,</span> <span class="pre">IndexSpace&gt;</span></code></strong>: A mutable output view whose <code class="docutils literal notranslate"><span class="pre">get_mut()</span></code> accepts only a matching <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code> and returns <code class="docutils literal notranslate"><span class="pre">Option&lt;&amp;mut</span> <span class="pre">T&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> when out of bounds).</p></li>
+</ul>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">cuda_device</span><span class="p">::{</span><span class="n">DisjointSlice</span><span class="p">,</span><span class="w"> </span><span class="n">kernel</span><span class="p">};</span>
+
+<span class="cp">#[kernel]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">vecadd</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">c_elem</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">get_mut_indexed</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="w">        </span><span class="o">*</span><span class="n">c_elem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>When you need the index before calling <code class="docutils literal notranslate"><span class="pre">get_mut</span></code>, mint it explicitly:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">vecadd</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">c_elem</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">c_elem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Why this is race-free end to end:</p>
+<ol class="arabic simple">
+<li><p><strong>Unique coordinates</strong>: <code class="docutils literal notranslate"><span class="pre">index_1d()</span></code> is unique when grid and block Y/Z dimensions are <code class="docutils literal notranslate"><span class="pre">1</span></code> (enforced on the host by a <code class="docutils literal notranslate"><span class="pre">domain</span> <span class="pre">=</span> <span class="pre">1</span></code> <code class="docutils literal notranslate"><span class="pre">PreparedLaunch</span></code>; raw launches with active Y/Z fail closed on device and return <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>Bounds-checked</strong>: Out-of-range threads get <code class="docutils literal notranslate"><span class="pre">None</span></code> from <code class="docutils literal notranslate"><span class="pre">get_mut()</span></code>.</p></li>
+<li><p><strong>Layout-branded</strong>: <code class="docutils literal notranslate"><span class="pre">DisjointSlice&lt;T,</span> <span class="pre">Index2D&lt;128&gt;&gt;</span></code> rejects <code class="docutils literal notranslate"><span class="pre">ThreadIndex&lt;'_,</span> <span class="pre">Index2D&lt;256&gt;&gt;</span></code> at compile time.</p></li>
+<li><p><strong>Non-transferable</strong>: <code class="docutils literal notranslate"><span class="pre">!Send</span> <span class="pre">+</span> <span class="pre">!Sync</span> <span class="pre">+</span> <span class="pre">!Copy</span> <span class="pre">+</span> <span class="pre">!Clone</span></code> keeps each witness private to the thread that minted it.</p></li>
+</ol>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1D PreparedLaunch (Y = Z = 1)  -&gt;  unique index_1d per thread  -&gt;  Some(&amp;mut c[i])
+Raw 2D launch (active Y or Z)  -&gt;  invalid witness             -&gt;  None (safe fallback)
+</pre></div>
+</div>
+</section>
+<section id="trusted-index-functions">
+<h3>Trusted index functions<a class="headerlink" href="#trusted-index-functions" title="链接到此标题。">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Function</p></th>
+<th class="head text-left"><p>Formula</p></th>
+<th class="head text-left"><p>Return Type</p></th>
+<th class="head text-left"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">index_1d()</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">blockIdx.x</span> <span class="pre">*</span> <span class="pre">blockDim.x</span> <span class="pre">+</span> <span class="pre">threadIdx.x</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ThreadIndex&lt;'kernel,</span> <span class="pre">Index1D&gt;</span></code></p></td>
+<td class="text-left"><p>1D witness (<code class="docutils literal notranslate"><span class="pre">Y</span> <span class="pre">=</span> <span class="pre">Z</span> <span class="pre">=</span> <span class="pre">1</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">index_2d::&lt;S&gt;()</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">*</span> <span class="pre">S</span> <span class="pre">+</span> <span class="pre">col</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Option&lt;ThreadIndex&lt;'kernel,</span> <span class="pre">Index2D&lt;S&gt;&gt;&gt;</span></code></p></td>
+<td class="text-left"><p>Compile-time 2D stride witness</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">index_2d_runtime(&amp;slice)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">*</span> <span class="pre">width</span> <span class="pre">+</span> <span class="pre">col</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Option&lt;ThreadIndex&lt;'kernel,</span> <span class="pre">Runtime2DIndex&gt;&gt;</span></code></p></td>
+<td class="text-left"><p>Host-bound runtime stride</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">index_2d_row()</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">blockIdx.y</span> <span class="pre">*</span> <span class="pre">blockDim.y</span> <span class="pre">+</span> <span class="pre">threadIdx.y</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">usize</span></code></p></td>
+<td class="text-left"><p>Row coordinate for math</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">index_2d_col()</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">blockIdx.x</span> <span class="pre">*</span> <span class="pre">blockDim.x</span> <span class="pre">+</span> <span class="pre">threadIdx.x</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">usize</span></code></p></td>
+<td class="text-left"><p>Column coordinate for math</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">index_2d_row()</span></code> and <code class="docutils literal notranslate"><span class="pre">index_2d_col()</span></code> return plain <code class="docutils literal notranslate"><span class="pre">usize</span></code> values for arithmetic; only the linearized constructors mint a <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code>.</p>
+</section>
+<section id="check-a-tile-once">
+<span id="id1"></span><h3>Check a tile once<a class="headerlink" href="#check-a-tile-once" title="链接到此标题。">#</a></h3>
+<p>When each thread owns a small fixed tile, <code class="docutils literal notranslate"><span class="pre">LinearTiles&lt;N&gt;</span></code> checks the entire tile in one comparison and serves constant offsets (<code class="docutils literal notranslate"><span class="pre">at_const::&lt;0&gt;()</span></code>) with zero extra checks:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">cuda_device</span><span class="p">::{</span><span class="n">DisjointSlice</span><span class="p">,</span><span class="w"> </span><span class="n">LinearTiles</span><span class="p">,</span><span class="w"> </span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="n">launch_contract</span><span class="p">,</span><span class="w"> </span><span class="n">thread</span><span class="p">};</span>
+
+<span class="cp">#[kernel(launch_context = launch_context)]</span>
+<span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    coordinates = u32,</span>
+<span class="cp">    block = (64, 1, 1),</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">add_one</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">LinearTiles</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">thread_index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d_u32</span><span class="p">(</span><span class="n">launch_context</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">tile</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="n">tile_thread32</span><span class="p">(</span><span class="n">thread_index</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tile</span><span class="p">.</span><span class="n">at_const</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">().</span><span class="n">read</span><span class="p">();</span>
+<span class="w">        </span><span class="n">tile</span><span class="p">.</span><span class="n">at_const</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">().</span><span class="n">write</span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tile</span><span class="p">.</span><span class="n">at_const</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">().</span><span class="n">read</span><span class="p">();</span>
+<span class="w">        </span><span class="n">tile</span><span class="p">.</span><span class="n">at_const</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">().</span><span class="n">write</span><span class="p">(</span><span class="n">second</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>How the two attributes cooperate:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">launch_context</span></code></strong>: Zero-sized token injected into the kernel body carrying the launch contract's static facts.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">domain</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">coordinates</span> <span class="pre">=</span> <span class="pre">u32</span></code></strong>: Unlocks <code class="docutils literal notranslate"><span class="pre">thread::index_1d_u32(launch_context)</span></code> without 64-bit index math.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">block</span> <span class="pre">=</span> <span class="pre">(64,</span> <span class="pre">1,</span> <span class="pre">1)</span></code></strong>: Checked on the host by <code class="docutils literal notranslate"><span class="pre">prepare_*</span></code> <em>and</em> emitted into PTX as <code class="docutils literal notranslate"><span class="pre">.reqntid</span> <span class="pre">64,</span> <span class="pre">1,</span> <span class="pre">1</span></code> so the CUDA driver rejects any mismatched raw launch too.</p></li>
+<li><p><strong>2D tiles</strong>: Pair <code class="docutils literal notranslate"><span class="pre">thread::coord_2d_u32(launch_context)</span></code> with <code class="docutils literal notranslate"><span class="pre">RowMajorTiles&lt;ROWS,</span> <span class="pre">COLS,</span> <span class="pre">ROW_STRIDE&gt;</span></code>; see <a class="reference external" href="https://github.com/NVIDIA/cuda-rust/tree/main/cuda-oxide/crates/rustc-codegen-cuda/examples/proof_carrying_views"><code class="docutils literal notranslate"><span class="pre">proof_carrying_views</span></code></a>.</p></li>
+</ul>
+</section>
+<section id="d-strides-and-launch-uniform-scalars">
+<h3>2D strides and launch-uniform scalars<a class="headerlink" href="#d-strides-and-launch-uniform-scalars" title="链接到此标题。">#</a></h3>
+<ul class="simple">
+<li><p><strong>Compile-time stride (<code class="docutils literal notranslate"><span class="pre">Index2D&lt;S&gt;</span></code>)</strong>: Prefer this whenever row width <code class="docutils literal notranslate"><span class="pre">S</span></code> is a constant. Mixing strides fails to type-check:</p></li>
+</ul>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">rejected</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">Index2D</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_2d</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">256</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// compile error: 256 != 128</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">slot</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Runtime stride (<code class="docutils literal notranslate"><span class="pre">Runtime2DIndex</span></code> and <code class="docutils literal notranslate"><span class="pre">RowWidth</span></code>)</strong>: When matrix width <code class="docutils literal notranslate"><span class="pre">n</span></code> is only known at launch, two threads must never disagree on the stride (thread <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">0)</span></code> at stride <code class="docutils literal notranslate"><span class="pre">5</span></code> and thread <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">5)</span></code> at stride <code class="docutils literal notranslate"><span class="pre">100</span></code> both resolve flat slot <code class="docutils literal notranslate"><span class="pre">5</span></code>). Bind the width once on the host so every thread reads the same value from the slice itself:</p></li>
+</ul>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// Host: bind row width `n` into `c` once at launch</span>
+<span class="n">module</span><span class="p">.</span><span class="n">write_c</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">prepared</span><span class="p">,</span><span class="w"> </span><span class="n">cuda_host</span><span class="p">::</span><span class="n">RowWidth</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+</pre></div>
+</div>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_contract(domain = 2, coordinates = u32, block = (16, 16, 1))]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">write_c</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="n">RuntimeRowMajorTiles</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">coord</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">coord_2d_u32</span><span class="p">(</span><span class="n">lc</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">cell</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">tile_2d32_rt</span><span class="p">(</span><span class="n">coord</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">cell</span><span class="p">.</span><span class="n">at_const</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="o">&gt;</span><span class="p">().</span><span class="n">write</span><span class="p">(</span><span class="mf">1.0</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Launch-uniform scalars (<code class="docutils literal notranslate"><span class="pre">Uniform&lt;T&gt;</span></code>)</strong>: Wrap scalar parameters as <code class="docutils literal notranslate"><span class="pre">Uniform&lt;u32&gt;</span></code> when every thread must observe the same launch-constant value (<code class="docutils literal notranslate"><span class="pre">rows.get()</span></code>). Host callers still pass a plain <code class="docutils literal notranslate"><span class="pre">u32</span></code>, and device code cannot forge a <code class="docutils literal notranslate"><span class="pre">Uniform&lt;T&gt;</span></code> from thread-varying data.</p></li>
+</ul>
+<p>For hoisting <em>input</em> slice bounds checks on <code class="docutils literal notranslate"><span class="pre">a[...]</span></code> and <code class="docutils literal notranslate"><span class="pre">b[...]</span></code> out of inner loops, see <a class="reference internal" href="bounds-checks.html"><span class="std std-doc">Bounds Checks: Pay Once or Opt Out</span></a>.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="layer-2-cooperative-async-kernels-verify-preview">
+<h2>Layer 2: Cooperative &amp; Async Kernels (<code class="docutils literal notranslate"><span class="pre">#[verify]</span></code>, preview)<a class="headerlink" href="#layer-2-cooperative-async-kernels-verify-preview" title="链接到此标题。">#</a></h2>
+<p>Layer 1 handles independent per-thread writes, while cooperative GPU kernels share <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">mut</span> <span class="pre">SharedArray</span></code> tiles, stage DMA transfers with <code class="docutils literal notranslate"><span class="pre">Barrier</span></code>, or pass plain <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code> buffers.</p>
+<p>Adding <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> next to <code class="docutils literal notranslate"><span class="pre">#[launch_contract(...)]</span></code> hands the kernel's <code class="docutils literal notranslate"><span class="pre">PostMem2Reg</span></code> MIR to <strong>Lean 4</strong> at compile time:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel]</span>
+<span class="cp">#[launch_contract(domain = 2, coordinates = u32, block = (16, 16, 1))]</span>
+<span class="cp">#[verify(no_oob_idx(TILE_A, TILE_B), no_data_race(TILE_A, TILE_B), uniform_barriers)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sgemm_tiled</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="n">RuntimeRowMajorTiles</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TILE_A</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TILE_B</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// Direct TILE_A[...] and TILE_B[...] reads/writes with 0 `unsafe` blocks!</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>What <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> unlocks in safe Rust (zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code>, zero runtime check overhead):</p>
+<ul class="simple">
+<li><p><strong>Shared-memory tiling &amp; reductions</strong>: Proves <code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> bounds (<code class="docutils literal notranslate"><span class="pre">no_oob_idx</span></code>), cross-thread race freedom (<code class="docutils literal notranslate"><span class="pre">no_data_race</span></code>), and non-divergent <code class="docutils literal notranslate"><span class="pre">sync_threads()</span></code> (<code class="docutils literal notranslate"><span class="pre">uniform_barriers</span></code>).</p></li>
+<li><p><strong>Plain <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code> parameters</strong>: Unverified <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code> kernel parameters are rejected at compile time; <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(c),</span> <span class="pre">disjoint_writes(c))]</span></code> proves cross-thread exclusivity and unlocks <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code>.</p></li>
+<li><p><strong>Async TMA, warp rings, 2-CTA clusters, and Blackwell <code class="docutils literal notranslate"><span class="pre">TMEM</span></code></strong>: Proves <code class="docutils literal notranslate"><span class="pre">mbarrier</span></code> token ordering, <code class="docutils literal notranslate"><span class="pre">SharedArray&lt;Barrier,</span> <span class="pre">N&gt;</span></code> ring back-pressure, 2-CTA <code class="docutils literal notranslate"><span class="pre">cluster_sync()</span></code> + <code class="docutils literal notranslate"><span class="pre">map_shared_rank</span></code> rank bounds, <code class="docutils literal notranslate"><span class="pre">CLC</span></code> responses, and <code class="docutils literal notranslate"><span class="pre">tcgen05</span></code> + <code class="docutils literal notranslate"><span class="pre">TMEM</span></code> lifecycles (<code class="docutils literal notranslate"><span class="pre">tmem_lifecycle</span></code>).</p></li>
+</ul>
+<p>See <a class="reference internal" href="verified-kernels.html"><span class="std std-doc">Provably Safe Kernels (preview)</span></a> for the full guide and nine runnable examples from <code class="docutils literal notranslate"><span class="pre">safe_vecadd</span></code> to <code class="docutils literal notranslate"><span class="pre">2.118</span> <span class="pre">PFLOP/s</span></code> Blackwell GEMM.</p>
+</section>
+<hr class="docutils" />
+<section id="layer-3-scoped-unsafe-when-you-need-an-escape-hatch">
+<h2>Layer 3: Scoped <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> (When You Need an Escape Hatch)<a class="headerlink" href="#layer-3-scoped-unsafe-when-you-need-an-escape-hatch" title="链接到此标题。">#</a></h2>
+<p>When you write a kernel <em>without</em> <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code> (or use a low-level feature outside <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code>'s scope), <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks stay small, explicit, and local:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Pattern</p></th>
+<th class="head text-left"><p>Why It Needs <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> (Without <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code>)</p></th>
+<th class="head text-left"><p>Safe Alternative / Contract</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Unverified <code class="docutils literal notranslate"><span class="pre">SharedArray&lt;T,</span> <span class="pre">N&gt;</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">rustc</span></code> cannot check 256 threads on <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">mut</span></code></p></td>
+<td class="text-left"><p>Add <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx,</span> <span class="pre">no_data_race,</span> <span class="pre">uniform_barriers)]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">DynamicSharedArray&lt;T&gt;</span></code></p></td>
+<td class="text-left"><p>Size comes from runtime <code class="docutils literal notranslate"><span class="pre">shared_mem_bytes</span></code></p></td>
+<td class="text-left"><p>Match <code class="docutils literal notranslate"><span class="pre">LaunchConfig</span></code> byte size and synchronize phases</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Custom-mask warp shuffles</p></td>
+<td class="text-left"><p>Hardware requires lanes in <code class="docutils literal notranslate"><span class="pre">mask</span></code> to be converged</p></td>
+<td class="text-left"><p>Prefer full-warp helpers (<code class="docutils literal notranslate"><span class="pre">u32::MAX</span></code>); document masks</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Atomics from raw pointers</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">DeviceAtomicU32::from_ptr</span></code> trusts pointer validity</p></td>
+<td class="text-left"><p>Ensure pointer is live, aligned, and non-aliasing</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Non-uniform global slot writes</p></td>
+<td class="text-left"><p>Leader-only <code class="docutils literal notranslate"><span class="pre">out.get_unchecked_mut(warp_idx)</span></code></p></td>
+<td class="text-left"><p>Document uniqueness or prove with <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Unverified Hopper/Blackwell ops</p></td>
+<td class="text-left"><p>Manual proxy fences, <code class="docutils literal notranslate"><span class="pre">wgmma</span></code>, or raw global stores</p></td>
+<td class="text-left"><p>Follow PTX ISA ordering or verify TMA/CLC/<code class="docutils literal notranslate"><span class="pre">tcgen05</span></code> in Layer 2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="atomics-from-raw-pointers">
+<h3>Atomics from raw pointers<a class="headerlink" href="#atomics-from-raw-pointers" title="链接到此标题。">#</a></h3>
+<p>Calling <code class="docutils literal notranslate"><span class="pre">.fetch_add(...)</span></code> on a <code class="docutils literal notranslate"><span class="pre">DeviceAtomicU32</span></code> is safe; only constructing one from a raw pointer is <code class="docutils literal notranslate"><span class="pre">unsafe</span></code>:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">cuda_device</span><span class="p">::</span><span class="n">atomic</span><span class="p">::{</span><span class="n">AtomicOrdering</span><span class="p">,</span><span class="w"> </span><span class="n">DeviceAtomicU32</span><span class="p">};</span>
+
+<span class="c1">// SAFETY: `ptr` points to a valid, 4-byte aligned `u32` in global memory.</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">atom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">DeviceAtomicU32</span><span class="p">::</span><span class="n">from_ptr</span><span class="p">(</span><span class="n">ptr</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="n">atom</span><span class="p">.</span><span class="n">fetch_add</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">AtomicOrdering</span><span class="p">::</span><span class="n">Relaxed</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="writing-a-good-safety-comment">
+<h3>Writing a good <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">SAFETY:</span></code> comment<a class="headerlink" href="#writing-a-good-safety-comment" title="链接到此标题。">#</a></h3>
+<p>Every <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> block should state <strong>why the invariant holds</strong>, not repeat what the code does:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// SAFETY: Only lane 0 of each warp enters this branch, and `gid / 32` is</span>
+<span class="c1">// unique per warp in a 1D launch, so no two threads alias `warp_idx`.</span>
+<span class="k">if</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">lane_id</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">warp_idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gid</span><span class="p">.</span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">32</span><span class="p">;</span>
+<span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">partial_sums</span><span class="p">.</span><span class="n">get_unchecked_mut</span><span class="p">(</span><span class="n">warp_idx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">warp_sum</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="summary-what-is-enforced-vs-manual-today">
+<h2>Summary: What Is Enforced vs. Manual Today<a class="headerlink" href="#summary-what-is-enforced-vs-manual-today" title="链接到此标题。">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Safety Property</p></th>
+<th class="head text-left"><p>Status in <code class="docutils literal notranslate"><span class="pre">cuda-oxide</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Ownership, lifetimes, and host non-aliasing</p></td>
+<td class="text-left"><p>Enforced (<code class="docutils literal notranslate"><span class="pre">rustc</span></code> borrow checker)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>1D / 2D disjoint global writes (<code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code>)</p></td>
+<td class="text-left"><p>Enforced (<code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code> + <code class="docutils literal notranslate"><span class="pre">PreparedLaunch</span></code> / <code class="docutils literal notranslate"><span class="pre">RowWidth</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Plain <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[T]</span></code> kernel parameters</p></td>
+<td class="text-left"><p>Enforced: rejected unless proved by <code class="docutils literal notranslate"><span class="pre">#[verify(disjoint_writes)]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> bounds, phase races, and <code class="docutils literal notranslate"><span class="pre">sync_threads</span></code></p></td>
+<td class="text-left"><p>Enforced when annotated with <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Async TMA, <code class="docutils literal notranslate"><span class="pre">mbarrier</span></code> rings, 2-CTA DSMEM, <code class="docutils literal notranslate"><span class="pre">CLC</span></code>, <code class="docutils literal notranslate"><span class="pre">TMEM</span></code></p></td>
+<td class="text-left"><p>Enforced when annotated with <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Optimizer barrier safety (<code class="docutils literal notranslate"><span class="pre">convergent</span></code>)</p></td>
+<td class="text-left"><p>Enforced automatically on barriers, fences, and shuffles</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Arbitrary partial warp-shuffle <code class="docutils literal notranslate"><span class="pre">mask</span></code> convergence</p></td>
+<td class="text-left"><p>Manual <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> obligation</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Raw pointer arithmetic and <code class="docutils literal notranslate"><span class="pre">DynamicSharedArray</span></code> bounds</p></td>
+<td class="text-left"><p>Manual <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> obligation</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Floating-point rounding and value-level math formulas</p></td>
+<td class="text-left"><p>Outside safety scope (test against a reference oracle)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../gpu-programming/error-handling-and-debugging.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">Error Handling and Debugging</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="bounds-checks.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">Bounds Checks: Pay Once or Opt Out</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layer-1-safe-by-construction-disjointslice-threadindex">Layer 1: Safe by Construction (<code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> + <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code>)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-disjointslice-prevents-cross-thread-write-races">How <code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> prevents cross-thread write races</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#trusted-index-functions">Trusted index functions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-a-tile-once">Check a tile once</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#d-strides-and-launch-uniform-scalars">2D strides and launch-uniform scalars</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layer-2-cooperative-async-kernels-verify-preview">Layer 2: Cooperative &amp; Async Kernels (<code class="docutils literal notranslate"><span class="pre">#[verify]</span></code>, preview)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layer-3-scoped-unsafe-when-you-need-an-escape-hatch">Layer 3: Scoped <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> (When You Need an Escape Hatch)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#atomics-from-raw-pointers">Atomics from raw pointers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#writing-a-good-safety-comment">Writing a good <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">SAFETY:</span></code> comment</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-what-is-enforced-vs-manual-today">Summary: What Is Enforced vs. Manual Today</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<footer class="bd-footer-content">
+  <div class="footer-container" style="padding: 1rem 0 2rem 0; border-top: 1px solid var(--pst-color-border); text-align: left;">
+    
+    <!-- NVIDIA Logo -->
+    <div style="margin-bottom: 1rem;">
+      <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem; filter: brightness(0);"
+           class="only-light">
+      <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem;"
+           class="only-dark pst-js-only">
+    </div>
+    
+    <!-- Footer Links - single line, left aligned -->
+    <div style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--pst-color-text-muted);">
+      <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" style="color: inherit; text-decoration: none;">Privacy Policy</a> | 
+      <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" style="color: inherit; text-decoration: none;">Your Privacy Choices</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" style="color: inherit; text-decoration: none;">Terms of Service</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" style="color: inherit; text-decoration: none;">Accessibility</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" style="color: inherit; text-decoration: none;">Corporate Policies</a> | 
+      <a href="https://www.nvidia.com/en-us/product-security/" target="_blank" style="color: inherit; text-decoration: none;">Product Security</a> | 
+      <a href="https://www.nvidia.com/en-us/contact/" target="_blank" style="color: inherit; text-decoration: none;">Contact</a>
+    </div>
+    
+    <!-- Copyright -->
+    <div style="font-size: 0.8125rem; color: var(--pst-color-text-muted);">
+      Copyright &copy; 2025-2026, NVIDIA.
+    </div>
+    
+  </div>
+</footer></div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

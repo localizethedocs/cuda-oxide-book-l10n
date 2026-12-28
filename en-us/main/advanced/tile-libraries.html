@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+
+
+<html lang="en-US" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Tile Libraries &#8212; cuda-oxide</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/nvidia-sphinx-theme.css?v=5d97cc0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4b0b61df" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.css?v=9a4ecef8" />
+  
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../_static/documentation_options.js?v=8325d62a"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'advanced/tile-libraries';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/lightbox.js?v=dda6eb66"></script>
+    <script src="../_static/js/spa-nav.js?v=793c9294"></script>
+    <link rel="canonical" href="https://projects.localizethedocs.org/cuda-oxide-book-l10n/advanced/tile-libraries.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Architecture Overview" href="../compiler/architecture-overview.html" />
+    <link rel="prev" title="Cluster Programming" href="cluster-programming.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en-US"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+<script type="text/javascript" src="../ltd-provenance.js"></script>
+<script type="text/javascript" src="../ltd-current.js"></script>
+<script type="text/javascript" src="../../../ltd-config.js"></script>
+<script type="text/javascript" src="../../../ltd-flyout.js"></script>
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">cuda-oxide</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="sidebar-tree">
+    <p class="sidebar-tree-title">
+        Table of Contents
+    </p>
+    <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/windows.html">Windows Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/hello-gpu.html">Writing Your First Kernel</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Writing GPU Programs</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/execution-model.html">The CUDA Execution Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html">Kernels and Device Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/memory-and-data-movement.html">Memory and Data Movement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/virtual-memory-and-peer-access.html">Virtual Memory Management and Peer Access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/launching-kernels.html">Launching Kernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernel-families.html">Kernel Families</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/closures-and-generics.html">Closures and Generics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/error-handling-and-debugging.html">Error Handling and Debugging</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Safety on the GPU</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/the-safety-model.html">Safe Kernels Using Rust’s Type System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/bounds-checks.html">Bounds Checks: Pay Once or Opt Out</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/verified-kernels.html">Provably Safe Kernels (preview)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async GPU Programming</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/the-device-operation-model.html">The DeviceOperation Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/combinators-and-composition.html">Combinators and Composition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/scheduling-and-streams.html">Scheduling and Streams</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/concurrent-execution.html">Concurrent Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/overlapping-transfers-and-compute.html">Overlapping Transfers and Compute</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async Host Pipeline Walkthrough</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../projects/async-mlp-pipeline.html">Project: Async MLP Pipeline</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">CuTe in Rust (preview)</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../cute/overview.html">Overview: cute-rs and cutlass-primitives (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/support-matrix.html">Support Matrix (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/build-with-cutlass.html">Build with the CUTLASS Compiler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/cutedsl-comparison.html">From Python CuTeDSL to cute-rs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/layouts-and-tiling.html">Layouts, Tiling, and Partitions by Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/gemm-and-pipelines.html">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/contracts.html">Checks and Obligations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced GPU Features</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="shared-memory-and-synchronization.html">Shared Memory and Synchronization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="warp-level-programming.html">Warp-Level Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tensor-memory-accelerator.html">Tensor Memory Accelerator (TMA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="matrix-multiply-accelerators.html">Matrix Multiply Accelerators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cluster-programming.html">Cluster Programming</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Tile Libraries</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inside the Compiler</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/architecture-overview.html">Architecture Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/pliron.html">Pliron – Pliron IR (MLIR-like)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-public.html">rustc_public – Stable MIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-codegen-cuda.html">The Code Generator: rustc-codegen-cuda</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mir-importer.html">The MIR Importer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/compiler-optimizations.html">Compiler Optimizations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mlir-dialects.html">Pliron Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/lowering-pipeline.html">The Lowering Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/adding-new-intrinsics.html">Adding New Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/catalog-generated-intrinsics.html">Catalog-Generated Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/fuzzing-and-differential-testing.html">Fuzzing and Differential Testing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Appendix</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/building-from-source.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/api-quick-reference.html">API Quick Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/supported-features.html">Supported Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/cuda-cpp-comparison.html">cuda-oxide vs CUDA C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/ecosystem.html">The Rust + GPU Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/glossary.html">Glossary</a></li>
+</ul>
+
+</div></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Tile Libraries</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="tile-libraries">
+<h1>Tile Libraries<a class="headerlink" href="#tile-libraries" title="Link to this heading">#</a></h1>
+<p>A Tile kernel operates on whole tiles without naming individual threads. A SIMT
+function operates on elements from individual threads or warps. A <strong>tile
+library</strong> connects the two: it packages Rust device functions so the Tile
+compiler can call them from inside a Tile kernel and link them into a single
+<code class="docutils literal notranslate"><span class="pre">cubin</span></code>.</p>
+<ul class="simple">
+<li><p><strong>Annotate in Rust:</strong> Mark device functions with <code class="docutils literal notranslate"><span class="pre">#[tile_export]</span></code>.</p></li>
+<li><p><strong>Package the library:</strong> Run <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span></code> to emit compiled device
+code and Tile IR metadata, packaged into a <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code> archive by <code class="docutils literal notranslate"><span class="pre">tileiras</span></code>
+(CUDA 13.5+).</p></li>
+<li><p><strong>Call from a Tile kernel:</strong> Invoke the exported function from Tile C++ or
+cuTile Python, with <a class="reference external" href="https://nvidia.github.io/cuda-rust/cutile/">cutile-rs</a>
+caller support to follow.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Mode</p></th>
+<th class="head text-left"><p>Rust Attribute</p></th>
+<th class="head text-left"><p>How It Works</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Static mode</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">#[tile_export(tile_shape</span> <span class="pre">=</span> <span class="pre">N)]</span></code></p></td>
+<td class="text-left"><p>Fixed tile size <code class="docutils literal notranslate"><span class="pre">N</span></code> is compiled ahead of time into <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Provider mode</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">#[tile_export]</span></code></p></td>
+<td class="text-left"><p>Caller chooses size <code class="docutils literal notranslate"><span class="pre">N</span></code>; provider compiles each size <code class="docutils literal notranslate"><span class="pre">N</span></code> on demand</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html"><span class="std std-doc">Kernels and Device Functions</span></a>
+covers <code class="docutils literal notranslate"><span class="pre">#[device]</span></code> and LTOIR linking with CUDA C++. A tile library uses the
+same LTOIR pipeline with the Tile compiler as the caller.</p>
+</div>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/tilelib-direct-linkage.svg"><img alt="../_images/tilelib-direct-linkage.svg" src="../_images/tilelib-direct-linkage.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Static tile library flow. <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span></code> emits compiled device code
+(<code class="docutils literal notranslate"><span class="pre">.ltoir</span></code>) plus interface and implementation descriptions (<code class="docutils literal notranslate"><span class="pre">.tilebc</span></code>);
+<code class="docutils literal notranslate"><span class="pre">tileiras</span></code> packages them into a <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code> and links called exports into the
+Tile kernel’s <code class="docutils literal notranslate"><span class="pre">cubin</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<hr class="docutils" />
+<section id="writing-exports">
+<h2>Writing Exports<a class="headerlink" href="#writing-exports" title="Link to this heading">#</a></h2>
+<p>Add <code class="docutils literal notranslate"><span class="pre">#[tile_export]</span></code> to a standard Rust function. Your original function stays
+unchanged so other Rust device code can still call it directly. Alongside it,
+the macro generates:</p>
+<ul class="simple">
+<li><p>An <code class="docutils literal notranslate"><span class="pre">extern</span> <span class="pre">&quot;C&quot;</span></code> wrapper (<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_impl</span></code> by default) using the Tile-to-SIMT C
+ABI.</p></li>
+<li><p>A host-side export description that the compiler writes to
+<code class="docutils literal notranslate"><span class="pre">&lt;crate&gt;.tileexports.json</span></code>.</p></li>
+</ul>
+<p>The
+<a class="reference external" href="https://github.com/NVIDIA/cuda-rust/tree/main/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu"><code class="docutils literal notranslate"><span class="pre">tilelib_relu</span></code></a>
+example demonstrates four export patterns:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">cuda_device</span><span class="p">::{</span><span class="n">tile_export</span><span class="p">,</span><span class="w"> </span><span class="n">warp</span><span class="p">};</span>
+
+<span class="sd">/// 1. Fixed-size elementwise export (128 threads, 1 element each).</span>
+<span class="cp">#[tile_export(tile_shape = 128)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">relu</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="sd">/// 2. In-place mutation with a custom Tile-side declaration name.</span>
+<span class="cp">#[tile_export(</span>
+<span class="cp">    tile_shape = 128,</span>
+<span class="cp">    name = </span><span class="s">"scale_in_place"</span><span class="cp">,</span>
+<span class="cp">    symbol = </span><span class="s">"scale_in_place_impl"</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="n">factor</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="o">*</span><span class="n">x</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">factor</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="sd">/// 3. Warp-synchronized export (all 32 lanes of each warp call together).</span>
+<span class="cp">#[tile_export(tile_shape = 128, sync = </span><span class="s">"warp"</span><span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">warp_sum</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">shuffle_xor_f32_sync</span><span class="p">(</span><span class="kt">u32</span><span class="p">::</span><span class="n">MAX</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="n">offset</span><span class="p">);</span>
+<span class="w">        </span><span class="n">offset</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">total</span>
+<span class="p">}</span>
+
+<span class="sd">/// 4. Parametric export (no tile_shape; caller supplies tile size N).</span>
+<span class="cp">#[tile_export]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">relu_any</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">f32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>How each export maps to its generated C wrapper in the device artifact:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Tile name</p></th>
+<th class="head text-left"><p>Rust function</p></th>
+<th class="head text-left"><p>Generated SIMT wrapper</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">relu</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">relu(x:</span> <span class="pre">f32)</span> <span class="pre">-&gt;</span> <span class="pre">f32</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">relu_impl(float</span> <span class="pre">x,</span> <span class="pre">float</span> <span class="pre">*relu_out)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">scale_in_place</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">scale(x:</span> <span class="pre">&amp;mut</span> <span class="pre">f32,</span> <span class="pre">factor:</span> <span class="pre">f32)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">scale_in_place_impl(float</span> <span class="pre">*x,</span> <span class="pre">float</span> <span class="pre">factor)</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">warp_sum</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">warp_sum(x:</span> <span class="pre">f32)</span> <span class="pre">-&gt;</span> <span class="pre">f32</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">warp_sum_impl(float</span> <span class="pre">x,</span> <span class="pre">float</span> <span class="pre">*warp_sum_out)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">relu_any</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">relu_any(x:</span> <span class="pre">f32)</span> <span class="pre">-&gt;</span> <span class="pre">f32</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">relu_any_impl__N&lt;size&gt;(float</span> <span class="pre">x,</span> <span class="pre">float</span> <span class="pre">*out)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">warp_sum</span></code> can safely use warp shuffles because <code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;warp&quot;</span></code> guarantees all
+32 lanes of a warp execute the function together. See
+<a class="reference internal" href="warp-level-programming.html"><span class="std std-doc">Warp-Level Programming</span></a> for the butterfly reduction
+pattern.</p>
+<section id="attribute-options">
+<h3>Attribute Options<a class="headerlink" href="#attribute-options" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Option</p></th>
+<th class="head text-left"><p>Meaning</p></th>
+<th class="head text-left"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tile_shape</span> <span class="pre">=</span> <span class="pre">N</span></code></p></td>
+<td class="text-left"><p>Fixed 1D tile size (omit for parametric exports)</p></td>
+<td class="text-left"><p>Parametric</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;</span></code></p></td>
+<td class="text-left"><p>Declaration name visible to the Tile caller</p></td>
+<td class="text-left"><p>Rust function name</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">symbol</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;</span></code></p></td>
+<td class="text-left"><p>Linker symbol in the device artifact</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_impl</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;none&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;warp&quot;</span></code></p></td>
+<td class="text-left"><p>Threads that enter the function together</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">arch</span> <span class="pre">=</span> <span class="pre">[&quot;sm_120&quot;,</span> <span class="pre">...]</span></code></p></td>
+<td class="text-left"><p>Compute capabilities supported by the export</p></td>
+<td class="text-left"><p>All architectures</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Omit <code class="docutils literal notranslate"><span class="pre">tile_shape</span></code> when the caller should choose the tile size at each call
+site (shipped with <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span> <span class="pre">--provider</span></code>).</p></li>
+<li><p>Omit <code class="docutils literal notranslate"><span class="pre">arch</span></code> to match every target. When specified, architecture strings
+normalize underscores and case, so <code class="docutils literal notranslate"><span class="pre">&quot;sm_120&quot;</span></code> also matches <code class="docutils literal notranslate"><span class="pre">sm_120a</span></code>.</p></li>
+</ul>
+</section>
+<section id="parameters-and-abi">
+<h3>Parameters and ABI<a class="headerlink" href="#parameters-and-abi" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Rust parameter</p></th>
+<th class="head text-left"><p>Access</p></th>
+<th class="head text-left"><p>Footprint</p></th>
+<th class="head text-left"><p>SIMT ABI parameter</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">T</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">in</span></code></p></td>
+<td class="text-left"><p>1</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">T</span></code> by value</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">&amp;T</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">in</span></code></p></td>
+<td class="text-left"><p>1</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">*const</span> <span class="pre">T</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">&amp;[T;</span> <span class="pre">F]</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">in</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">F</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">*const</span> <span class="pre">T</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">&amp;mut</span> <span class="pre">T</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inout</span></code></p></td>
+<td class="text-left"><p>1</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">*mut</span> <span class="pre">T</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">&amp;mut</span> <span class="pre">[T;</span> <span class="pre">F]</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">inout</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">F</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">*mut</span> <span class="pre">T</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">-&gt;</span> <span class="pre">T</span></code> (return value)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">out</span></code></p></td>
+<td class="text-left"><p>1</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">*mut</span> <span class="pre">T</span></code> (appended last)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Supported element types (<code class="docutils literal notranslate"><span class="pre">T</span></code>):</strong> <code class="docutils literal notranslate"><span class="pre">f16</span></code>, <code class="docutils literal notranslate"><span class="pre">f32</span></code>, <code class="docutils literal notranslate"><span class="pre">f64</span></code>, <code class="docutils literal notranslate"><span class="pre">i8</span></code>, <code class="docutils literal notranslate"><span class="pre">i16</span></code>, <code class="docutils literal notranslate"><span class="pre">i32</span></code>,
+<code class="docutils literal notranslate"><span class="pre">i64</span></code>, <code class="docutils literal notranslate"><span class="pre">u8</span></code>, <code class="docutils literal notranslate"><span class="pre">u16</span></code>, <code class="docutils literal notranslate"><span class="pre">u32</span></code>, and <code class="docutils literal notranslate"><span class="pre">u64</span></code>. Tile IR uses signless integers, so
+unsigned Rust types (<code class="docutils literal notranslate"><span class="pre">u32</span></code>) map to same-width integer tiles (<code class="docutils literal notranslate"><span class="pre">i32</span></code>) with
+identical bits.</p></li>
+<li><p><strong>Footprint (<code class="docutils literal notranslate"><span class="pre">F</span></code>):</strong> The number of contiguous tile elements owned by a single
+invocation (<code class="docutils literal notranslate"><span class="pre">1</span></code> for scalars and single-element references, <code class="docutils literal notranslate"><span class="pre">F</span></code> for array
+references).</p></li>
+<li><p><strong>By-value vs. pointer passing:</strong> Only read-only scalars (<code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">T</span></code>) travel by
+value. Reference parameters and the return value travel as pointers to the
+invocation’s private elements.</p></li>
+<li><p><strong>Tile-side signature:</strong> On the Tile side, every parameter (including the
+trailing return slot) is passed as a tile argument, and the call returns all
+<code class="docutils literal notranslate"><span class="pre">inout</span></code> and <code class="docutils literal notranslate"><span class="pre">out</span></code> tiles in declaration order.</p></li>
+</ul>
+</section>
+<section id="compile-time-rules">
+<h3>Compile-Time Rules<a class="headerlink" href="#compile-time-rules" title="Link to this heading">#</a></h3>
+<p>Both <code class="docutils literal notranslate"><span class="pre">#[tile_export]</span></code> and <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span></code> enforce these invariants:</p>
+<ul class="simple">
+<li><p><strong>Positive integer literal <code class="docutils literal notranslate"><span class="pre">tile_shape</span></code>:</strong> When given, <code class="docutils literal notranslate"><span class="pre">tile_shape</span></code> must be a
+positive integer literal (not a <code class="docutils literal notranslate"><span class="pre">const</span></code> or expression).</p></li>
+<li><p><strong>At least one output:</strong> Every export must either return a value (<code class="docutils literal notranslate"><span class="pre">-&gt;</span> <span class="pre">T</span></code>) or
+accept at least one <code class="docutils literal notranslate"><span class="pre">&amp;mut</span></code> parameter.</p></li>
+<li><p><strong>Inputs before outputs:</strong> All <code class="docutils literal notranslate"><span class="pre">in</span></code> parameters must precede <code class="docutils literal notranslate"><span class="pre">&amp;mut</span></code> (<code class="docutils literal notranslate"><span class="pre">inout</span></code>)
+parameters so that <code class="docutils literal notranslate"><span class="pre">inout</span></code> and <code class="docutils literal notranslate"><span class="pre">out</span></code> slots form a single contiguous run. For
+example, write <code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">f(b:</span> <span class="pre">f32,</span> <span class="pre">a:</span> <span class="pre">&amp;mut</span> <span class="pre">f32)</span> <span class="pre">-&gt;</span> <span class="pre">f32</span></code> rather than
+<code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">f(a:</span> <span class="pre">&amp;mut</span> <span class="pre">f32,</span> <span class="pre">b:</span> <span class="pre">f32)</span> <span class="pre">-&gt;</span> <span class="pre">f32</span></code>.</p></li>
+<li><p><strong>Uniform footprint across parameters:</strong> All parameters of an export must
+share the same footprint <code class="docutils literal notranslate"><span class="pre">F</span></code> so they require the same number of invocations
+(<code class="docutils literal notranslate"><span class="pre">tile_shape</span> <span class="pre">/</span> <span class="pre">F</span></code>). Pair <code class="docutils literal notranslate"><span class="pre">acc:</span> <span class="pre">&amp;mut</span> <span class="pre">[i32;</span> <span class="pre">4]</span></code> with <code class="docutils literal notranslate"><span class="pre">bias:</span> <span class="pre">&amp;[i32;</span> <span class="pre">4]</span></code>, not
+<code class="docutils literal notranslate"><span class="pre">bias:</span> <span class="pre">&amp;i32</span></code>.</p></li>
+<li><p><strong>Whole warps for <code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;warp&quot;</span></code>:</strong> Warp-synchronized exports require
+<code class="docutils literal notranslate"><span class="pre">tile_shape</span></code> to be a multiple of <code class="docutils literal notranslate"><span class="pre">32</span> <span class="pre">*</span> <span class="pre">F</span></code>.</p></li>
+<li><p><strong>Unreserved identifiers:</strong> <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">symbol</span></code> must be valid ASCII
+identifiers and cannot start with <code class="docutils literal notranslate"><span class="pre">cuda_oxide_</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="building-a-static-library">
+<h2>Building a Static Library<a class="headerlink" href="#building-a-static-library" title="Link to this heading">#</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span></code> with a target architecture to build a static tile
+library:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cargo</span><span class="w"> </span><span class="k">oxide</span><span class="w"> </span><span class="k">tilelib</span><span class="w"> </span>tilelib_relu<span class="w"> </span><span class="na">--arch</span><span class="w"> </span><span class="ss">sm_120</span><span class="w"> </span><span class="na">--print</span>
+</pre></div>
+</div>
+<p>In a standalone project created with <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">new</span></code>, you can omit the crate
+name. The command compiles the device crate and writes the library files next
+to the artifact:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Generated File</p></th>
+<th class="head text-left"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tilelib_relu.ltoir</span></code></p></td>
+<td class="text-left"><p>Compiled device code (LTOIR) for <code class="docutils literal notranslate"><span class="pre">sm_120</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tilelib_relu.tileexports.json</span></code></p></td>
+<td class="text-left"><p>Export metadata emitted by the compiler</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tilelib_relu.iface.tilebc</span></code></p></td>
+<td class="text-left"><p>Tile IR interface bytecode (declarations)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tilelib_relu.impl.tilebc</span></code></p></td>
+<td class="text-left"><p>Tile IR implementation bytecode (fragment layouts)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tilelib_relu.tilelib.mlir</span></code></p></td>
+<td class="text-left"><p>Human-readable dump of both bytecode modules</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tilelib_relu.tilelib</span></code></p></td>
+<td class="text-left"><p>Packaged tile library (when CUDA 13.5+ <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> is available)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>What happens during the build:</p>
+<ul class="simple">
+<li><p><strong>ABI verification:</strong> Before writing bytecode, <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span></code> checks
+the emitted NVVM IR to confirm every wrapper symbol (such as
+<code class="docutils literal notranslate"><span class="pre">define</span> <span class="pre">void</span> <span class="pre">&#64;relu_impl(float,</span> <span class="pre">ptr)</span></code>) matches the ABI table.</p></li>
+<li><p><strong>Static filtering:</strong> Only exports with a fixed <code class="docutils literal notranslate"><span class="pre">tile_shape</span></code> are included in a
+static library. Parametric exports are skipped with a reminder to pass
+<code class="docutils literal notranslate"><span class="pre">--provider</span></code>.</p></li>
+<li><p><strong>Assembler packaging (<code class="docutils literal notranslate"><span class="pre">tileiras</span></code>):</strong> Creating the final <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code> requires
+<code class="docutils literal notranslate"><span class="pre">tileiras</span> <span class="pre">--preview-create-tile-lib</span></code> from <strong>CUDA 13.5 or newer</strong> (resolved via
+<code class="docutils literal notranslate"><span class="pre">CUTILE_TILEIRAS_PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, or your configured CUDA toolkit). On CUDA
+13.4, the command still writes the <code class="docutils literal notranslate"><span class="pre">.ltoir</span></code> and <code class="docutils literal notranslate"><span class="pre">.tilebc</span></code> files, prints the
+<code class="docutils literal notranslate"><span class="pre">tileiras</span></code> command to run on a newer toolkit, and exits with code <code class="docutils literal notranslate"><span class="pre">2</span></code> (or <code class="docutils literal notranslate"><span class="pre">0</span></code>
+if you pass <code class="docutils literal notranslate"><span class="pre">--library-optional</span></code>).</p></li>
+</ul>
+<section id="inspecting-the-tile-ir-dump-print">
+<h3>Inspecting the Tile IR Dump (<code class="docutils literal notranslate"><span class="pre">--print</span></code>)<a class="headerlink" href="#inspecting-the-tile-ir-dump-print" title="Link to this heading">#</a></h3>
+<p>Passing <code class="docutils literal notranslate"><span class="pre">--print</span></code> prints the human-readable <code class="docutils literal notranslate"><span class="pre">.tilelib.mlir</span></code> descriptions for the
+interface and implementation modules:</p>
+<div class="highlight-mlir notranslate"><div class="highlight"><pre><span></span><span class="c1">// tilelib_relu.iface.tilebc: declarations called by a Tile kernel</span>
+<span class="kn">cuda_tile.module</span><span class="w"> </span><span class="nf">@tilelib_relu</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kn">cuda_tile.preview$func</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="nf">@relu</span><span class="p">(</span>
+<span class="w">      </span><span class="nv">%x</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">in</span><span class="p">&gt;},</span>
+<span class="w">      </span><span class="nv">%relu_out</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">out</span><span class="p">&gt;}</span>
+<span class="w">  </span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span>
+
+<span class="w">  </span><span class="kn">cuda_tile.preview$func</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="nf">@scale_in_place</span><span class="p">(</span>
+<span class="w">      </span><span class="nv">%x</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">inout</span><span class="p">&gt;},</span>
+<span class="w">      </span><span class="nv">%factor</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">in</span><span class="p">&gt;}</span>
+<span class="w">  </span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span>
+
+<span class="w">  </span><span class="kn">cuda_tile.preview$func</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="nf">@warp_sum</span><span class="p">(</span>
+<span class="w">      </span><span class="nv">%x</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">in</span><span class="p">&gt;},</span>
+<span class="w">      </span><span class="nv">%warp_sum_out</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span><span class="w"> </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">out</span><span class="p">&gt;}</span>
+<span class="w">  </span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">!cuda_tile.tile</span><span class="p">&lt;</span><span class="kt">128xf32</span><span class="p">&gt;</span>
+<span class="p">}</span>
+
+<span class="c1">// tilelib_relu.impl.tilebc: SIMT implementations and fragment layouts</span>
+<span class="kn">cuda_tile.module</span><span class="w"> </span><span class="nf">@tilelib_relu</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kn">cuda_tile.preview$extern_impl</span><span class="w"> </span><span class="nf">@relu_impl</span><span class="w"> </span><span class="k">implements</span><span class="w"> </span><span class="nf">@relu</span><span class="p">(</span>
+<span class="w">      </span><span class="nv">%x</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.preview$fragment</span><span class="p">&lt;</span><span class="kt">1xf32</span><span class="p">,</span><span class="w"> </span><span class="k">local</span><span class="p">,</span>
+<span class="w">          </span><span class="k">mem_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;():()&gt;,</span>
+<span class="w">          </span><span class="k">fragmap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">in</span><span class="p">&gt;},</span>
+<span class="w">      </span><span class="nv">%relu_out</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.preview$fragment</span><span class="p">&lt;</span><span class="kt">1xf32</span><span class="p">,</span><span class="w"> </span><span class="k">local</span><span class="p">,</span>
+<span class="w">          </span><span class="k">mem_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">)&gt;,</span>
+<span class="w">          </span><span class="k">fragmap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">out</span><span class="p">&gt;})</span>
+
+<span class="w">  </span><span class="kn">cuda_tile.preview$extern_impl</span><span class="w"> </span><span class="nf">@scale_in_place_impl</span><span class="w"> </span><span class="k">implements</span><span class="w"> </span><span class="nf">@scale_in_place</span><span class="p">(</span>
+<span class="w">      </span><span class="nv">%x</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.preview$fragment</span><span class="p">&lt;</span><span class="kt">1xf32</span><span class="p">,</span><span class="w"> </span><span class="k">local</span><span class="p">,</span>
+<span class="w">          </span><span class="k">mem_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">)&gt;,</span>
+<span class="w">          </span><span class="k">fragmap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">inout</span><span class="p">&gt;},</span>
+<span class="w">      </span><span class="nv">%factor</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.preview$fragment</span><span class="p">&lt;</span><span class="kt">1xf32</span><span class="p">,</span><span class="w"> </span><span class="k">local</span><span class="p">,</span>
+<span class="w">          </span><span class="k">mem_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;():()&gt;,</span>
+<span class="w">          </span><span class="k">fragmap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">in</span><span class="p">&gt;})</span>
+
+<span class="w">  </span><span class="kn">cuda_tile.preview$extern_impl</span><span class="w"> </span><span class="nf">@warp_sum_impl</span><span class="w"> </span><span class="k">implements</span><span class="w"> </span><span class="nf">@warp_sum</span><span class="p">(</span>
+<span class="w">      </span><span class="nv">%x</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.preview$fragment</span><span class="p">&lt;</span><span class="kt">1xf32</span><span class="p">,</span><span class="w"> </span><span class="k">local</span><span class="p">,</span>
+<span class="w">          </span><span class="k">mem_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;():()&gt;,</span>
+<span class="w">          </span><span class="k">fragmap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">):(</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">in</span><span class="p">&gt;},</span>
+<span class="w">      </span><span class="nv">%warp_sum_out</span><span class="p">:</span><span class="w"> </span><span class="kt">!cuda_tile.preview$fragment</span><span class="p">&lt;</span><span class="kt">1xf32</span><span class="p">,</span><span class="w"> </span><span class="k">local</span><span class="p">,</span>
+<span class="w">          </span><span class="k">mem_layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">1</span><span class="p">):(</span><span class="mi">1</span><span class="p">)&gt;,</span>
+<span class="w">          </span><span class="k">fragmap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$layout</span><span class="p">&lt;(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">):(</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)&gt;&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="kn">cuda_tile.preview$access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$access</span><span class="p">&lt;</span><span class="k">out</span><span class="p">&gt;})</span>
+<span class="w">      </span><span class="k">synchronization</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="na">#cuda_tile.preview$synchronization</span><span class="p">&lt;</span><span class="k">warp</span><span class="p">&gt;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>How to read the two sections:</p>
+<ul class="simple">
+<li><p><strong>Interface (<code class="docutils literal notranslate"><span class="pre">preview$func</span> <span class="pre">extern</span></code>):</strong> Lists each function as the Tile
+kernel sees it, taking <code class="docutils literal notranslate"><span class="pre">tile&lt;128xf32&gt;</span></code> inputs and returning all <code class="docutils literal notranslate"><span class="pre">inout</span></code> and
+<code class="docutils literal notranslate"><span class="pre">out</span></code> tiles.</p></li>
+<li><p><strong>Implementation (<code class="docutils literal notranslate"><span class="pre">preview$extern_impl</span></code>):</strong> Maps each C symbol (<code class="docutils literal notranslate"><span class="pre">&#64;relu_impl</span></code>)
+to the per-invocation <code class="docutils literal notranslate"><span class="pre">fragment</span></code> it receives. <code class="docutils literal notranslate"><span class="pre">mem_layout</span></code> is <code class="docutils literal notranslate"><span class="pre">():()</span></code> for a
+by-value scalar and <code class="docutils literal notranslate"><span class="pre">(1):(1)</span></code> for a pointer to 1 element.</p></li>
+<li><p><strong>Fragment map (<code class="docutils literal notranslate"><span class="pre">fragmap</span></code>):</strong> Maps <code class="docutils literal notranslate"><span class="pre">(invocations,</span> <span class="pre">participants,</span> <span class="pre">footprint)</span></code>
+across the tile:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">(128,</span> <span class="pre">1,</span> <span class="pre">1):(1,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> runs <strong>128 independent thread invocations</strong> of 1
+element each (<code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;none&quot;</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">(4,</span> <span class="pre">32,</span> <span class="pre">1):(32,</span> <span class="pre">1,</span> <span class="pre">0)</span></code> runs <strong>4 warp invocations of 32 lanes</strong> each
+(<code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;warp&quot;</span></code>).</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="building-a-provider-library-provider">
+<h2>Building a Provider Library (<code class="docutils literal notranslate"><span class="pre">--provider</span></code>)<a class="headerlink" href="#building-a-provider-library-provider" title="Link to this heading">#</a></h2>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/tilelib-provider-linkage.svg"><img alt="../_images/tilelib-provider-linkage.svg" src="../_images/tilelib-provider-linkage.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Provider tile library flow. The <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code> embeds a shared library that
+<code class="docutils literal notranslate"><span class="pre">tileiras</span></code> loads while compiling a Tile kernel, generating and compiling
+size-specific wrapper symbols on demand from a single Rust function body.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>When an export omits <code class="docutils literal notranslate"><span class="pre">tile_shape</span></code>, its declaration is parametric in the tile
+size: <code class="docutils literal notranslate"><span class="pre">&#64;relu_any&lt;[N:</span> <span class="pre">index]&gt;(tile&lt;[N]xf32&gt;)</span></code>. Because compiled device functions
+in Tile IR are never generic, calling <code class="docutils literal notranslate"><span class="pre">relu_any</span></code> at sizes 128 and 256 requires
+two distinct symbols (<code class="docutils literal notranslate"><span class="pre">relu_any_impl__N128</span></code> and <code class="docutils literal notranslate"><span class="pre">relu_any_impl__N256</span></code>).</p>
+<p>Instead of prebuilding symbols for every possible size, pass <code class="docutils literal notranslate"><span class="pre">--provider</span></code> to
+package a linkage provider shared library:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cargo</span><span class="w"> </span><span class="k">oxide</span><span class="w"> </span><span class="k">tilelib</span><span class="w"> </span>tilelib_relu<span class="w"> </span><span class="na">--arch</span><span class="w"> </span><span class="ss">sm_120</span><span class="w"> </span><span class="na">--provider</span>
+</pre></div>
+</div>
+<p>How provider mode works:</p>
+<ol class="arabic simple">
+<li><p><strong>Embed NVVM IR at build time:</strong> <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">tilelib</span> <span class="pre">--provider</span></code> embeds your
+crate’s NVVM IR (<code class="docutils literal notranslate"><span class="pre">.ll</span></code>) and export metadata into a generated <code class="docutils literal notranslate"><span class="pre">cdylib</span></code>
+(<code class="docutils literal notranslate"><span class="pre">lib&lt;crate&gt;_provider.so</span></code>), then combines the interface bytecode and <code class="docutils literal notranslate"><span class="pre">.so</span></code>
+into <code class="docutils literal notranslate"><span class="pre">&lt;crate&gt;.tilelib</span></code>. Both parametric and fixed-size exports are included.</p></li>
+<li><p><strong>Load during Tile compilation:</strong> When <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> compiles a Tile kernel
+against the library, it loads the <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code> shared object via <code class="docutils literal notranslate"><span class="pre">dlopen</span></code>.</p></li>
+<li><p><strong>Resolve each call site:</strong> For every foreign call in the kernel (such as
+<code class="docutils literal notranslate"><span class="pre">relu_any&lt;128&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">relu_any&lt;256&gt;</span></code>), <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> queries the provider for
+matching implementations and assigns a concrete symbol per tile size.</p></li>
+<li><p><strong>Compile requested sizes on demand:</strong> <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> requests the device code
+once for all chosen symbols. The provider appends a thin wrapper per symbol
+that tail-calls your Rust function, compiles the module to LTOIR with
+<code class="docutils literal notranslate"><span class="pre">libNVVM</span></code>, and hands it back to <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> for final linking.</p></li>
+</ol>
+<p>Set <code class="docutils literal notranslate"><span class="pre">OXIDE_TILE_PROVIDER_LOG=1</span></code> when compiling a Tile kernel to print every
+query from <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> and every symbol compiled by the provider.</p>
+</section>
+<hr class="docutils" />
+<section id="calling-from-a-tile-kernel">
+<h2>Calling from a Tile Kernel<a class="headerlink" href="#calling-from-a-tile-kernel" title="Link to this heading">#</a></h2>
+<section id="from-tile-c">
+<h3>From Tile C++<a class="headerlink" href="#from-tile-c" title="Link to this heading">#</a></h3>
+<p>With CUDA 13.5 or newer, <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> supports <code class="docutils literal notranslate"><span class="pre">--enable-tile</span></code> and
+<code class="docutils literal notranslate"><span class="pre">--tile-preview</span> <span class="pre">simt</span></code>. Declare exported functions with
+<code class="docutils literal notranslate"><span class="pre">__experimental_foreign_decl__</span></code>:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">namespace</span><span class="w"> </span><span class="nn">ct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nn">cuda</span><span class="o">::</span><span class="nn">tiles</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">tile_f32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">tile</span><span class="o">&lt;</span><span class="kt">float</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+
+<span class="c1">// Fixed-size export: @relu(tile&lt;128xf32&gt; in, tile&lt;128xf32&gt; out) -&gt; tile&lt;128xf32&gt;</span>
+<span class="kr">__experimental_foreign_decl__</span><span class="w"> </span><span class="kr">__experimental_foreign_name__</span><span class="p">(</span><span class="s">"relu"</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tile_f32</span><span class="w"> </span><span class="n">relu</span><span class="p">(</span><span class="n">tile_f32</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="na">[[cutile::experimental_inout]]</span><span class="w"> </span><span class="n">tile_f32</span><span class="w"> </span><span class="n">relu_out</span><span class="p">);</span>
+
+<span class="na">[[cutile::hint(0, num_worker_warps_per_cta = 4)]]</span><span class="w"> </span><span class="kr">__tile_global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">kernel</span><span class="p">(</span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">xs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">partition_view</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">tensor_span</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">ys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">partition_view</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">tensor_span</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="n">ys</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="n">relu</span><span class="p">(</span><span class="n">xs</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">ys</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Compile and run with <code class="docutils literal notranslate"><span class="pre">nvcc</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">nvcc</span><span class="w"> </span><span class="na">--enable-tile</span><span class="w"> </span><span class="na">--tile-preview</span><span class="w"> </span>simt<span class="w"> </span><span class="na">-Xtileiras</span><span class="o">=</span><span class="na">-l</span><span class="o">=</span>tilelib_relu.tilelib<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span><span class="na">-std</span><span class="o">=</span>c++20<span class="w"> </span><span class="na">-arch</span><span class="o">=</span><span class="ss">sm_120</span><span class="w"> </span><span class="na">-o</span><span class="w"> </span>tile_caller<span class="w"> </span>cpp/tile_caller.cu
+./tile_caller
+</pre></div>
+</div>
+<p>For parametric exports in a <code class="docutils literal notranslate"><span class="pre">--provider</span></code> library, declare a C++ function
+template parameterized by the tile extent <code class="docutils literal notranslate"><span class="pre">N</span></code> (see
+<code class="docutils literal notranslate"><span class="pre">cpp/tile_caller_parametric.cu</span></code>):</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="kt">size_t</span><span class="w"> </span><span class="n">N</span><span class="o">&gt;</span>
+<span class="kr">__experimental_foreign_decl__</span><span class="w"> </span><span class="kr">__experimental_foreign_name__</span><span class="p">(</span><span class="s">"relu_any"</span><span class="p">)</span>
+<span class="w">    </span><span class="n">ct</span><span class="o">::</span><span class="n">tile</span><span class="o">&lt;</span><span class="kt">float</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">relu_any</span><span class="p">(</span>
+<span class="w">        </span><span class="n">ct</span><span class="o">::</span><span class="n">tile</span><span class="o">&lt;</span><span class="kt">float</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">,</span>
+<span class="w">        </span><span class="na">[[cutile::experimental_inout]]</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">tile</span><span class="o">&lt;</span><span class="kt">float</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="o">::</span><span class="n">shape</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">relu_any_out</span><span class="p">);</span>
+
+<span class="c1">// Instantiates relu_any_impl__N128 and relu_any_impl__N256 on demand:</span>
+<span class="n">relu128</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="n">relu_any</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="p">(</span><span class="n">view</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ramp128</span><span class="p">).</span><span class="n">load</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">relu128</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">relu256</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="n">relu_any</span><span class="o">&lt;</span><span class="mi">256</span><span class="o">&gt;</span><span class="p">(</span><span class="n">view</span><span class="o">&lt;</span><span class="mi">256</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ramp256</span><span class="p">).</span><span class="n">load</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">relu256</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Key points for Tile C++ callers:</p>
+<ul class="simple">
+<li><p><strong>Input vs. output attributes:</strong> Read-only parameters take no attribute;
+<code class="docutils literal notranslate"><span class="pre">inout</span></code> and <code class="docutils literal notranslate"><span class="pre">out</span></code> parameters take <code class="docutils literal notranslate"><span class="pre">[[cutile::experimental_inout]]</span></code> and are
+returned as the call result.</p></li>
+<li><p><strong>Use the declaration name:</strong> Pass <code class="docutils literal notranslate"><span class="pre">&quot;relu&quot;</span></code> (not <code class="docutils literal notranslate"><span class="pre">&quot;relu_impl&quot;</span></code>) to
+<code class="docutils literal notranslate"><span class="pre">__experimental_foreign_name__</span></code>.</p></li>
+<li><p><strong>Matched toolchain:</strong> Because <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> and <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> come from the same CUDA
+toolkit, their Tile IR bytecode versions always match.</p></li>
+</ul>
+</section>
+<section id="from-cutile-python">
+<h3>From cuTile Python<a class="headerlink" href="#from-cutile-python" title="Link to this heading">#</a></h3>
+<p>In cuTile Python, load the <code class="docutils literal notranslate"><span class="pre">.tilelib</span></code> at module scope and invoke exports with
+<code class="docutils literal notranslate"><span class="pre">cuda.tile_preview.foreign_call</span></code> (from <code class="docutils literal notranslate"><span class="pre">python/call_from_cutile.py</span></code>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cuda.tile</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cuda</span><span class="w"> </span><span class="kn">import</span> <span class="n">tile_preview</span> <span class="k">as</span> <span class="n">tp</span>
+
+<span class="n">TILE</span> <span class="o">=</span> <span class="mi">128</span>
+<span class="n">PROVIDER</span> <span class="o">=</span> <span class="n">tp</span><span class="o">.</span><span class="n">Tilelib</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"tilelib_relu.tilelib"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"0.1.0"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">relu_tile</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run Rust `relu` over one 128-float tile per block."""</span>
+    <span class="n">pid</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">bid</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">tile</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">(</span><span class="n">pid</span><span class="p">,),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">TILE</span><span class="p">,))</span>
+    <span class="n">result_slot</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">TILE</span><span class="p">,),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">ct</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">out</span><span class="p">,)</span> <span class="o">=</span> <span class="n">tp</span><span class="o">.</span><span class="n">foreign_call</span><span class="p">(</span>
+        <span class="n">tilelibs</span><span class="o">=</span><span class="p">(</span><span class="n">PROVIDER</span><span class="p">,),</span>
+        <span class="n">symbol_name</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">,</span>
+        <span class="n">constant_params</span><span class="o">=</span><span class="p">(),</span>
+        <span class="n">inputs</span><span class="o">=</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span> <span class="n">result_slot</span><span class="p">),</span>
+        <span class="n">output_types</span><span class="o">=</span><span class="p">((</span><span class="n">ct</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="p">(</span><span class="n">TILE</span><span class="p">,)),),</span>
+    <span class="p">)</span>
+    <span class="n">ct</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">(</span><span class="n">pid</span><span class="p">,),</span> <span class="n">tile</span><span class="o">=</span><span class="n">out</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Key points for cuTile Python callers:</p>
+<ul class="simple">
+<li><p><strong>Declaration name:</strong> Pass <code class="docutils literal notranslate"><span class="pre">symbol_name=&quot;relu&quot;</span></code>, not <code class="docutils literal notranslate"><span class="pre">&quot;relu_impl&quot;</span></code>.</p></li>
+<li><p><strong>Pass a tile for every parameter:</strong> <code class="docutils literal notranslate"><span class="pre">inputs</span></code> must supply a tile for every
+declaration argument, including output slots (<code class="docutils literal notranslate"><span class="pre">result_slot</span> <span class="pre">=</span> <span class="pre">ct.zeros(...)</span></code>).</p></li>
+<li><p><strong>Specify <code class="docutils literal notranslate"><span class="pre">output_types</span></code>:</strong> Provide one <code class="docutils literal notranslate"><span class="pre">(dtype,</span> <span class="pre">shape)</span></code> tuple per <code class="docutils literal notranslate"><span class="pre">inout</span></code> or
+<code class="docutils literal notranslate"><span class="pre">out</span></code> parameter in declaration order.</p></li>
+<li><p><strong>Parametric exports:</strong> When calling a <code class="docutils literal notranslate"><span class="pre">--provider</span></code> export without a fixed
+<code class="docutils literal notranslate"><span class="pre">tile_shape</span></code>, pass the tile extent in <code class="docutils literal notranslate"><span class="pre">constant_params=(TILE,)</span></code> instead of
+<code class="docutils literal notranslate"><span class="pre">()</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="execution-model-and-current-limits">
+<h2>Execution Model and Current Limits<a class="headerlink" href="#execution-model-and-current-limits" title="Link to this heading">#</a></h2>
+<section id="what-happens-at-the-simt-boundary">
+<h3>What Happens at the SIMT Boundary<a class="headerlink" href="#what-happens-at-the-simt-boundary" title="Link to this heading">#</a></h3>
+<p>The Tile compiler never passes an entire tile to a single Rust call. Instead, it
+partitions each tile into per-invocation fragments in local memory or registers:</p>
+<ul class="simple">
+<li><p><strong>Per-element (<code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;none&quot;</span></code>):</strong> A 128-element tile with footprint 1 runs
+128 calls, each on one thread.</p></li>
+<li><p><strong>Per-warp (<code class="docutils literal notranslate"><span class="pre">sync</span> <span class="pre">=</span> <span class="pre">&quot;warp&quot;</span></code>):</strong> Each invocation is a full 32-lane hardware
+warp. Every lane receives its own element(s), and warp collectives
+(<code class="docutils literal notranslate"><span class="pre">cuda_device::warp</span></code>) are valid inside the function.</p></li>
+<li><p><strong>Private fragment pointers:</strong> Reference parameters (<code class="docutils literal notranslate"><span class="pre">&amp;T</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">T</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&amp;[T;</span> <span class="pre">F]</span></code>) point strictly to that invocation’s own elements (<code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">F</span></code>
+contiguous values). Do not index past them, and never assume adjacent
+threads’ fragments are contiguous in memory.</p></li>
+<li><p><strong>Registers only (no shared memory):</strong> The Tile compiler owns shared-memory
+allocation for the kernel. Do not declare <code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> inside a
+<code class="docutils literal notranslate"><span class="pre">#[tile_export]</span></code> function.</p></li>
+</ul>
+</section>
+<section id="current-limitations">
+<h3>Current Limitations<a class="headerlink" href="#current-limitations" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Synchronization scopes:</strong> <code class="docutils literal notranslate"><span class="pre">sync</span></code> supports <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;warp&quot;</span></code> only
+(warpgroup and CTA scopes are not yet available).</p></li>
+<li><p><strong>Tile rank and element types:</strong> Only 1D tiles and <code class="docutils literal notranslate"><span class="pre">f16</span></code>, <code class="docutils literal notranslate"><span class="pre">f32</span></code>, <code class="docutils literal notranslate"><span class="pre">f64</span></code>, and
+8/16/32/64-bit integer types are supported (<code class="docutils literal notranslate"><span class="pre">bf16</span></code> and 2D tiles are not yet
+supported).</p></li>
+<li><p><strong>No shared-memory scratch:</strong> Exports cannot request a shared-memory scratch
+buffer from the Tile compiler.</p></li>
+<li><p><strong>Workspace requirement for <code class="docutils literal notranslate"><span class="pre">--provider</span></code>:</strong> Building a <code class="docutils literal notranslate"><span class="pre">--provider</span></code> library
+currently requires running inside the <code class="docutils literal notranslate"><span class="pre">cuda-oxide</span></code> workspace so the generated
+provider crate can reference <code class="docutils literal notranslate"><span class="pre">oxide-tile-provider</span></code> by path.</p></li>
+<li><p><strong>Caller front ends:</strong> Tile C++ and cuTile Python can call tile libraries
+today; <code class="docutils literal notranslate"><span class="pre">cutile-rs</span></code> caller support is planned.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../appendix/supported-features.html"><span class="std std-doc">Supported Features</span></a> for the full
+compiler feature matrix.</p>
+</section>
+<section id="verifying-the-abi-on-cuda-13-4">
+<h3>Verifying the ABI on CUDA 13.4<a class="headerlink" href="#verifying-the-abi-on-cuda-13-4" title="Link to this heading">#</a></h3>
+<p>Even without the CUDA 13.5 <code class="docutils literal notranslate"><span class="pre">tileiras</span></code> assembler, you can test the generated SIMT
+wrappers and ABI end-to-end on a GPU using the example’s host harness:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cargo</span><span class="w"> </span><span class="k">oxide</span><span class="w"> </span><span class="k">run</span><span class="w"> </span>tilelib_relu<span class="w"> </span><span class="na">--emit-nvvm-ir</span><span class="w"> </span><span class="na">--arch</span><span class="w"> </span><span class="ss">sm_120</span>
+</pre></div>
+</div>
+<p>The host runner reads <code class="docutils literal notranslate"><span class="pre">tilelib_relu.tileexports.json</span></code>, generates a CUDA C++
+caller (<code class="docutils literal notranslate"><span class="pre">mock/caller.cu</span></code>) with the exact prototypes derived from the export
+descriptions, links it with the Rust LTOIR via <code class="docutils literal notranslate"><span class="pre">nvJitLink</span></code>, and verifies all 5
+exports on the GPU:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>PASS relu: 128 elements through `relu_impl`, relu of a ramp from -4 to 4
+PASS scale_in_place: 128 elements through `scale_in_place_impl`, the ramp scaled in place by 0.5
+PASS warp_sum: 128 elements through `warp_sum_impl`, 32-lane sums over 0..128, every lane holding its warp's total
+PASS relu_any: 128 elements through `relu_any_impl`, relu of a ramp from -4 to 4
+PASS warp_sum_any: 128 elements through `warp_sum_any_impl`, 32-lane sums over 0..128, every lane holding its warp's total
+SUCCESS: 5/5 tile exports verified through the native ABI
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="cluster-programming.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Cluster Programming</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../compiler/architecture-overview.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Architecture Overview</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#writing-exports">Writing Exports</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#attribute-options">Attribute Options</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#parameters-and-abi">Parameters and ABI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-time-rules">Compile-Time Rules</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-static-library">Building a Static Library</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-the-tile-ir-dump-print">Inspecting the Tile IR Dump (<code class="docutils literal notranslate"><span class="pre">--print</span></code>)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-provider-library-provider">Building a Provider Library (<code class="docutils literal notranslate"><span class="pre">--provider</span></code>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calling-from-a-tile-kernel">Calling from a Tile Kernel</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-tile-c">From Tile C++</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-cutile-python">From cuTile Python</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-model-and-current-limits">Execution Model and Current Limits</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-happens-at-the-simt-boundary">What Happens at the SIMT Boundary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#current-limitations">Current Limitations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#verifying-the-abi-on-cuda-13-4">Verifying the ABI on CUDA 13.4</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<footer class="bd-footer-content">
+  <div class="footer-container" style="padding: 1rem 0 2rem 0; border-top: 1px solid var(--pst-color-border); text-align: left;">
+    
+    <!-- NVIDIA Logo -->
+    <div style="margin-bottom: 1rem;">
+      <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem; filter: brightness(0);"
+           class="only-light">
+      <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem;"
+           class="only-dark pst-js-only">
+    </div>
+    
+    <!-- Footer Links - single line, left aligned -->
+    <div style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--pst-color-text-muted);">
+      <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" style="color: inherit; text-decoration: none;">Privacy Policy</a> | 
+      <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" style="color: inherit; text-decoration: none;">Your Privacy Choices</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" style="color: inherit; text-decoration: none;">Terms of Service</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" style="color: inherit; text-decoration: none;">Accessibility</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" style="color: inherit; text-decoration: none;">Corporate Policies</a> | 
+      <a href="https://www.nvidia.com/en-us/product-security/" target="_blank" style="color: inherit; text-decoration: none;">Product Security</a> | 
+      <a href="https://www.nvidia.com/en-us/contact/" target="_blank" style="color: inherit; text-decoration: none;">Contact</a>
+    </div>
+    
+    <!-- Copyright -->
+    <div style="font-size: 0.8125rem; color: var(--pst-color-text-muted);">
+      Copyright &copy; 2025-2026, NVIDIA.
+    </div>
+    
+  </div>
+</footer></div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

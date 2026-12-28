@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+
+
+<html lang="es-ES" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>From Python CuTeDSL to cute-rs &#8212; cuda-oxide</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/nvidia-sphinx-theme.css?v=5d97cc0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4b0b61df" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.css?v=9a4ecef8" />
+  
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../_static/documentation_options.js?v=a2c49fea"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cute/cutedsl-comparison';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/lightbox.js?v=dda6eb66"></script>
+    <script src="../_static/js/spa-nav.js?v=793c9294"></script>
+    <link rel="canonical" href="https://projects.localizethedocs.org/cuda-oxide-book-l10n/cute/cutedsl-comparison.html" />
+    <link rel="index" title="Índice" href="../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../search.html" />
+    <link rel="next" title="Layouts, Tiling, and Partitions by Example" href="layouts-and-tiling.html" />
+    <link rel="prev" title="Build with the CUTLASS Compiler" href="build-with-cutlass.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="es-ES"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+<script type="text/javascript" src="../ltd-provenance.js"></script>
+<script type="text/javascript" src="../ltd-current.js"></script>
+<script type="text/javascript" src="../../../ltd-config.js"></script>
+<script type="text/javascript" src="../../../ltd-flyout.js"></script>
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Navegación del sitio" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">cuda-oxide</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Tema">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Tema" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Claro"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Oscuro"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="Sistema"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>Sistema</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Claro</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Oscuro</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="En esta página" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Tema">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Tema" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Claro"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Oscuro"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="Sistema"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>Sistema</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Claro</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Oscuro</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="sidebar-tree">
+    <p class="sidebar-tree-title">
+        Table of Contents
+    </p>
+    <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/windows.html">Windows Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/hello-gpu.html">Writing Your First Kernel</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Writing GPU Programs</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/execution-model.html">The CUDA Execution Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html">Kernels and Device Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/memory-and-data-movement.html">Memory and Data Movement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/virtual-memory-and-peer-access.html">Virtual Memory Management and Peer Access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/launching-kernels.html">Launching Kernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernel-families.html">Kernel Families</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/closures-and-generics.html">Closures and Generics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/error-handling-and-debugging.html">Error Handling and Debugging</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Safety on the GPU</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/the-safety-model.html">Safe Kernels Using Rust’s Type System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/bounds-checks.html">Bounds Checks: Pay Once or Opt Out</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/verified-kernels.html">Provably Safe Kernels (preview)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async GPU Programming</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/the-device-operation-model.html">The DeviceOperation Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/combinators-and-composition.html">Combinators and Composition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/scheduling-and-streams.html">Scheduling and Streams</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/concurrent-execution.html">Concurrent Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/overlapping-transfers-and-compute.html">Overlapping Transfers and Compute</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async Host Pipeline Walkthrough</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../projects/async-mlp-pipeline.html">Project: Async MLP Pipeline</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">CuTe in Rust (preview)</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Overview: cute-rs and cutlass-primitives (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="support-matrix.html">Support Matrix (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build-with-cutlass.html">Build with the CUTLASS Compiler</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">From Python CuTeDSL to cute-rs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="layouts-and-tiling.html">Layouts, Tiling, and Partitions by Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gemm-and-pipelines.html">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contracts.html">Checks and Obligations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced GPU Features</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/shared-memory-and-synchronization.html">Shared Memory and Synchronization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/warp-level-programming.html">Warp-Level Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tensor-memory-accelerator.html">Tensor Memory Accelerator (TMA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/matrix-multiply-accelerators.html">Matrix Multiply Accelerators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/cluster-programming.html">Cluster Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tile-libraries.html">Tile Libraries</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inside the Compiler</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/architecture-overview.html">Architecture Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/pliron.html">Pliron – Pliron IR (MLIR-like)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-public.html">rustc_public – Stable MIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-codegen-cuda.html">The Code Generator: rustc-codegen-cuda</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mir-importer.html">The MIR Importer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/compiler-optimizations.html">Compiler Optimizations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mlir-dialects.html">Pliron Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/lowering-pipeline.html">The Lowering Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/adding-new-intrinsics.html">Adding New Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/catalog-generated-intrinsics.html">Catalog-Generated Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/fuzzing-and-differential-testing.html">Fuzzing and Differential Testing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Appendix</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/building-from-source.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/api-quick-reference.html">API Quick Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/supported-features.html">Supported Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/cuda-cpp-comparison.html">cuda-oxide vs CUDA C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/ecosystem.html">The Rust + GPU Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/glossary.html">Glossary</a></li>
+</ul>
+
+</div></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Miga de pan" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Inicio">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">From Python CuTeDSL to cute-rs</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="from-python-cutedsl-to-cute-rs">
+<h1>From Python CuTeDSL to cute-rs<a class="headerlink" href="#from-python-cutedsl-to-cute-rs" title="Link to this heading">#</a></h1>
+<p>If you have used NVIDIA’s Python <strong>CuTeDSL</strong>, the concepts in cute-rs will feel immediately familiar: layouts, composed swizzles, <code class="docutils literal notranslate"><span class="pre">zipped_divide</span></code>, TMA copy atoms, and tiled MMA. Both compile down to the <strong>exact same CUTLASS <code class="docutils literal notranslate"><span class="pre">cute</span></code> and <code class="docutils literal notranslate"><span class="pre">cute_nvgpu</span></code> MLIR operations</strong>.</p>
+<p>The key difference is <strong>where the static configuration lives</strong> and <strong>when the IR is constructed</strong>:</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/cute-rs-vs-cutedsl.svg"><img alt="../_images/cute-rs-vs-cutedsl.svg" src="../_images/cute-rs-vs-cutedsl.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Python CuTeDSL traces Python objects wrapping live MLIR values at runtime; Rust cute-rs encodes layouts, swizzles, and MMA plans in Rust types and translates them ahead of time.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<hr class="docutils" />
+<section id="why-the-kernel-signatures-look-different">
+<h2>Why the Kernel Signatures Look Different<a class="headerlink" href="#why-the-kernel-signatures-look-different" title="Link to this heading">#</a></h2>
+<p>In Python <strong>CuTeDSL</strong>, <code class="docutils literal notranslate"><span class="pre">&#64;cute.jit</span></code> traces a Python function at runtime to build an MLIR module. Because Python objects like <code class="docutils literal notranslate"><span class="pre">cute.Tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">cute.CopyAtom</span></code>, <code class="docutils literal notranslate"><span class="pre">cute.TiledMma</span></code>, and <code class="docutils literal notranslate"><span class="pre">cute.ComposedLayout</span></code> directly wrap MLIR values, the host script constructs all of them and passes them as parameters into <code class="docutils literal notranslate"><span class="pre">&#64;cute.kernel</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Python CuTeDSL: 18 parameters wrapping MLIR types during @cute.jit tracing</span>
+<span class="nd">@cute</span><span class="o">.</span><span class="n">kernel</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">kernel</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">tma_atom_a</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">CopyAtom</span><span class="p">,</span>              <span class="n">mA_mkl</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">tma_atom_b</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">CopyAtom</span><span class="p">,</span>              <span class="n">mB_nkl</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">tma_atom_sfa</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">CopyAtom</span><span class="p">,</span>            <span class="n">mSFA_mkl</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">tma_atom_sfb</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">CopyAtom</span><span class="p">,</span>            <span class="n">mSFB_nkl</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">tma_atom_c</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">CopyAtom</span><span class="p">,</span>              <span class="n">mC_mnl</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">tiled_mma</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">TiledMma</span><span class="p">,</span>               <span class="n">cta_layout_mnk</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Layout</span><span class="p">,</span>
+    <span class="n">a_smem_layout</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">ComposedLayout</span><span class="p">,</span>     <span class="n">b_smem_layout</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">ComposedLayout</span><span class="p">,</span>
+    <span class="n">sfa_smem_layout</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Layout</span><span class="p">,</span>           <span class="n">sfb_smem_layout</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">Layout</span><span class="p">,</span>
+    <span class="n">epi_smem_layout</span><span class="p">:</span> <span class="n">cute</span><span class="o">.</span><span class="n">ComposedLayout</span><span class="p">,</span>   <span class="n">tile_sched_params</span><span class="p">:</span> <span class="n">PersistentTileSchedulerParams</span><span class="p">,</span>
+<span class="p">):</span> <span class="o">...</span>
+</pre></div>
+</div>
+<p>In Rust <strong>cute-rs</strong>, there is no runtime tracer: rustc compiles the kernel ahead of time. Nothing is hidden:</p>
+<ol class="arabic simple">
+<li><p><strong>Kernel parameters carry only the hardware launch ABI</strong> (for example, 128-byte hardware TMA descriptors passed by value via <code class="docutils literal notranslate"><span class="pre">#[grid_constant]</span></code>, device pointers, and scalar dimensions).</p></li>
+<li><p><strong>Layouts, swizzles, operand roles, and MMA configurations live in Rust types</strong> (<code class="docutils literal notranslate"><span class="pre">ASmem</span></code>, <code class="docutils literal notranslate"><span class="pre">Sm100TiledMma&lt;...&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">MainloopPipeline</span></code>) with zero runtime byte overhead.</p></li>
+</ol>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// Rust cute-rs: static configuration lives in types; arguments carry only runtime TMA descriptors</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">ASmem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">B0Smem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">96</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">B1Smem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">80</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">CSmem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">TiledMma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sm100TiledMma</span><span class="o">&lt;</span><span class="n">ASmem</span><span class="p">,</span><span class="w"> </span><span class="n">B0Smem</span><span class="p">,</span><span class="w"> </span><span class="n">B1Smem</span><span class="p">,</span><span class="w"> </span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">160</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">MainloopPipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PipelineTmaUmma</span><span class="o">&lt;</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">77_824</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="cp">#[kernel]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">fp16_gemm_256x352</span><span class="p">(</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TensorMap</span><span class="o">&lt;</span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">ASmem</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">b0</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TensorMap</span><span class="o">&lt;</span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">B0Smem</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">b1</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TensorMap</span><span class="o">&lt;</span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">B1Smem</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TensorMap</span><span class="o">&lt;</span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">CSmem</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">bias</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w"> </span><span class="n">has_bias</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">..</span><span class="p">.</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="how-mir-importer-translates-rust-types-to-cute-ir">
+<h2>How mir-importer Translates Rust Types to CuTe IR<a class="headerlink" href="#how-mir-importer-translates-rust-types-to-cute-ir" title="Link to this heading">#</a></h2>
+<p>When mir-importer translates a cute-rs call, it matches the callee’s canonical rustc <code class="docutils literal notranslate"><span class="pre">DefId</span></code>, structurally walks its monomorphized generic type arguments (<code class="docutils literal notranslate"><span class="pre">static_config.rs</span></code>), runs cute-layout static validation proofs, and emits a dialect-cute operation combining those static attributes with the call’s runtime SSA operands:</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/rust-types-to-cute-ir.svg"><img alt="../_images/rust-types-to-cute-ir.svg" src="../_images/rust-types-to-cute-ir.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Compile-time Rust types supply the static IR attributes (shape, stride, swizzle, operand role, MMA partitions), while kernel values supply the runtime SSA operands.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<hr class="docutils" />
+<section id="side-by-side-concept-map">
+<h2>Side-by-Side Concept Map<a class="headerlink" href="#side-by-side-concept-map" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Concept</p></th>
+<th class="head text-left"><p>Python CuTeDSL</p></th>
+<th class="head text-left"><p>Rust cute-rs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Layout definition</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.make_layout((128,</span> <span class="pre">64),</span> <span class="pre">stride=(64,</span> <span class="pre">1))</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">RowMajor&lt;128,</span> <span class="pre">64&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">Layout&lt;(C&lt;128&gt;,</span> <span class="pre">C&lt;64&gt;),</span> <span class="pre">(C&lt;64&gt;,</span> <span class="pre">C&lt;1&gt;)&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Swizzled SMEM layout</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.make_composed_layout(Swizzle(3,</span> <span class="pre">3,</span> <span class="pre">3),</span> <span class="pre">0,</span> <span class="pre">layout)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">ComposedLayout&lt;Swizzle&lt;3,</span> <span class="pre">3,</span> <span class="pre">3&gt;,</span> <span class="pre">0,</span> <span class="pre">RowMajor&lt;128,</span> <span class="pre">64&gt;&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Tensor view</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.make_tensor(ptr,</span> <span class="pre">layout)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Tensor::from_slice(a)</span></code>, <code class="docutils literal notranslate"><span class="pre">TensorMut::from_disjoint_slice(&amp;mut</span> <span class="pre">c)</span></code>, <code class="docutils literal notranslate"><span class="pre">Tensor::from_storage(storage,</span> <span class="pre">layout)</span></code>: constructors are <code class="docutils literal notranslate"><span class="pre">from_*</span></code>, the Rust form of <code class="docutils literal notranslate"><span class="pre">make_*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Tiling</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.local_tile(mA,</span> <span class="pre">tiler,</span> <span class="pre">coord)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Tensor::local_tile::&lt;TILE&gt;(tile)</span></code>, equal to <code class="docutils literal notranslate"><span class="pre">zipped_divide::&lt;TILE&gt;().slice(tile)</span></code>: a one-dimensional tiler and one tile coordinate, no projection</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Register fragment</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.make_fragment_like(tensor,</span> <span class="pre">dtype)</span></code></p></td>
+<td class="text-left"><p>no function: the tile or MMA atom type fixes the fragment. <code class="docutils literal notranslate"><span class="pre">RegisterTile&lt;T,</span> <span class="pre">TILE&gt;</span></code> comes from <code class="docutils literal notranslate"><span class="pre">Tensor::load()</span></code> or <code class="docutils literal notranslate"><span class="pre">RegisterTile::from_array(..)</span></code>; <code class="docutils literal notranslate"><span class="pre">FragmentA</span></code>, <code class="docutils literal notranslate"><span class="pre">FragmentB</span></code> and <code class="docutils literal notranslate"><span class="pre">FragmentC::ZERO</span></code> serve the MMA atoms</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TMA descriptor</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(tma_atom,</span> <span class="pre">tma_tensor)</span></code> pair passed into <code class="docutils literal notranslate"><span class="pre">&#64;cute.kernel</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">#[grid_constant]</span> <span class="pre">a:</span> <span class="pre">&amp;TensorMap&lt;f16,</span> <span class="pre">ASmem&gt;</span></code> (128B by value)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>TMA encoding (host)</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cpasync.make_tiled_tma_atom(op,</span> <span class="pre">mA,</span> <span class="pre">smem_layout,</span> <span class="pre">cta_tiler)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">create_tensor_map_tiled::&lt;T,</span> <span class="pre">SmemL&gt;(ptr,</span> <span class="pre">rows,</span> <span class="pre">cols,</span> <span class="pre">ld)</span></code> and the rank-three SM100 form <code class="docutils literal notranslate"><span class="pre">create_tensor_map_3d</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::nvgpu::cpasync</span></code>; <code class="docutils literal notranslate"><span class="pre">size_in_bytes::&lt;T,</span> <span class="pre">SmemL&gt;()</span></code> gives the expected bytes</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TMA copy</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.copy(tma_atom,</span> <span class="pre">src,</span> <span class="pre">dst,</span> <span class="pre">tma_bar_ptr=bar)</span></code> in both directions</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">copy_tma_2d</span></code> and <code class="docutils literal notranslate"><span class="pre">copy_tma_s2g_2d</span></code>; <code class="docutils literal notranslate"><span class="pre">Sm100ClusterTmaCopy::copy</span></code>; <code class="docutils literal notranslate"><span class="pre">TmaCopy::load(desc,</span> <span class="pre">&amp;mut</span> <span class="pre">dst,</span> <span class="pre">row,</span> <span class="pre">col,</span> <span class="pre">barrier,</span> <span class="pre">rank)</span></code> and <code class="docutils literal notranslate"><span class="pre">TmaCopy::store(desc,</span> <span class="pre">&amp;src,</span> <span class="pre">row,</span> <span class="pre">col)</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::nvgpu::cpasync</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Shared tensor view</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">storage.sA.get_tensor(a_smem_layout)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">SharedTensor&lt;Mxf4E2M1,</span> <span class="pre">f16,</span> <span class="pre">SmemP,</span> <span class="pre">Mkl&gt;</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::nvgpu::warp::block_scaled</span></code>, or <code class="docutils literal notranslate"><span class="pre">Sm100SharedTile&lt;ASmem,</span> <span class="pre">OperandA&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">SharedTile</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::nvgpu::tcgen05</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TMA pipeline</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pipeline.PipelineTmaAsync.create(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">pipeline.PipelineTmaUmma.create(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">pipeline.PipelineUmmaAsync.create(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">pipeline.PipelineAsyncUmma.create(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">pipeline.PipelineAsync.create(...)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">PipelineTmaAsync&lt;STAGES,</span> <span class="pre">CONSUMER_WARPS,</span> <span class="pre">TX_BYTES&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">PipelineTmaUmma&lt;5,</span> <span class="pre">77_824&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">PipelineUmmaAsync&lt;2&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">PipelineTmaStore&lt;STAGES&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">SingleCtaRing&lt;STAGES&gt;</span></code>, and <code class="docutils literal notranslate"><span class="pre">TwoCtaRing</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::pipeline</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>TMEM allocator</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">utils.TmemAllocator</span></code> with <code class="docutils literal notranslate"><span class="pre">allocate(cols)</span></code>, <code class="docutils literal notranslate"><span class="pre">relinquish_alloc_permit()</span></code>, <code class="docutils literal notranslate"><span class="pre">retrieve_ptr()</span></code>, <code class="docutils literal notranslate"><span class="pre">free(ptr,</span> <span class="pre">cols)</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Sm100Tmem&lt;512&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">Sm100DeallocBarrier</span></code>, and <code class="docutils literal notranslate"><span class="pre">TmemAllocator&lt;COLUMNS,</span> <span class="pre">GROUP&gt;</span></code> with <code class="docutils literal notranslate"><span class="pre">allocate</span></code>, <code class="docutils literal notranslate"><span class="pre">relinquish_alloc_permit</span></code>, <code class="docutils literal notranslate"><span class="pre">retrieve_ptr</span></code>, <code class="docutils literal notranslate"><span class="pre">free</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::utils::tmem_allocator</span></code> (plus <code class="docutils literal notranslate"><span class="pre">tmem_row_address</span></code> and <code class="docutils literal notranslate"><span class="pre">TmemFragment</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::nvgpu::tcgen05</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Pipeline state</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">make_pipeline_state(PipelineUserType.Producer,</span> <span class="pre">stages)</span></code>, <code class="docutils literal notranslate"><span class="pre">state.index</span></code>, <code class="docutils literal notranslate"><span class="pre">state.phase</span></code>, <code class="docutils literal notranslate"><span class="pre">state.advance()</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">PipelineState::&lt;Producer,</span> <span class="pre">STAGES&gt;::new()</span></code>, <code class="docutils literal notranslate"><span class="pre">index()</span> <span class="pre">-&gt;</span> <span class="pre">usize</span></code>, <code class="docutils literal notranslate"><span class="pre">phase()</span></code>, <code class="docutils literal notranslate"><span class="pre">advance()</span></code>; the SM100 attention ring’s <code class="docutils literal notranslate"><span class="pre">RingCursor::index()</span> <span class="pre">-&gt;</span> <span class="pre">u32</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Pipeline producer step</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">producer_acquire(state)</span></code> waits on the empty barrier and arrives with the expected bytes, under <code class="docutils literal notranslate"><span class="pre">is_leader_cta</span></code> in <code class="docutils literal notranslate"><span class="pre">PipelineTmaUmma</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">producer_acquire</span></code> waits only; the elected lane then calls <code class="docutils literal notranslate"><span class="pre">producer_expect_tx</span></code> on <code class="docutils literal notranslate"><span class="pre">PipelineTmaAsync</span></code>, <code class="docutils literal notranslate"><span class="pre">PipelineTmaUmma</span></code> and <code class="docutils literal notranslate"><span class="pre">TwoCtaRing</span></code> (<code class="docutils literal notranslate"><span class="pre">producer_expect_tx_cursor</span></code> with a cursor)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Persistent scheduler</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">StaticPersistentTileScheduler.create(params,</span> <span class="pre">block_idx,</span> <span class="pre">grid_dim)</span></code> and <code class="docutils literal notranslate"><span class="pre">PersistentTileSchedulerParams</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">StaticPersistentTileScheduler::&lt;M_TILES,</span> <span class="pre">N_TILES,</span> <span class="pre">BATCHES&gt;::new_1d()</span></code> and <code class="docutils literal notranslate"><span class="pre">PersistentTileSchedulerParams::&lt;TILE_M,</span> <span class="pre">TILE_N,</span> <span class="pre">GROUP_M,</span> <span class="pre">CLUSTER_CTAS&gt;::new_2d(m,</span> <span class="pre">n)</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Tiled MMA</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.make_tiled_mma(mma_op,</span> <span class="pre">atom_layout,</span> <span class="pre">...)</span></code> (<code class="docutils literal notranslate"><span class="pre">MmaF16BF16Op</span></code>, <code class="docutils literal notranslate"><span class="pre">MmaMXF4NVF4Op</span></code>, <code class="docutils literal notranslate"><span class="pre">SM107BlockScaledMmaMXF8F6F4Op</span></code>, <code class="docutils literal notranslate"><span class="pre">CollectorOp</span></code>)</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">Mxf4TiledMma</span></code>, <code class="docutils literal notranslate"><span class="pre">Nvfp4TiledMma</span></code>, <code class="docutils literal notranslate"><span class="pre">Bf16Mma16x8x16</span></code>, <code class="docutils literal notranslate"><span class="pre">Sm100TiledMma</span></code>, <code class="docutils literal notranslate"><span class="pre">MmaSs&lt;...,</span> <span class="pre">T&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">f16</span></code> or <code class="docutils literal notranslate"><span class="pre">BFloat16</span></code>), <code class="docutils literal notranslate"><span class="pre">Sm100BlockScaledTiledMma</span></code>, and <code class="docutils literal notranslate"><span class="pre">SM107BlockScaledMmaMXF8F6F4Op&lt;...,</span> <span class="pre">BCollector&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Tiled copy</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">thr_copy</span> <span class="pre">=</span> <span class="pre">tiled_copy.get_slice(tidx)</span></code>; <code class="docutils literal notranslate"><span class="pre">cute.copy(tiled_copy,</span> <span class="pre">thr_copy.partition_S(gA),</span> <span class="pre">thr_copy.partition_D(sA))</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tiled_copy.get_slice(thread_idx).copy_g2s(&amp;g_a,</span> <span class="pre">tile_coord,</span> <span class="pre">&amp;mut</span> <span class="pre">s_a)</span></code> (plus <code class="docutils literal notranslate"><span class="pre">copy_s2g</span></code> and <code class="docutils literal notranslate"><span class="pre">copy_r2s</span></code>): both partitions come from the plan’s layouts</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Register vectors</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TensorSSA</span></code> with <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">+</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">*</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">/</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">//</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">-a</span></code>, <code class="docutils literal notranslate"><span class="pre">abs(a)</span></code>, <code class="docutils literal notranslate"><span class="pre">a.to(dtype)</span></code>, <code class="docutils literal notranslate"><span class="pre">a.bitcast(dtype)</span></code>, <code class="docutils literal notranslate"><span class="pre">a.reduce(ReductionOp,</span> <span class="pre">init)</span></code>, and slicing</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">RegisterTile&lt;T,</span> <span class="pre">N&gt;</span></code> (aliased as <code class="docutils literal notranslate"><span class="pre">TensorSSA&lt;T,</span> <span class="pre">N&gt;</span></code>) with <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code> (including scalar broadcast), unary <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">abs</span></code>, <code class="docutils literal notranslate"><span class="pre">fmax</span></code>, <code class="docutils literal notranslate"><span class="pre">reduce(ReductionOp,</span> <span class="pre">init)</span></code>, <code class="docutils literal notranslate"><span class="pre">to::&lt;Dst&gt;()</span></code>, <code class="docutils literal notranslate"><span class="pre">bitcast::&lt;Dst,</span> <span class="pre">M&gt;()</span></code>, <code class="docutils literal notranslate"><span class="pre">slice::&lt;OFFSET,</span> <span class="pre">M&gt;()</span></code>, <code class="docutils literal notranslate"><span class="pre">concat</span></code>, and <code class="docutils literal notranslate"><span class="pre">splat</span></code> (lowered through <code class="docutils literal notranslate"><span class="pre">dialect-cute</span></code> to MLIR <code class="docutils literal notranslate"><span class="pre">vector&lt;NxT&gt;</span></code> operations)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Architecture primitives</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.arch.thread_idx()</span></code>, <code class="docutils literal notranslate"><span class="pre">warp_idx()</span></code>, <code class="docutils literal notranslate"><span class="pre">elect_one()</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_arrive()</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_dim()</span></code>, <code class="docutils literal notranslate"><span class="pre">griddepcontrol_wait()</span></code>, <code class="docutils literal notranslate"><span class="pre">griddepcontrol_launch_dependents()</span></code>, <code class="docutils literal notranslate"><span class="pre">fence_view_async_shared()</span></code>, <code class="docutils literal notranslate"><span class="pre">fence_view_async_tmem_load()</span></code>, <code class="docutils literal notranslate"><span class="pre">{add,mul,fma}_packed_f32x2()</span></code>, <code class="docutils literal notranslate"><span class="pre">cvt_f16x2_f32()</span></code>, <code class="docutils literal notranslate"><span class="pre">warp_reduction_{max,sum}()</span></code>, …</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute_rs::arch::thread_idx()</span></code>, <code class="docutils literal notranslate"><span class="pre">warp_idx()</span></code>, <code class="docutils literal notranslate"><span class="pre">elect_one_sync()</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_arrive()</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_dim()</span></code>, <code class="docutils literal notranslate"><span class="pre">griddepcontrol_wait()</span></code>, <code class="docutils literal notranslate"><span class="pre">griddepcontrol_launch_dependents()</span></code>, <code class="docutils literal notranslate"><span class="pre">fence_view_async_shared()</span></code>, <code class="docutils literal notranslate"><span class="pre">fence_view_async_tmem_load()</span></code>, <code class="docutils literal notranslate"><span class="pre">{add,mul,fma}_packed_f32x2()</span></code>, <code class="docutils literal notranslate"><span class="pre">cvt_f16x2_f32()</span></code>, <code class="docutils literal notranslate"><span class="pre">warp_reduction_{max,sum}_f32()</span></code>, …: 1-instruction forwarders over <code class="docutils literal notranslate"><span class="pre">cuda-device</span></code> (<code class="docutils literal notranslate"><span class="pre">dialect-nvvm</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
+<section id="where-cute-rs-deviates-and-why">
+<h2>Where cute-rs Deviates, and Why<a class="headerlink" href="#where-cute-rs-deviates-and-why" title="Link to this heading">#</a></h2>
+<p>The names follow CuTeDSL 4.8. Where the Rust form differs on purpose, the difference and its reason are listed here, so a CuTeDSL author is not surprised.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Concept</p></th>
+<th class="head text-left"><p>CuTeDSL 4.8</p></th>
+<th class="head text-left"><p>Rust cute-rs</p></th>
+<th class="head text-left"><p>Why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Constructors and plans</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">make_layout</span></code>, <code class="docutils literal notranslate"><span class="pre">make_tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">make_tiled_mma</span></code> and <code class="docutils literal notranslate"><span class="pre">make_tiled_copy</span></code> build objects while tracing</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">new</span></code> and <code class="docutils literal notranslate"><span class="pre">from_*</span></code> constructors; a compile-time plan is a type or a const generic (<code class="docutils literal notranslate"><span class="pre">RowMajor&lt;128,</span> <span class="pre">64&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">TiledCopy&lt;Atom,</span> <span class="pre">ThreadLayout,</span> <span class="pre">ValueLayout,</span> <span class="pre">TileLayout&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">zipped_divide::&lt;8&gt;()</span></code>)</p></td>
+<td class="text-left"><p>the compiler reads the plan from the generic arguments, so there is nothing for a <code class="docutils literal notranslate"><span class="pre">make_*</span></code> call to build</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Pipeline producer step</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">producer_acquire</span></code> folds the arrive-expect into the wait, under <code class="docutils literal notranslate"><span class="pre">is_leader_cta</span></code> in <code class="docutils literal notranslate"><span class="pre">PipelineTmaUmma</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">producer_acquire</span></code> waits; the elected lane calls <code class="docutils literal notranslate"><span class="pre">producer_expect_tx</span></code>, or <code class="docutils literal notranslate"><span class="pre">producer_expect_tx_cursor</span></code> on <code class="docutils literal notranslate"><span class="pre">TwoCtaRing</span></code></p></td>
+<td class="text-left"><p>electing the lane is a convergence obligation the compiler does not prove, so it stays visible in kernel code; the pipeline value stores pointers only</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Scheduler</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">WorkTileInfo.is_valid_tile</span></code>; <code class="docutils literal notranslate"><span class="pre">get_grid_shape(params,</span> <span class="pre">max_active_clusters)</span></code> returns <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">n,</span> <span class="pre">persistent_clusters)</span></code>; <code class="docutils literal notranslate"><span class="pre">advance_to_next_work(advance_count=1)</span></code>; <code class="docutils literal notranslate"><span class="pre">tile_idx</span></code> is a <code class="docutils literal notranslate"><span class="pre">Coord</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">has_work()</span></code> on the scheduler; <code class="docutils literal notranslate"><span class="pre">get_grid_shape(sm_count,</span> <span class="pre">active_ctas_per_sm)</span> <span class="pre">-&gt;</span> <span class="pre">Option&lt;u32&gt;</span></code>; <code class="docutils literal notranslate"><span class="pre">advance_to_next_work()</span></code>; <code class="docutils literal notranslate"><span class="pre">tile_idx()</span> <span class="pre">-&gt;</span> <span class="pre">(m,</span> <span class="pre">n,</span> <span class="pre">l)</span></code> with <code class="docutils literal notranslate"><span class="pre">linear_idx()</span></code> beside it</p></td>
+<td class="text-left"><p>the grid is one dimensional and has no params object; the bounds check stays outside the coordinate arithmetic; the step is always one grid of blocks; the coordinate is a Rust tuple</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Pipeline state</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">PipelineState.index</span></code> is an <code class="docutils literal notranslate"><span class="pre">Int32</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">PipelineState::index()</span> <span class="pre">-&gt;</span> <span class="pre">usize</span></code>; <code class="docutils literal notranslate"><span class="pre">RingCursor::index()</span> <span class="pre">-&gt;</span> <span class="pre">u32</span></code></p></td>
+<td class="text-left"><p>a <code class="docutils literal notranslate"><span class="pre">usize</span></code> scales a shared-buffer offset directly; the SM100 attention ring keeps the <code class="docutils literal notranslate"><span class="pre">u32</span></code> its barriers take</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>TMA names</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">make_tiled_tma_atom</span></code> returns the atom and a TMA tensor; one <code class="docutils literal notranslate"><span class="pre">cute.copy</span></code> loads and stores</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TensorMap</span></code> is the one descriptor type; <code class="docutils literal notranslate"><span class="pre">create_tensor_map_tiled</span></code> is the one host encoder, with the rank-three SM100 form <code class="docutils literal notranslate"><span class="pre">create_tensor_map_3d</span></code> in <code class="docutils literal notranslate"><span class="pre">cute_rs::nvgpu::cpasync</span></code>; <code class="docutils literal notranslate"><span class="pre">TmaCopy::load</span></code> and <code class="docutils literal notranslate"><span class="pre">TmaCopy::store</span></code> stay two methods; <code class="docutils literal notranslate"><span class="pre">size_in_bytes::&lt;T,</span> <span class="pre">SmemL&gt;()</span></code> is <code class="docutils literal notranslate"><span class="pre">cute.size_in_bytes</span></code>, a cosize, so a padded row stride counts and a swizzle does not</p></td>
+<td class="text-left"><p>the descriptor is CUDA’s <code class="docutils literal notranslate"><span class="pre">CUtensorMap</span></code> typed by element and shared layout; load takes a barrier and a CTA rank and store takes neither, so one signature cannot serve both</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Clusters</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute.arch.cluster_dim()</span></code> is the number of clusters in the grid; <code class="docutils literal notranslate"><span class="pre">cute.arch.block_in_cluster_dim()</span></code> is CTAs per cluster</p></td>
+<td class="text-left"><p>the same two names with the same meanings</p></td>
+<td class="text-left"><p>the compiler’s own <code class="docutils literal notranslate"><span class="pre">cluster_dim</span></code> vocabulary (the <code class="docutils literal notranslate"><span class="pre">#[cluster_launch]</span></code> attribute, the <code class="docutils literal notranslate"><span class="pre">cluster_dim</span></code> field of <code class="docutils literal notranslate"><span class="pre">cuda_launch!</span></code> and the <code class="docutils literal notranslate"><span class="pre">cluster_dim_x/y/z</span></code> NVVM annotations) means CTAs per cluster; in a kernel, <code class="docutils literal notranslate"><span class="pre">cluster_dim()</span></code> reads as the DSL does and <code class="docutils literal notranslate"><span class="pre">block_in_cluster_dim()</span></code> is the launch value</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Named barriers</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">pipeline.NamedBarrier(barrier_id,</span> <span class="pre">num_threads)</span></code> with <code class="docutils literal notranslate"><span class="pre">arrive_and_wait()</span></code>, its alias <code class="docutils literal notranslate"><span class="pre">sync()</span></code>, <code class="docutils literal notranslate"><span class="pre">arrive()</span></code>, <code class="docutils literal notranslate"><span class="pre">wait()</span></code> and the unaligned forms</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">NamedBarrier::&lt;ID,</span> <span class="pre">THREADS&gt;::sync()</span></code> only; <code class="docutils literal notranslate"><span class="pre">cute_rs::arch::barrier(id,</span> <span class="pre">n)</span></code> and <code class="docutils literal notranslate"><span class="pre">barrier_arrive(id,</span> <span class="pre">n)</span></code> are the <code class="docutils literal notranslate"><span class="pre">cute.arch</span></code> free functions</p></td>
+<td class="text-left"><p>both values are const generics, so the id and the thread count (a multiple of 32, at most 1024) are checked at compile time; the split arrive and wait methods are not bound on the type</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Sync-restricted fence</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">fence_sync_restrict(order)</span></code> in the experimental primitives layer, <code class="docutils literal notranslate"><span class="pre">order</span></code> a <code class="docutils literal notranslate"><span class="pre">MemOrder</span></code> string enum</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cute_rs::arch::fence_sync_restrict::&lt;Acquire&gt;()</span></code>, the order a sealed marker type; acquire only</p></td>
+<td class="text-left"><p>the instruction is chosen when the kernel compiles; the release form waits for its intrinsic to be bound</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Tiled copy</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">make_tiled_copy</span></code>, <code class="docutils literal notranslate"><span class="pre">get_slice</span></code>, <code class="docutils literal notranslate"><span class="pre">partition_S</span></code>, <code class="docutils literal notranslate"><span class="pre">partition_D</span></code>, <code class="docutils literal notranslate"><span class="pre">cute.copy</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TiledCopy::new().get_slice(tid)</span></code> with <code class="docutils literal notranslate"><span class="pre">ThrCopy::{copy_g2s,</span> <span class="pre">copy_s2g,</span> <span class="pre">copy_r2s}</span></code></p></td>
+<td class="text-left"><p>the thread and value layouts live in <code class="docutils literal notranslate"><span class="pre">TiledCopy&lt;Atom,</span> <span class="pre">ThreadLayout,</span> <span class="pre">ValueLayout,</span> <span class="pre">TileLayout&gt;</span></code>, so <code class="docutils literal notranslate"><span class="pre">copy_g2s</span></code>, <code class="docutils literal notranslate"><span class="pre">copy_s2g</span></code>, and <code class="docutils literal notranslate"><span class="pre">copy_r2s</span></code> partition both source and destination from the plan</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Register vectors</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">/</span></code> on integer vectors converts both sides to f32 and divides; <code class="docutils literal notranslate"><span class="pre">//</span></code> floors; <code class="docutils literal notranslate"><span class="pre">-a</span></code> is <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">-</span> <span class="pre">a</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">/</span></code> on integer lanes truncates toward zero; unary <code class="docutils literal notranslate"><span class="pre">-</span></code> negates each lane, so a <code class="docutils literal notranslate"><span class="pre">+0.0</span></code> lane becomes <code class="docutils literal notranslate"><span class="pre">-0.0</span></code></p></td>
+<td class="text-left"><p>the operators are Rust’s own: floating-point division matches the DSL, integer division and the sign of a negated zero differ</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Safe disjoint stores</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mC[idx]</span> <span class="pre">=</span> <span class="pre">val</span></code> writes through an unchecked runtime tensor index</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">TensorMut::write_disjoint(&amp;mut</span> <span class="pre">c,</span> <span class="pre">thread::index_1d(),</span> <span class="pre">val)</span></code> and <code class="docutils literal notranslate"><span class="pre">TensorMut::write_disjoint_tile(&amp;mut</span> <span class="pre">c,</span> <span class="pre">thread::index_1d(),</span> <span class="pre">vals)</span></code></p></td>
+<td class="text-left"><p>Rust addition: pairing <code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> (<code class="docutils literal notranslate"><span class="pre">Index1D</span></code> or <code class="docutils literal notranslate"><span class="pre">LinearTiles&lt;TILE&gt;</span></code>) with a <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code> witness proves bounds and cross-thread exclusivity without <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cutlass-primitives</span></code> (<code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">cutlass_primitives</span> <span class="pre">as</span> <span class="pre">prims;</span></code>, matching CuTeDSL’s <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">cutlass.experimental</span> <span class="pre">import</span> <span class="pre">primitives</span> <span class="pre">as</span> <span class="pre">prims</span></code>) keeps PTX instruction names (<code class="docutils literal notranslate"><span class="pre">cp_async_bulk_tensor_shared_cta_global</span></code>, <code class="docutils literal notranslate"><span class="pre">mbarrier_arrive_expect_tx</span></code>, <code class="docutils literal notranslate"><span class="pre">fence_sync_restrict_acquire</span></code>); the <code class="docutils literal notranslate"><span class="pre">cute.arch</span></code> concept names live in <code class="docutils literal notranslate"><span class="pre">cute_rs::arch</span></code> as forwarders over them. Dialect op, type and attribute names are compiler-internal and are not part of this surface.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="build-with-cutlass.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">Build with the CUTLASS Compiler</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="layouts-and-tiling.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">Layouts, Tiling, and Partitions by Example</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> En esta página
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-the-kernel-signatures-look-different">Why the Kernel Signatures Look Different</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-mir-importer-translates-rust-types-to-cute-ir">How mir-importer Translates Rust Types to CuTe IR</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#side-by-side-concept-map">Side-by-Side Concept Map</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-cute-rs-deviates-and-why">Where cute-rs Deviates, and Why</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<footer class="bd-footer-content">
+  <div class="footer-container" style="padding: 1rem 0 2rem 0; border-top: 1px solid var(--pst-color-border); text-align: left;">
+    
+    <!-- NVIDIA Logo -->
+    <div style="margin-bottom: 1rem;">
+      <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem; filter: brightness(0);"
+           class="only-light">
+      <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem;"
+           class="only-dark pst-js-only">
+    </div>
+    
+    <!-- Footer Links - single line, left aligned -->
+    <div style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--pst-color-text-muted);">
+      <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" style="color: inherit; text-decoration: none;">Privacy Policy</a> | 
+      <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" style="color: inherit; text-decoration: none;">Your Privacy Choices</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" style="color: inherit; text-decoration: none;">Terms of Service</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" style="color: inherit; text-decoration: none;">Accessibility</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" style="color: inherit; text-decoration: none;">Corporate Policies</a> | 
+      <a href="https://www.nvidia.com/en-us/product-security/" target="_blank" style="color: inherit; text-decoration: none;">Product Security</a> | 
+      <a href="https://www.nvidia.com/en-us/contact/" target="_blank" style="color: inherit; text-decoration: none;">Contact</a>
+    </div>
+    
+    <!-- Copyright -->
+    <div style="font-size: 0.8125rem; color: var(--pst-color-text-muted);">
+      Copyright &copy; 2025-2026, NVIDIA.
+    </div>
+    
+  </div>
+</footer></div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

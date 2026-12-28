@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+
+
+<html lang="en-US" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>TMA Pipelines, Tensor Cores, and cutlass-primitives Interop &#8212; cuda-oxide</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/nvidia-sphinx-theme.css?v=5d97cc0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4b0b61df" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.css?v=9a4ecef8" />
+  
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../_static/documentation_options.js?v=8325d62a"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cute/gemm-and-pipelines';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/lightbox.js?v=dda6eb66"></script>
+    <script src="../_static/js/spa-nav.js?v=793c9294"></script>
+    <link rel="canonical" href="https://projects.localizethedocs.org/cuda-oxide-book-l10n/cute/gemm-and-pipelines.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Checks and Obligations" href="contracts.html" />
+    <link rel="prev" title="Layouts, Tiling, and Partitions by Example" href="layouts-and-tiling.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en-US"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+<script type="text/javascript" src="../ltd-provenance.js"></script>
+<script type="text/javascript" src="../ltd-current.js"></script>
+<script type="text/javascript" src="../../../ltd-config.js"></script>
+<script type="text/javascript" src="../../../ltd-flyout.js"></script>
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">cuda-oxide</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="sidebar-tree">
+    <p class="sidebar-tree-title">
+        Table of Contents
+    </p>
+    <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/windows.html">Windows Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/hello-gpu.html">Writing Your First Kernel</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Writing GPU Programs</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/execution-model.html">The CUDA Execution Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html">Kernels and Device Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/memory-and-data-movement.html">Memory and Data Movement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/virtual-memory-and-peer-access.html">Virtual Memory Management and Peer Access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/launching-kernels.html">Launching Kernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernel-families.html">Kernel Families</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/closures-and-generics.html">Closures and Generics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/error-handling-and-debugging.html">Error Handling and Debugging</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Safety on the GPU</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/the-safety-model.html">Safe Kernels Using Rust’s Type System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/bounds-checks.html">Bounds Checks: Pay Once or Opt Out</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-safety/verified-kernels.html">Provably Safe Kernels (preview)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async GPU Programming</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/the-device-operation-model.html">The DeviceOperation Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/combinators-and-composition.html">Combinators and Composition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/scheduling-and-streams.html">Scheduling and Streams</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/concurrent-execution.html">Concurrent Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/overlapping-transfers-and-compute.html">Overlapping Transfers and Compute</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async Host Pipeline Walkthrough</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../projects/async-mlp-pipeline.html">Project: Async MLP Pipeline</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">CuTe in Rust (preview)</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Overview: cute-rs and cutlass-primitives (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="support-matrix.html">Support Matrix (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build-with-cutlass.html">Build with the CUTLASS Compiler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cutedsl-comparison.html">From Python CuTeDSL to cute-rs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="layouts-and-tiling.html">Layouts, Tiling, and Partitions by Example</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contracts.html">Checks and Obligations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced GPU Features</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/shared-memory-and-synchronization.html">Shared Memory and Synchronization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/warp-level-programming.html">Warp-Level Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tensor-memory-accelerator.html">Tensor Memory Accelerator (TMA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/matrix-multiply-accelerators.html">Matrix Multiply Accelerators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/cluster-programming.html">Cluster Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tile-libraries.html">Tile Libraries</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inside the Compiler</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/architecture-overview.html">Architecture Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/pliron.html">Pliron – Pliron IR (MLIR-like)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-public.html">rustc_public – Stable MIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-codegen-cuda.html">The Code Generator: rustc-codegen-cuda</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mir-importer.html">The MIR Importer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/compiler-optimizations.html">Compiler Optimizations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mlir-dialects.html">Pliron Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/lowering-pipeline.html">The Lowering Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/adding-new-intrinsics.html">Adding New Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/catalog-generated-intrinsics.html">Catalog-Generated Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/fuzzing-and-differential-testing.html">Fuzzing and Differential Testing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Appendix</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/building-from-source.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/api-quick-reference.html">API Quick Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/supported-features.html">Supported Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/cuda-cpp-comparison.html">cuda-oxide vs CUDA C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/ecosystem.html">The Rust + GPU Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/glossary.html">Glossary</a></li>
+</ul>
+
+</div></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="tma-pipelines-tensor-cores-and-cutlass-primitives-interop">
+<h1>TMA Pipelines, Tensor Cores, and cutlass-primitives Interop<a class="headerlink" href="#tma-pipelines-tensor-cores-and-cutlass-primitives-interop" title="Link to this heading">#</a></h1>
+<p>The Blackwell kernels in this preview combine multi-stage TMA pipelines, swizzled shared-memory views, and tensor-core MMA operations. Depending on the workload, you can express the entire schedule in <strong>cute-rs</strong> (<code class="docutils literal notranslate"><span class="pre">blockscale_gemm_cute</span></code>) or pair <strong>cute-rs</strong> with <strong>cutlass-primitives</strong> instruction primitives in the same kernel (<code class="docutils literal notranslate"><span class="pre">fp16_gemm_256x352_cute</span></code>, <code class="docutils literal notranslate"><span class="pre">sm100_fmha_prefill_cute</span></code>, <code class="docutils literal notranslate"><span class="pre">sm100_mla_decode_fp16_cute</span></code>).</p>
+<hr class="docutils" />
+<section id="block-scaled-mxfp4-gemm-in-cute-rs-sm120a">
+<h2>1. Block-Scaled MXFP4 GEMM in cute-rs (SM120a)<a class="headerlink" href="#block-scaled-mxfp4-gemm-in-cute-rs-sm120a" title="Link to this heading">#</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">blockscale_gemm_cute</span></code>, one producer warp (warp 8) fills a 3-stage TMA ring buffer in shared memory while eight compute warps (warps <code class="docutils literal notranslate"><span class="pre">0..7</span></code>) load swizzled FP4 fragments and <code class="docutils literal notranslate"><span class="pre">Float8E8M0FNU</span></code> scales into <code class="docutils literal notranslate"><span class="pre">Mxf4TiledMma</span></code>:</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/blockscale-gemm-pipeline.svg"><img alt="../_images/blockscale-gemm-pipeline.svg" src="../_images/blockscale-gemm-pipeline.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Data flow of <code class="docutils literal notranslate"><span class="pre">blockscale_gemm_cute</span></code> on SM120a: 4 typed TMA descriptors feed a 3-stage <code class="docutils literal notranslate"><span class="pre">PipelineTmaAsync</span></code>, consumed by 8 compute warps running <code class="docutils literal notranslate"><span class="pre">Mxf4TiledMma</span></code> and an <code class="docutils literal notranslate"><span class="pre">Sm120Epilogue128x128</span></code> TMA store epilogue.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// Shared-memory layouts and operand-role views (Mkl for A, Nkl for B)</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">TileP</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">Layout</span><span class="o">&lt;</span><span class="p">(</span><span class="n">C</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">C</span><span class="o">&lt;</span><span class="mi">32</span><span class="o">&gt;</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">C</span><span class="o">&lt;</span><span class="mi">32</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">C</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">SmemP</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">TileP</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">ByteSmem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">SharedA</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">SharedTensor</span><span class="o">&lt;</span><span class="n">Mxf4E2M1</span><span class="p">,</span><span class="w"> </span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">SmemP</span><span class="p">,</span><span class="w"> </span><span class="n">Mkl</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">SharedB</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">SharedTensor</span><span class="o">&lt;</span><span class="n">Mxf4E2M1</span><span class="p">,</span><span class="w"> </span><span class="n">f16</span><span class="p">,</span><span class="w"> </span><span class="n">SmemP</span><span class="p">,</span><span class="w"> </span><span class="n">Nkl</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="c1">// Compute warps (0..7) wait on the TMA slot, load fragments + scales, and accumulate:</span>
+<span class="n">pipeline</span><span class="p">.</span><span class="n">consumer_wait</span><span class="p">(</span><span class="o">&amp;</span><span class="n">consumer</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">consumer</span><span class="p">.</span><span class="n">index</span><span class="p">();</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">s_a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">SharedA</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">smem_base</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">slot</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">STAGE_BYTES</span><span class="p">).</span><span class="n">cast</span><span class="p">())</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">s_b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">SharedB</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">smem_base</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">slot</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">STAGE_BYTES</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">B_OFF</span><span class="p">).</span><span class="n">cast</span><span class="p">())</span><span class="w"> </span><span class="p">};</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">scale_tile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tiled_mma</span><span class="p">.</span><span class="n">load_scale_atom_128</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s_sfa</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">s_sfb</span><span class="p">,</span><span class="w"> </span><span class="n">wm</span><span class="p">,</span><span class="w"> </span><span class="n">wn</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">kk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="n">kk</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">scales</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">scale_tile</span><span class="p">.</span><span class="n">pairs_at_unchecked</span><span class="p">(</span><span class="n">kk</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a_frags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tiled_mma</span><span class="p">.</span><span class="n">load_a_128</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s_a</span><span class="p">,</span><span class="w"> </span><span class="n">wm</span><span class="p">,</span><span class="w"> </span><span class="n">kk</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b_frags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">tiled_mma</span><span class="p">.</span><span class="n">get_b_tile_k64</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s_b</span><span class="p">,</span><span class="w"> </span><span class="n">wn</span><span class="p">,</span><span class="w"> </span><span class="n">kk</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="n">accumulators</span><span class="p">.</span><span class="n">gemm</span><span class="p">(</span><span class="o">&amp;</span><span class="n">tiled_mma</span><span class="p">,</span><span class="w"> </span><span class="n">a_frags</span><span class="p">,</span><span class="w"> </span><span class="n">b_frags</span><span class="p">,</span><span class="w"> </span><span class="n">scales</span><span class="p">);</span>
+<span class="w">    </span><span class="n">kk</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">pipeline</span><span class="p">.</span><span class="n">consumer_release</span><span class="p">(</span><span class="o">&amp;</span><span class="n">consumer</span><span class="p">);</span>
+<span class="n">consumer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">consumer</span><span class="p">.</span><span class="n">advance</span><span class="p">();</span>
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="two-cta-gemm-and-tmem-epilogues-on-sm100a">
+<h2>2. Two-CTA GEMM and TMEM Epilogues on SM100a<a class="headerlink" href="#two-cta-gemm-and-tmem-epilogues-on-sm100a" title="Link to this heading">#</a></h2>
+<p>On datacenter Blackwell (<code class="docutils literal notranslate"><span class="pre">sm_100a</span></code>), two CTAs cooperate on a <code class="docutils literal notranslate"><span class="pre">256×352</span></code> output tile (<code class="docutils literal notranslate"><span class="pre">256×192</span></code> + <code class="docutils literal notranslate"><span class="pre">256×160</span></code> N-partitions sharing the A collector) and accumulate into Tensor Memory (TMEM).</p>
+<p><code class="docutils literal notranslate"><span class="pre">fp16_gemm_256x352_cute</span></code> expresses its cluster TMA, 5-stage <code class="docutils literal notranslate"><span class="pre">PipelineTmaUmma</span></code>, accumulator <code class="docutils literal notranslate"><span class="pre">PipelineUmmaAsync</span></code>, paired <code class="docutils literal notranslate"><span class="pre">Sm100TiledMma</span></code>, collective <code class="docutils literal notranslate"><span class="pre">Sm100Tmem::&lt;512&gt;</span></code>, and <code class="docutils literal notranslate"><span class="pre">Sm100TmemEpilogue</span></code> slices directly through <strong>cute-rs</strong> (<code class="docutils literal notranslate"><span class="pre">dialect-cute</span></code>):</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/sm100-two-cta-gemm.svg"><img alt="../_images/sm100-two-cta-gemm.svg" src="../_images/sm100-two-cta-gemm.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">In <code class="docutils literal notranslate"><span class="pre">fp16_gemm_256x352_cute</span></code>, cute-rs owns the 5-stage cluster TMA pipeline, paired 2-CTA MMA, collective <code class="docutils literal notranslate"><span class="pre">Sm100Tmem</span></code> lifecycle, and TMEM epilogue, while <code class="docutils literal notranslate"><span class="pre">cute_rs::arch</span></code> supplies cluster rank, barriers, and warp elections.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// Producer warp (warp 5): acquire the stage, let one elected lane post the</span>
+<span class="c1">// expected bytes, then all 32 lanes issue the cluster TMA copies via cute-rs</span>
+<span class="n">pipeline</span><span class="p">.</span><span class="n">producer_acquire</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">phase</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="n">rank</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">elect_one_sync</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pipeline</span><span class="p">.</span><span class="n">producer_expect_tx</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pipeline</span><span class="p">.</span><span class="n">producer_get_barrier</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">);</span>
+<span class="n">Sm100ClusterTmaCopy</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">a_tile</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="n">kt</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="n">barrier</span><span class="p">,</span><span class="w"> </span><span class="n">rank</span><span class="p">);</span>
+<span class="n">Sm100ClusterTmaCopy</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">b0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">b0_tile</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="p">,</span><span class="w"> </span><span class="n">kt</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="n">barrier</span><span class="p">,</span><span class="w"> </span><span class="n">rank</span><span class="p">);</span>
+<span class="n">Sm100ClusterTmaCopy</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">b1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">b1_tile</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="n">kt</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="n">barrier</span><span class="p">,</span><span class="w"> </span><span class="n">rank</span><span class="p">);</span>
+
+<span class="c1">// MMA warp (warp 4, CTA rank 0): paired 2-CTA MMA into TMEM</span>
+<span class="n">pipeline</span><span class="p">.</span><span class="n">consumer_wait</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">phase</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="n">elect_one_sync</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">mma</span><span class="p">.</span><span class="n">gemm</span><span class="p">(</span><span class="n">tmem</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">a_tile</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b0_tile</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b1_tile</span><span class="p">,</span><span class="w"> </span><span class="n">accumulate</span><span class="p">);</span>
+<span class="w">    </span><span class="n">pipeline</span><span class="p">.</span><span class="n">consumer_release</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Epilogue warps (warps 0..3): allocate 512 TMEM columns and drain 11 slices via cute-rs</span>
+<span class="k">if</span><span class="w"> </span><span class="n">warp_id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Sm100Tmem</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">512</span><span class="o">&gt;</span><span class="p">::</span><span class="n">alloc</span><span class="p">(</span><span class="n">tmem_token</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="vera-rubin-sm-107a-k-64-mxfp8-b-collector-reuse-and-pdl">
+<h2>3. Vera Rubin (<code class="docutils literal notranslate"><span class="pre">sm_107a</span></code>): <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">=</span> <span class="pre">64</span></code> MXFP8, B-Collector Reuse, and PDL<a class="headerlink" href="#vera-rubin-sm-107a-k-64-mxfp8-b-collector-reuse-and-pdl" title="Link to this heading">#</a></h2>
+<p>Vera Rubin (<code class="docutils literal notranslate"><span class="pre">sm_107a</span></code>) keeps the same <code class="docutils literal notranslate"><span class="pre">tcgen05</span></code> and <code class="docutils literal notranslate"><span class="pre">TMEM</span></code> programming model as SM100, and adds two hardware upgrades that <code class="docutils literal notranslate"><span class="pre">cute-rs</span></code> exposes directly in types:</p>
+<ol class="arabic simple">
+<li><p><strong>Deeper <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">=</span> <span class="pre">64</span></code> <code class="docutils literal notranslate"><span class="pre">MXFP8</span></code> Tensor Cores (<code class="docutils literal notranslate"><span class="pre">SM107BlockScaledMmaMXF8F6F4Op</span></code>):</strong> Every 32 <code class="docutils literal notranslate"><span class="pre">Float8E4M3FN</span></code> values share one power-of-two <code class="docutils literal notranslate"><span class="pre">UE8M0</span></code> scale byte (<code class="docutils literal notranslate"><span class="pre">Sm1xxBlockScaleKMajor&lt;32&gt;</span></code>). One <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">=</span> <span class="pre">128</span></code> TMA stage holds a single 512-byte scale atom and feeds two <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">=</span> <span class="pre">64</span></code> MMA instructions (<code class="docutils literal notranslate"><span class="pre">sub_k</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
+<li><p><strong>Hardware B-collector reuse (<code class="docutils literal notranslate"><span class="pre">CollectorFill</span></code> + <code class="docutils literal notranslate"><span class="pre">CollectorLastUse</span></code>):</strong> When a CTA computes a tall <code class="docutils literal notranslate"><span class="pre">256x128</span></code> output tile from two <code class="docutils literal notranslate"><span class="pre">128x128</span></code> <code class="docutils literal notranslate"><span class="pre">A</span></code> halves (<code class="docutils literal notranslate"><span class="pre">a0</span></code>, <code class="docutils literal notranslate"><span class="pre">a1</span></code>) and one shared <code class="docutils literal notranslate"><span class="pre">128x128</span></code> <code class="docutils literal notranslate"><span class="pre">B</span></code> tile, the first MMA stashes <code class="docutils literal notranslate"><span class="pre">B</span></code> inside the Tensor Core’s B-collector so the second MMA reuses <code class="docutils literal notranslate"><span class="pre">B</span></code> without touching shared memory again:</p></li>
+</ol>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">type</span><span class="w"> </span><span class="nc">ATileSmem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">BTileSmem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ComposedLayout</span><span class="o">&lt;</span><span class="n">Swizzle</span><span class="o">&lt;</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">RowMajor</span><span class="o">&lt;</span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="o">&gt;&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">MmaBKeep</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">SM107BlockScaledMmaMXF8F6F4Op</span><span class="o">&lt;</span><span class="n">ATileSmem</span><span class="p">,</span><span class="w"> </span><span class="n">BTileSmem</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">CollectorFill</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">MmaBReuse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SM107BlockScaledMmaMXF8F6F4Op</span><span class="o">&lt;</span><span class="n">ATileSmem</span><span class="p">,</span><span class="w"> </span><span class="n">BTileSmem</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">CollectorLastUse</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="c1">// Copy each 512-byte UE8M0 scale atom into 4 TMEM columns, then run both K=64 steps:</span>
+<span class="n">MmaBKeep</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">sfa0_col</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sfa0_tile</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">MmaBKeep</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">sfa1_col</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sfa1_tile</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">MmaBKeep</span><span class="p">::</span><span class="n">copy</span><span class="p">(</span><span class="n">sfb_col</span><span class="p">,</span><span class="w">  </span><span class="o">&amp;</span><span class="n">sfb_tile</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">);</span>
+<span class="n">mma_keep</span><span class="p">.</span><span class="n">gemm</span><span class="p">(</span><span class="n">tmem</span><span class="p">,</span><span class="w">       </span><span class="o">&amp;</span><span class="n">a0_tile</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b_tile</span><span class="p">,</span><span class="w"> </span><span class="n">sfa0_col</span><span class="p">,</span><span class="w"> </span><span class="n">sfb_col</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">accumulate</span><span class="p">);</span><span class="w"> </span><span class="c1">// stashes B</span>
+<span class="n">mma_reuse</span><span class="p">.</span><span class="n">gemm</span><span class="p">(</span><span class="n">tmem</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">a1_tile</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b_tile</span><span class="p">,</span><span class="w"> </span><span class="n">sfa1_col</span><span class="p">,</span><span class="w"> </span><span class="n">sfb_col</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">accumulate</span><span class="p">);</span><span class="w"> </span><span class="c1">// reuses B</span>
+</pre></div>
+</div>
+<p>Both Rubin GEMM examples (<code class="docutils literal notranslate"><span class="pre">sm107_bf16_gemm_cute</span></code> and <code class="docutils literal notranslate"><span class="pre">sm107_mxfp8_gemm_cute</span></code>) also show <strong>Programmatic Dependent Launch (<code class="docutils literal notranslate"><span class="pre">PDL</span></code>)</strong> via <code class="docutils literal notranslate"><span class="pre">cute_rs::arch::{griddepcontrol_wait,</span> <span class="pre">griddepcontrol_launch_dependents}</span></code>, which lets the next kernel in a chain start prefetching weights while the previous kernel finishes writing its last output tiles.</p>
+</section>
+<hr class="docutils" />
+<section id="where-to-go-next">
+<h2>Where to Go Next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Workload</p></th>
+<th class="head text-left"><p>Location</p></th>
+<th class="head text-left"><p>Highlights</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Elementwise / SwiGLU / RMSNorm</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/examples/{elementwise,swiglu,rmsnorm}_cute</span></code></p></td>
+<td class="text-left"><p>1D tiling, register transforms, warp reductions, and ragged tails.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>FFN &amp; RoPE KV-Cache Attention</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/examples/{ffn,rope_cache}_cute</span></code></p></td>
+<td class="text-left"><p>BF16 tensor-core projections, typed weight roles, and 128-wide GQA.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>MXFP4 GEMV &amp; Block-Scaled GEMM</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/examples/{nvfp4_gemv,blockscale_gemm}_cute</span></code></p></td>
+<td class="text-left"><p>Packed FP4 + <code class="docutils literal notranslate"><span class="pre">UE8M0</span></code> scales, 3-stage TMA pipelines, and <code class="docutils literal notranslate"><span class="pre">*_ctm</span></code> twins.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>SM100a 2-CTA GEMM &amp; Attention</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/examples/{fp16_gemm_256x352,sm100_*}_cute</span></code></p></td>
+<td class="text-left"><p>Two-CTA cluster TMA, TMEM ping-pong, FMHA/MLA, and fused QKV + FP8 KV.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Vera Rubin (<code class="docutils literal notranslate"><span class="pre">sm_107a</span></code>) GEMMs</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/examples/sm107_{bf16,mxfp8}_gemm_cute</span></code></p></td>
+<td class="text-left"><p>2-CTA BF16 (<code class="docutils literal notranslate"><span class="pre">2.67</span> <span class="pre">PFLOP/s</span></code>) and <code class="docutils literal notranslate"><span class="pre">K=64</span></code> MXFP8 + B-collector (<code class="docutils literal notranslate"><span class="pre">5.17</span> <span class="pre">PFLOP/s</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Nemotron-3 NVFP4 ReLU² MoE</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/models/nemotron3_moe_cute</span></code></p></td>
+<td class="text-left"><p>Block-scaled NVFP4 (<code class="docutils literal notranslate"><span class="pre">mxf4nvf4</span></code>) grouped MoE on B200 (<code class="docutils literal notranslate"><span class="pre">sm_100a</span></code>) &amp; Rubin.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Qwen3-8B (BF16 &amp; NVFP4)</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/models/qwen3_8b_cute</span></code></p></td>
+<td class="text-left"><p>36-layer <code class="docutils literal notranslate"><span class="pre">Qwen/Qwen3-8B</span></code> in BF16 and NVFP4 (<code class="docutils literal notranslate"><span class="pre">SF_VEC</span> <span class="pre">=</span> <span class="pre">16</span></code>) on RTX 5090.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>End-to-End Qwen3-TTS Model</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">cuda-oxide/cute-rs-preview/models/qwen_decoder_cute</span></code></p></td>
+<td class="text-left"><p>Complete Talker + Predictor speech synthesis on SM120a (<code class="docutils literal notranslate"><span class="pre">visual.md</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="layouts-and-tiling.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Layouts, Tiling, and Partitions by Example</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="contracts.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Checks and Obligations</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#block-scaled-mxfp4-gemm-in-cute-rs-sm120a">1. Block-Scaled MXFP4 GEMM in cute-rs (SM120a)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-cta-gemm-and-tmem-epilogues-on-sm100a">2. Two-CTA GEMM and TMEM Epilogues on SM100a</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vera-rubin-sm-107a-k-64-mxfp8-b-collector-reuse-and-pdl">3. Vera Rubin (<code class="docutils literal notranslate"><span class="pre">sm_107a</span></code>): <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">=</span> <span class="pre">64</span></code> MXFP8, B-Collector Reuse, and PDL</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to Go Next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<footer class="bd-footer-content">
+  <div class="footer-container" style="padding: 1rem 0 2rem 0; border-top: 1px solid var(--pst-color-border); text-align: left;">
+    
+    <!-- NVIDIA Logo -->
+    <div style="margin-bottom: 1rem;">
+      <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem; filter: brightness(0);"
+           class="only-light">
+      <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem;"
+           class="only-dark pst-js-only">
+    </div>
+    
+    <!-- Footer Links - single line, left aligned -->
+    <div style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--pst-color-text-muted);">
+      <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" style="color: inherit; text-decoration: none;">Privacy Policy</a> | 
+      <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" style="color: inherit; text-decoration: none;">Your Privacy Choices</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" style="color: inherit; text-decoration: none;">Terms of Service</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" style="color: inherit; text-decoration: none;">Accessibility</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" style="color: inherit; text-decoration: none;">Corporate Policies</a> | 
+      <a href="https://www.nvidia.com/en-us/product-security/" target="_blank" style="color: inherit; text-decoration: none;">Product Security</a> | 
+      <a href="https://www.nvidia.com/en-us/contact/" target="_blank" style="color: inherit; text-decoration: none;">Contact</a>
+    </div>
+    
+    <!-- Copyright -->
+    <div style="font-size: 0.8125rem; color: var(--pst-color-text-muted);">
+      Copyright &copy; 2025-2026, NVIDIA.
+    </div>
+    
+  </div>
+</footer></div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

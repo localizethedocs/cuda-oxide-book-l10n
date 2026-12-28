@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-TW" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Bounds Checks: Pay Once or Opt Out &#8212; cuda-oxide</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/nvidia-sphinx-theme.css?v=5d97cc0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4b0b61df" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.css?v=9a4ecef8" />
+  
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../_static/documentation_options.js?v=426db4de"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/translations.js?v=cbf116e0"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'gpu-safety/bounds-checks';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/lightbox.js?v=dda6eb66"></script>
+    <script src="../_static/js/spa-nav.js?v=793c9294"></script>
+    <link rel="canonical" href="https://projects.localizethedocs.org/cuda-oxide-book-l10n/gpu-safety/bounds-checks.html" />
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜尋" href="../search.html" />
+    <link rel="next" title="Provably Safe Kernels (preview)" href="verified-kernels.html" />
+    <link rel="prev" title="Safe Kernels Using Rust&#39;s Type System" href="the-safety-model.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-TW"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+<script type="text/javascript" src="../ltd-provenance.js"></script>
+<script type="text/javascript" src="../ltd-current.js"></script>
+<script type="text/javascript" src="../../../ltd-config.js"></script>
+<script type="text/javascript" src="../../../ltd-flyout.js"></script>
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">cuda-oxide</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜尋" aria-label="搜尋" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜尋" aria-label="搜尋" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="sidebar-tree">
+    <p class="sidebar-tree-title">
+        Table of Contents
+    </p>
+    <p aria-level="2" class="caption" role="heading"><span class="caption-text">開始使用</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/windows.html">Windows Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/hello-gpu.html">Writing Your First Kernel</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">編寫 GPU 程式</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/execution-model.html">The CUDA Execution Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html">Kernels and Device Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/memory-and-data-movement.html">Memory and Data Movement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/virtual-memory-and-peer-access.html">Virtual Memory Management and Peer Access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/launching-kernels.html">Launching Kernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernel-families.html">Kernel Families</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/closures-and-generics.html">Closures and Generics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/error-handling-and-debugging.html">Error Handling and Debugging</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Safety on the GPU</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="the-safety-model.html">Safe Kernels Using Rust's Type System</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Bounds Checks: Pay Once or Opt Out</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verified-kernels.html">Provably Safe Kernels (preview)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">異步 GPU 程式設計</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/the-device-operation-model.html">The DeviceOperation Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/combinators-and-composition.html">Combinators and Composition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/scheduling-and-streams.html">Scheduling and Streams</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/concurrent-execution.html">Concurrent Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/overlapping-transfers-and-compute.html">Overlapping Transfers and Compute</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async Host Pipeline Walkthrough</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../projects/async-mlp-pipeline.html">Project: Async MLP Pipeline</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">CuTe in Rust (preview)</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../cute/overview.html">Overview: cute-rs and cutlass-primitives (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/support-matrix.html">Support Matrix (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/build-with-cutlass.html">Build with the CUTLASS Compiler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/cutedsl-comparison.html">From Python CuTeDSL to cute-rs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/layouts-and-tiling.html">Layouts, Tiling, and Partitions by Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/gemm-and-pipelines.html">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/contracts.html">Checks and Obligations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced GPU Features</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/shared-memory-and-synchronization.html">Shared Memory and Synchronization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/warp-level-programming.html">Warp-Level Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tensor-memory-accelerator.html">張量記憶體加速器（TMA）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/matrix-multiply-accelerators.html">Matrix Multiply Accelerators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/cluster-programming.html">Cluster Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tile-libraries.html">Tile Libraries</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inside the Compiler</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/architecture-overview.html">Architecture Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/pliron.html">Pliron -- Pliron IR (MLIR-like)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-public.html">rustc_public -- Stable MIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-codegen-cuda.html">The Code Generator: rustc-codegen-cuda</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mir-importer.html">The MIR Importer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/compiler-optimizations.html">Compiler Optimizations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mlir-dialects.html">Pliron Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/lowering-pipeline.html">The Lowering Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/adding-new-intrinsics.html">Adding New Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/catalog-generated-intrinsics.html">Catalog-Generated Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/fuzzing-and-differential-testing.html">Fuzzing and Differential Testing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/building-from-source.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/api-quick-reference.html">API Quick Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/supported-features.html">Supported Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/cuda-cpp-comparison.html">cuda-oxide vs CUDA C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/ecosystem.html">The Rust + GPU Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/glossary.html">Glossary</a></li>
+</ul>
+
+</div></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Bounds Checks: Pay Once or Opt Out</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="bounds-checks-pay-once-or-opt-out">
+<h1>Bounds Checks: Pay Once or Opt Out<a class="headerlink" href="#bounds-checks-pay-once-or-opt-out" title="連結到這個標頭">#</a></h1>
+<p>Every <code class="docutils literal notranslate"><span class="pre">a[i]</span></code> in Rust compiles to a bounds comparison and a conditional trap branch. On a CPU branch predictor you rarely notice; inside a GPU inner loop, two extra checks per multiply-add cut naive <code class="docutils literal notranslate"><span class="pre">1024^3</span></code> SGEMM on RTX 5090 from <strong>7,160 GFLOPS</strong> down to <strong>2,940 GFLOPS</strong>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cuda-oxide</span></code> gives you <strong>four ways</strong> to remove per-element bounds checks, ordered from simplest safe APIs to the unverified escape hatch:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Tool</p></th>
+<th class="head text-left"><p>How It Removes Hot-Loop Checks</p></th>
+<th class="head text-left"><p>Safety</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Read views (<code class="docutils literal notranslate"><span class="pre">MatrixView32</span></code>)</strong></p></td>
+<td class="text-left"><p>Checks a whole row or column once before the loop</p></td>
+<td class="text-left"><p>Safe (pure Rust types)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong><code class="docutils literal notranslate"><span class="pre">requires</span> <span class="pre">=</span> <span class="pre">(...)</span></code></strong></p></td>
+<td class="text-left"><p>Checks buffer sizes once on the CPU before launch</p></td>
+<td class="text-left"><p>Safe (host launch check)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong><code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(...))]</span></code></strong></p></td>
+<td class="text-left"><p>Proves general global/shared indices in Lean 4</p></td>
+<td class="text-left"><p>Safe, preview (check erased)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong><code class="docutils literal notranslate"><span class="pre">#[kernel(unchecked_indexing)]</span></code></strong></p></td>
+<td class="text-left"><p>Deletes slice/shared bounds checks without proof</p></td>
+<td class="text-left"><p>Unsafe contract (UB if OOB)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr class="docutils" />
+<section id="why-per-access-bounds-checks-hurt-gpu-loops">
+<h2>1. Why Per-Access Bounds Checks Hurt GPU Loops<a class="headerlink" href="#why-per-access-bounds-checks-hurt-gpu-loops" title="連結到這個標頭">#</a></h2>
+<p>Consider a naive matrix-multiply inner loop:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="k">f32</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+<span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Each iteration executes three comparisons instead of one:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>i &lt; k               loop exit condition             (needed)
+row * k + i &lt; a.len bounds check + branch to trap   (overhead)
+i * n + col &lt; b.len bounds check + branch to trap   (overhead)
+</pre></div>
+</div>
+<p>Those extra trap branches also split the loop body across basic blocks and block loop unrolling. Because <code class="docutils literal notranslate"><span class="pre">a.len()</span></code> is an opaque runtime parameter to <code class="docutils literal notranslate"><span class="pre">rustc</span></code>, the compiler cannot erase those checks unless you give it a strip view, a launch precondition, or a <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code> proof.</p>
+</section>
+<hr class="docutils" />
+<section id="read-views-check-a-whole-row-or-column-once">
+<h2>2. Read Views: Check a Whole Row or Column Once<a class="headerlink" href="#read-views-check-a-whole-row-or-column-once" title="連結到這個標頭">#</a></h2>
+<p>A row-major matrix of width <code class="docutils literal notranslate"><span class="pre">stride</span></code> stores <code class="docutils literal notranslate"><span class="pre">(row,</span> <span class="pre">col)</span></code> at flat index <code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">*</span> <span class="pre">stride</span> <span class="pre">+</span> <span class="pre">col</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>3 x 4 matrix (stride = 4):
+  row 0: [ 0   1   2   3 ]     row(1, 4) covers [4, 5, 6, 7]
+  row 1: [ 4   5   6   7 ]     col(2, 3) covers [2, 6, 10] (step = 4)
+  row 2: [ 8   9  10  11 ]
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">MatrixView32</span></code> wraps <code class="docutils literal notranslate"><span class="pre">&amp;[f32]</span></code> with its row stride. Requesting <code class="docutils literal notranslate"><span class="pre">row(...)</span></code> or <code class="docutils literal notranslate"><span class="pre">col(...)</span></code> performs <strong>one</strong> bounds check for the entire strip, and <code class="docutils literal notranslate"><span class="pre">zip_exact</span></code> drives both strips with a single loop counter:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">a_mat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MatrixView32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">b_mat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MatrixView32</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">a_row</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a_mat</span><span class="p">.</span><span class="n">row</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">b_col</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b_mat</span><span class="p">.</span><span class="n">col</span><span class="p">(</span><span class="n">col</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a_row</span><span class="p">.</span><span class="n">zip_exact</span><span class="p">(</span><span class="n">b_col</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="k">f32</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">pair</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The emitted inner loop (<code class="docutils literal notranslate"><span class="pre">load</span> <span class="pre">a,</span> <span class="pre">load</span> <span class="pre">b,</span> <span class="pre">fma,</span> <span class="pre">advance,</span> <span class="pre">branch</span></code>) has zero trap branches and matches hand-written <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> pointer code on <code class="docutils literal notranslate"><span class="pre">1024^3</span></code> SGEMM (<code class="docutils literal notranslate"><span class="pre">examples/gemm_views</span></code>):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Kernel Variant</p></th>
+<th class="head text-right"><p>RTX 5090 GFLOPS</p></th>
+<th class="head text-left"><p>Bounds Checks in Inner Loop</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Plain <code class="docutils literal notranslate"><span class="pre">a[...]</span></code> indexing</p></td>
+<td class="text-right"><p>2,942</p></td>
+<td class="text-left"><p>2 per FMA</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">MatrixView32</span></code> (safe)</p></td>
+<td class="text-right"><p>7,159</p></td>
+<td class="text-left"><p>0 (checked once per thread)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Raw pointers (<code class="docutils literal notranslate"><span class="pre">unsafe</span></code>)</p></td>
+<td class="text-right"><p>7,161</p></td>
+<td class="text-left"><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Rule with <code class="docutils literal notranslate"><span class="pre">sync_threads()</span></code></strong>: Never return early before a block barrier if a strip check fails. Use <code class="docutils literal notranslate"><span class="pre">.unwrap_or(RowView32::empty())</span></code> and <code class="docutils literal notranslate"><span class="pre">.get(i).unwrap_or(0.0)</span></code> so out-of-range edge threads zero-fill and still reach <code class="docutils literal notranslate"><span class="pre">thread::sync_threads()</span></code>.</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="requires-check-buffer-sizes-once-on-the-host">
+<h2>3. <code class="docutils literal notranslate"><span class="pre">requires</span></code>: Check Buffer Sizes Once on the Host<a class="headerlink" href="#requires-check-buffer-sizes-once-on-the-host" title="連結到這個標頭">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">#[launch_contract(...,</span> <span class="pre">requires</span> <span class="pre">=</span> <span class="pre">(...))]</span></code> states buffer-length relations right on the kernel:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_bounds(256)]</span>
+<span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 2,</span>
+<span class="cp">    coordinates = u32,</span>
+<span class="cp">    block = (16, 16, 1),</span>
+<span class="cp">    requires = (k &gt;= 1, a.len() &gt;= m * k, b.len() &gt;= k * n, c.len() &gt;= m * n),</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sgemm_naive_views</span><span class="p">(</span>
+<span class="w">    </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">beta</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">,</span>
+<span class="w">    </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="n">RuntimeRowMajorTiles</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">..</span><span class="p">.</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<ul>
+<li><p><strong>Evaluated once on the CPU</strong> inside <code class="docutils literal notranslate"><span class="pre">prepare_*</span></code> / typed launch using checked <code class="docutils literal notranslate"><span class="pre">u64</span></code> arithmetic (so <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">*</span> <span class="pre">k</span></code> cannot overflow and falsely pass).</p></li>
+<li><p><strong>Clear host error</strong> instead of a mid-kernel GPU trap when a buffer is undersized:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sgemm_naive_views: size requirement `a.len() &gt;= m * k` violated:
+left-hand side is 8192, right-hand side is 16384
+</pre></div>
+</div>
+</li>
+<li><p><strong>Feeds directly into <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code></strong>: When paired with <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(...))]</span></code>, Lean 4 uses <code class="docutils literal notranslate"><span class="pre">requires</span></code> preconditions to prove in-kernel indexing safe and erase <code class="docutils literal notranslate"><span class="pre">mir.assert</span></code> checks automatically.</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="verify-no-oob-idx-preview-erase-general-shared-memory-checks-safely">
+<h2>4. <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(...))]</span></code> (preview): Erase General &amp; Shared-Memory Checks Safely<a class="headerlink" href="#verify-no-oob-idx-preview-erase-general-shared-memory-checks-safely" title="連結到這個標頭">#</a></h2>
+<p>Read views cover contiguous rows, columns, and fixed 2D tiles, while GPU kernels also index <code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> tiles (<code class="docutils literal notranslate"><span class="pre">TILE[ty</span> <span class="pre">*</span> <span class="pre">16</span> <span class="pre">+</span> <span class="pre">i]</span></code>), sub-warp bit-splits (<code class="docutils literal notranslate"><span class="pre">S_X[tid</span> <span class="pre">*</span> <span class="pre">4</span> <span class="pre">+</span> <span class="pre">w]</span></code>), and multi-stage rings.</p>
+<p>Adding <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(...))]</span></code> (preview) proves those index expressions in Lean 4 at compile time and <strong>deletes every proven <code class="docutils literal notranslate"><span class="pre">mir.assert</span></code> check before PTX lowering</strong> with zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code>:</p>
+<ul class="simple">
+<li><p>On 2D tiled SGEMM (<code class="docutils literal notranslate"><span class="pre">safe_gemm_views</span></code>), Lean 4 erases all 6 global and shared-memory bounds checks (<code class="docutils literal notranslate"><span class="pre">~9,390</span> <span class="pre">GFLOPS</span></code> on RTX 5090).</p></li>
+<li><p>On 2-CTA Blackwell GEMM (<code class="docutils literal notranslate"><span class="pre">safe_gemm_sol_final</span></code>), Lean 4 erases all 36 per-kernel (<code class="docutils literal notranslate"><span class="pre">95</span></code> total across 3 specialized entries) shared-memory and barrier-array checks (<code class="docutils literal notranslate"><span class="pre">2,120</span> <span class="pre">TFLOPS</span></code> on B200, <code class="docutils literal notranslate"><span class="pre">100%+</span></code> of <code class="docutils literal notranslate"><span class="pre">--unchecked-indexing</span></code>).</p></li>
+</ul>
+<p>See <a class="reference internal" href="verified-kernels.html"><span class="std std-doc">Provably Safe Kernels (preview)</span></a> for walkthroughs.</p>
+</section>
+<hr class="docutils" />
+<section id="the-unverified-escape-hatch-unchecked-indexing">
+<h2>5. The Unverified Escape Hatch: <code class="docutils literal notranslate"><span class="pre">unchecked_indexing</span></code><a class="headerlink" href="#the-unverified-escape-hatch-unchecked-indexing" title="連結到這個標頭">#</a></h2>
+<p>When you are prototyping an unverified kernel and accept full <code class="docutils literal notranslate"><span class="pre">get_unchecked</span></code> responsibility, <code class="docutils literal notranslate"><span class="pre">#[kernel(unchecked_indexing)]</span></code> (or <code class="docutils literal notranslate"><span class="pre">--unchecked-indexing</span></code> / <code class="docutils literal notranslate"><span class="pre">CUDA_OXIDE_UNCHECKED_INDEXING=1</span></code>) strips slice, array, and <code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> bounds checks without a proof:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(unchecked_indexing)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">hot_loop</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">];</span><span class="w"> </span><span class="c1">// no check: OOB is undefined behavior</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Narrow scope</strong>: Removes only <code class="docutils literal notranslate"><span class="pre">x[i]</span></code> bounds checks inside that kernel; division-by-zero, overflow, and range slicing (<code class="docutils literal notranslate"><span class="pre">&amp;a[i..j]</span></code>) still trap.</p></li>
+<li><p><strong>Treat like <code class="docutils literal notranslate"><span class="pre">unsafe</span></code></strong>: Validate with <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">sanitize</span> <span class="pre">&lt;target&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">compute-sanitizer</span> <span class="pre">--tool</span> <span class="pre">memcheck</span></code>) before enabling it.</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="which-tool-should-i-pick">
+<h2>Which Tool Should I Pick?<a class="headerlink" href="#which-tool-should-i-pick" title="連結到這個標頭">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Need zero bounds-check overhead in a hot loop?
+├── Row, column, or fixed 1D/2D tile?     -&gt; MatrixView32 / LinearTiles + `requires` (Safe, pure Rust)
+├── SharedArray, bit-splits, or custom i? -&gt; `#[verify(no_oob_idx(...))]`            (Safe, proved in Lean 4)
+└── Unverified prototype escape hatch?    -&gt; `#[kernel(unchecked_indexing)]`         (UB if out of bounds)
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="the-safety-model.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一頁</p>
+        <p class="prev-next-title">Safe Kernels Using Rust's Type System</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="verified-kernels.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一頁</p>
+        <p class="prev-next-title">Provably Safe Kernels (preview)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-per-access-bounds-checks-hurt-gpu-loops">1. Why Per-Access Bounds Checks Hurt GPU Loops</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#read-views-check-a-whole-row-or-column-once">2. Read Views: Check a Whole Row or Column Once</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requires-check-buffer-sizes-once-on-the-host">3. <code class="docutils literal notranslate"><span class="pre">requires</span></code>: Check Buffer Sizes Once on the Host</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verify-no-oob-idx-preview-erase-general-shared-memory-checks-safely">4. <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(...))]</span></code> (preview): Erase General &amp; Shared-Memory Checks Safely</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-unverified-escape-hatch-unchecked-indexing">5. The Unverified Escape Hatch: <code class="docutils literal notranslate"><span class="pre">unchecked_indexing</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-tool-should-i-pick">Which Tool Should I Pick?</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<footer class="bd-footer-content">
+  <div class="footer-container" style="padding: 1rem 0 2rem 0; border-top: 1px solid var(--pst-color-border); text-align: left;">
+    
+    <!-- NVIDIA Logo -->
+    <div style="margin-bottom: 1rem;">
+      <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem; filter: brightness(0);"
+           class="only-light">
+      <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem;"
+           class="only-dark pst-js-only">
+    </div>
+    
+    <!-- Footer Links - single line, left aligned -->
+    <div style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--pst-color-text-muted);">
+      <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" style="color: inherit; text-decoration: none;">Privacy Policy</a> | 
+      <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" style="color: inherit; text-decoration: none;">Your Privacy Choices</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" style="color: inherit; text-decoration: none;">Terms of Service</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" style="color: inherit; text-decoration: none;">Accessibility</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" style="color: inherit; text-decoration: none;">Corporate Policies</a> | 
+      <a href="https://www.nvidia.com/en-us/product-security/" target="_blank" style="color: inherit; text-decoration: none;">Product Security</a> | 
+      <a href="https://www.nvidia.com/en-us/contact/" target="_blank" style="color: inherit; text-decoration: none;">Contact</a>
+    </div>
+    
+    <!-- Copyright -->
+    <div style="font-size: 0.8125rem; color: var(--pst-color-text-muted);">
+      Copyright &copy; 2025-2026, NVIDIA.
+    </div>
+    
+  </div>
+</footer></div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

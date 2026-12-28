@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Provably Safe Kernels (preview) &#8212; cuda-oxide</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/nvidia-sphinx-theme.css?v=5d97cc0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4b0b61df" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/lightbox.css?v=9a4ecef8" />
+  
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../_static/documentation_options.js?v=32729429"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'gpu-safety/verified-kernels';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/lightbox.js?v=dda6eb66"></script>
+    <script src="../_static/js/spa-nav.js?v=793c9294"></script>
+    <link rel="canonical" href="https://projects.localizethedocs.org/cuda-oxide-book-l10n/gpu-safety/verified-kernels.html" />
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="The DeviceOperation Model" href="../async-programming/the-device-operation-model.html" />
+    <link rel="prev" title="Bounds Checks: Pay Once or Opt Out" href="bounds-checks.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+<script type="text/javascript" src="../ltd-provenance.js"></script>
+<script type="text/javascript" src="../ltd-current.js"></script>
+<script type="text/javascript" src="../../../ltd-config.js"></script>
+<script type="text/javascript" src="../../../ltd-flyout.js"></script>
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt=""/>
+    <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">cuda-oxide</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/NVIDIA/cuda-rust" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="亮色"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="暗色"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>亮色</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>暗色</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="sidebar-tree">
+    <p class="sidebar-tree-title">
+        Table of Contents
+    </p>
+    <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/windows.html">Windows Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/hello-gpu.html">Writing Your First Kernel</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Writing GPU Programs</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/execution-model.html">The CUDA Execution Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernels-and-device-functions.html">Kernels and Device Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/memory-and-data-movement.html">Memory and Data Movement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/virtual-memory-and-peer-access.html">Virtual Memory Management and Peer Access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/launching-kernels.html">Launching Kernels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/kernel-families.html">Kernel Families</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/closures-and-generics.html">Closures and Generics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gpu-programming/error-handling-and-debugging.html">Error Handling and Debugging</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Safety on the GPU</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="the-safety-model.html">Safe Kernels Using Rust's Type System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bounds-checks.html">Bounds Checks: Pay Once or Opt Out</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Provably Safe Kernels (preview)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async GPU Programming</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/the-device-operation-model.html">The DeviceOperation Model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/combinators-and-composition.html">Combinators and Composition</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/scheduling-and-streams.html">Scheduling and Streams</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/concurrent-execution.html">Concurrent Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../async-programming/overlapping-transfers-and-compute.html">Overlapping Transfers and Compute</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Async Host Pipeline Walkthrough</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../projects/async-mlp-pipeline.html">Project: Async MLP Pipeline</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">CuTe in Rust (preview)</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../cute/overview.html">Overview: cute-rs and cutlass-primitives (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/support-matrix.html">Support Matrix (preview)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/build-with-cutlass.html">Build with the CUTLASS Compiler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/cutedsl-comparison.html">From Python CuTeDSL to cute-rs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/layouts-and-tiling.html">Layouts, Tiling, and Partitions by Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/gemm-and-pipelines.html">TMA Pipelines, Tensor Cores, and cutlass-primitives Interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cute/contracts.html">Checks and Obligations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced GPU Features</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/shared-memory-and-synchronization.html">Shared Memory and Synchronization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/warp-level-programming.html">Warp-Level Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tensor-memory-accelerator.html">Tensor Memory Accelerator (TMA)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/matrix-multiply-accelerators.html">Matrix Multiply Accelerators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/cluster-programming.html">Cluster Programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../advanced/tile-libraries.html">Tile Libraries</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inside the Compiler</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/architecture-overview.html">Architecture Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/pliron.html">Pliron -- Pliron IR (MLIR-like)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-public.html">rustc_public -- Stable MIR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/rustc-codegen-cuda.html">The Code Generator: rustc-codegen-cuda</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mir-importer.html">The MIR Importer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/compiler-optimizations.html">Compiler Optimizations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/mlir-dialects.html">Pliron Dialects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/lowering-pipeline.html">The Lowering Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/adding-new-intrinsics.html">Adding New Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/catalog-generated-intrinsics.html">Catalog-Generated Intrinsics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../compiler/fuzzing-and-differential-testing.html">Fuzzing and Differential Testing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Appendix</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/building-from-source.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/api-quick-reference.html">API Quick Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/supported-features.html">Supported Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/cuda-cpp-comparison.html">cuda-oxide vs CUDA C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/ecosystem.html">The Rust + GPU Ecosystem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/glossary.html">Glossary</a></li>
+</ul>
+
+</div></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Provably Safe Kernels (preview)</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="provably-safe-kernels-preview">
+<h1>Provably Safe Kernels (preview)<a class="headerlink" href="#provably-safe-kernels-preview" title="链接到此标题。">#</a></h1>
+<div class="warning admonition">
+<p class="admonition-title">Preview</p>
+<p>Compile-time Lean 4 verification (<code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> and <code class="docutils literal notranslate"><span class="pre">cuda-oxide/oxide-proofs-preview/</span></code>) is in preview. It covers a validated subset of <code class="docutils literal notranslate"><span class="pre">PostMem2Reg</span></code> integer, shared-memory, barrier, 2-CTA cluster, and Blackwell <code class="docutils literal notranslate"><span class="pre">tcgen05</span></code> / <code class="docutils literal notranslate"><span class="pre">TMEM</span></code> MIR through the pinned Lean <code class="docutils literal notranslate"><span class="pre">v4.33.1</span></code> toolchain. Kernels outside that subset fail closed at compile time, and attribute syntax and supported operations may change between releases.</p>
+<p>The Dev Container and <code class="docutils literal notranslate"><span class="pre">nix</span> <span class="pre">develop</span></code> shell include Lean <code class="docutils literal notranslate"><span class="pre">v4.33.1</span></code> out of the box; for manual host setup, see the <a class="reference internal" href="../getting-started/installation.html#installation-lean-verifier"><span class="std std-ref">installation guide</span></a>.</p>
+</div>
+<p>On a CPU, <strong>Safe Rust</strong> means your program has zero undefined behavior:</p>
+<ul class="simple">
+<li><p>No out-of-bounds memory accesses</p></li>
+<li><p>No data races between threads</p></li>
+<li><p>No dangling pointers</p></li>
+</ul>
+<p>Notice what Safe Rust does <em>not</em> mean: it does not prove <strong>functional correctness</strong> (that your math formula is right). Writing <code class="docutils literal notranslate"><span class="pre">a[i]</span> <span class="pre">-</span> <span class="pre">b[i]</span></code> when you meant <code class="docutils literal notranslate"><span class="pre">a[i]</span> <span class="pre">+</span> <span class="pre">b[i]</span></code> is a logic bug, but it is still 100% memory-safe Rust.</p>
+<p>On a GPU, thousands of threads run the same kernel function at once, and the Rust borrow checker cannot reason about thread coordinates or barriers:</p>
+<ul class="simple">
+<li><p><strong>What Rust types already cover</strong>: <a class="reference internal" href="the-safety-model.html"><span class="std std-doc">Safe Kernels Using Rust's Type System</span></a> proves one-thread-per-element writes with disjoint slices, and <a class="reference internal" href="bounds-checks.html"><span class="std std-doc">Bounds Checks</span></a> hoists row and column checks with matrix views.</p></li>
+<li><p><strong>Where Rust types stop</strong>: When 256 threads share an on-chip tile across barriers, the borrow checker cannot tell if two threads collide or if a barrier sits inside an <code class="docutils literal notranslate"><span class="pre">if</span></code> branch. Without compile-time verification, those kernels require <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks or unchecked indexing flags.</p></li>
+<li><p><strong>How we make them provably safe</strong>: The <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> attribute pairs Rust's type system with compile-time <strong>Lean 4</strong> safety proofs, giving you <strong>Provably Safe SIMT</strong> across shared memory, barriers, and async hardware.</p></li>
+</ul>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/three-gpu-hazards.svg"><img alt="Three GPU safety hazards proved at compile time by the verify attribute" src="../_images/three-gpu-hazards.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The three GPU safety bugs caught at compile time: out-of-bounds indexing, same-phase shared-memory data races, and divergent barriers.</span><a class="headerlink" href="#id1" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<hr class="docutils" />
+<section id="the-core-idea-specify-and-verify">
+<h2>1. The Core Idea: Specify and Verify<a class="headerlink" href="#the-core-idea-specify-and-verify" title="链接到此标题。">#</a></h2>
+<p>You declare the safety properties you want on the kernel, and the compiler proves them before generating PTX.</p>
+<p>We do not prove functional correctness or floating-point math formulas. Instead, we prove the exact memory and concurrency rules needed to make the kernel safe and strip out redundant bounds checks:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Property You Write</p></th>
+<th class="head text-left"><p>What Lean 4 Proves at Compile Time</p></th>
+<th class="head text-left"><p>What Is Not Claimed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">no_oob_idx</span></code></p></td>
+<td class="text-left"><p>Every buffer read, write, and atomic index stays in range</p></td>
+<td class="text-left"><p>Values stored at those indices (<code class="docutils literal notranslate"><span class="pre">NaN</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">no_data_race</span></code></p></td>
+<td class="text-left"><p>No non-serialized or wrong-scope races on shared/global</p></td>
+<td class="text-left"><p>Shared-memory bank conflicts (speed only)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">disjoint_writes</span></code></p></td>
+<td class="text-left"><p>Two different threads never write to the same output slot</p></td>
+<td class="text-left"><p>Which formula is written (<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-</span> <span class="pre">b</span></code> vs <code class="docutils literal notranslate"><span class="pre">+</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">writes_all_elems</span></code></p></td>
+<td class="text-left"><p>Every output slot is written by a launched thread</p></td>
+<td class="text-left"><p>Whether the written value is right</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">uniform_barriers</span></code></p></td>
+<td class="text-left"><p>Convergent barriers, warp votes, and CTA-uniform exits</p></td>
+<td class="text-left"><p>Waiting across different thread blocks</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tmem_lifecycle</span></code></p></td>
+<td class="text-left"><p>Valid <code class="docutils literal notranslate"><span class="pre">TMEM</span></code> bounds, warpgroup slices, and async order</p></td>
+<td class="text-left"><p>Floating-point Tensor Core rounding</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Because shared-memory race checks group accesses by each thread's barrier phase, <code class="docutils literal notranslate"><span class="pre">no_data_race(TILE)</span></code> on a <code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> always requires <code class="docutils literal notranslate"><span class="pre">uniform_barriers</span></code> in the same <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> attribute.</p>
+</section>
+<hr class="docutils" />
+<section id="how-it-works">
+<h2>2. How It Works<a class="headerlink" href="#how-it-works" title="链接到此标题。">#</a></h2>
+<p>Verification splits the work between compile time and launch time so GPU threads pay zero runtime cost:</p>
+<ol class="arabic simple">
+<li><p><strong>Before launch on the CPU</strong>: The host checks buffer sizes and launch dimensions once per kernel call.</p></li>
+<li><p><strong>At compile time in Lean 4</strong>: Right after variables are promoted to SSA registers (and before loops are unrolled), the compiler translates the kernel line by line into Lean 4, proves every safety rule, and deletes the proven bounds checks before generating PTX.</p></li>
+</ol>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/specify-and-verify-pipeline.svg"><img alt="Specify and Verify pipeline" src="../_images/specify-and-verify-pipeline.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The compiler pauses in memory before loop unrolling, proves the kernel safe in Lean 4, erases the proven bounds checks, and resumes lowering to PTX.</span><a class="headerlink" href="#id2" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<section id="compile-time-vs-runtime">
+<h3>Compile Time vs. Runtime<a class="headerlink" href="#compile-time-vs-runtime" title="链接到此标题。">#</a></h3>
+<p>Almost all of the safety checking happens once when you build the kernel. Only the few numbers that do not exist until runtime (like dynamic slice lengths) are checked on the CPU right before launch, leaving the GPU threads completely free of extra checks:</p>
+<ul class="simple">
+<li><p><strong>Proved once at compile time (Lean 4)</strong>:</p>
+<ul>
+<li><p>Every global slice, shared-memory array, barrier array, and Tensor Memory index stays in bounds.</p></li>
+<li><p>Shared-memory and mutable-slice writes never collide across threads in the same phase.</p></li>
+<li><p>Block and cluster barriers are reached uniformly by all participating threads.</p></li>
+<li><p>Async DMA copies, producer-consumer ring buffers, 2-CTA cluster ranks, and Tensor Memory lifecycles happen in the right order.</p></li>
+</ul>
+</li>
+<li><p><strong>Checked once per launch (Host CPU)</strong>:</p>
+<ul>
+<li><p>Block and cluster dimensions match what the kernel declared.</p></li>
+<li><p>Runtime buffer sizes and unsigned scalar extents satisfy every <code class="docutils literal notranslate"><span class="pre">requires</span></code> relation in <code class="docutils literal notranslate"><span class="pre">#[launch_contract(requires</span> <span class="pre">=</span> <span class="pre">(...))]</span></code> (slice <code class="docutils literal notranslate"><span class="pre">.len()</span></code>, unsigned integer scalars, literals, <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, and <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code>, <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;=</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>, <code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>, evaluated with checked <code class="docutils literal notranslate"><span class="pre">u64</span></code> arithmetic and forwarded 1-to-1 into Lean 4).</p></li>
+<li><p>The launch grid is large enough when the kernel promises to write every output element.</p></li>
+</ul>
+</li>
+<li><p><strong>Paid per element on the GPU</strong>:</p>
+<ul>
+<li><p><strong>Nothing.</strong> Proven bounds checks are stripped out before PTX codegen, so inner loops compile down to the exact same machine instructions as hand-written unchecked code.</p></li>
+</ul>
+</li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>What Needs Checking</p></th>
+<th class="head text-left"><p>Compile Time (Lean 4)</p></th>
+<th class="head text-left"><p>Launch Time (Host CPU)</p></th>
+<th class="head text-left"><p>GPU Threads at Runtime</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Slice &amp; shared bounds</p></td>
+<td class="text-left"><p>Proved from guards, loops, and block shape</p></td>
+<td class="text-left"><p>Checks slice length rules once</p></td>
+<td class="text-left"><p>Bounds checks removed</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Race freedom &amp; phases</p></td>
+<td class="text-left"><p>Proved across thread pairs and barriers</p></td>
+<td class="text-left"><p>Nothing</p></td>
+<td class="text-left"><p>Zero extra sync cost</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Async rings &amp; clusters</p></td>
+<td class="text-left"><p>Proved by the control-flow state machine</p></td>
+<td class="text-left"><p>Checks block &amp; cluster sizes once</p></td>
+<td class="text-left"><p>Native hardware ops</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Tensor Memory lifecycle</p></td>
+<td class="text-left"><p>Proves warp slices, order, and column caps</p></td>
+<td class="text-left"><p>Nothing</p></td>
+<td class="text-left"><p>Native Tensor Core ops</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Full output coverage</p></td>
+<td class="text-left"><p>Proves active threads write their slot</p></td>
+<td class="text-left"><p>Checks grid covers output length</p></td>
+<td class="text-left"><p>Nothing</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="what-rust-proves-vs-what-lean-4-proves">
+<h3>What Rust Proves vs. What Lean 4 Proves<a class="headerlink" href="#what-rust-proves-vs-what-lean-4-proves" title="链接到此标题。">#</a></h3>
+<p>Unlike a C or CUDA C++ verifier, Lean 4 does not need to prove pointer validity, alignment, or buffer non-aliasing from scratch. However, the Rust compiler type-checks a kernel function as if a <strong>single thread</strong> called it, so we split the safety proof across the host boundary and the GPU launch:</p>
+<ul class="simple">
+<li><p><strong>What transfers directly from Rust (Host to GPU)</strong>:</p>
+<ul>
+<li><p><strong>Valid, aligned, live buffers</strong>: Device buffers on the host are guaranteed non-null, aligned, and live for the launch.</p></li>
+<li><p><strong>Separate parameters never alias</strong>: At the launch call site, Rust's borrow checker proves that a mutable output buffer does not overlap the read-only input buffers.</p></li>
+<li><p><strong>Shared read-only slices</strong>: Copying <code class="docutils literal notranslate"><span class="pre">&amp;[f32]</span></code> to thousands of GPU threads is sound because no thread mutates the input slices.</p></li>
+</ul>
+</li>
+<li><p><strong>What does <em>not</em> transfer from Rust alone</strong>:</p>
+<ul>
+<li><p>Giving thousands of GPU threads a raw <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">[f32]</span></code> (or shared-memory array) would let two threads mutate the same element at the same time.</p></li>
+<li><p>Per-element exclusivity across GPU threads is proved by <code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> (for unverified kernels) or by Lean 4 (<code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(c),</span> <span class="pre">disjoint_writes(c))]</span></code>, which unlocks plain <code class="docutils literal notranslate"><span class="pre">c:</span> <span class="pre">&amp;mut</span> <span class="pre">[f32]</span></code> with zero <code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> or <code class="docutils literal notranslate"><span class="pre">ThreadIndex</span></code> wrapper types).</p></li>
+</ul>
+</li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Property</p></th>
+<th class="head text-left"><p>Who Proves It</p></th>
+<th class="head text-left"><p>Why It Holds on the GPU</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Buffers are non-null, aligned, live</strong></p></td>
+<td class="text-left"><p>Rust compiler at host launch</p></td>
+<td class="text-left"><p>Host passes typed device buffer references</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Output does not alias inputs</strong></p></td>
+<td class="text-left"><p>Rust borrow checker at host launch</p></td>
+<td class="text-left"><p>Host cannot pass the same buffer as both shared and mutable</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Multiple readers on read-only slices</strong></p></td>
+<td class="text-left"><p>Rust type system (<code class="docutils literal notranslate"><span class="pre">Sync</span></code>)</p></td>
+<td class="text-left"><p>Immutable slices never race across GPU threads</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Disjoint per-thread output writes</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">DisjointSlice</span></code> or Lean 4</p></td>
+<td class="text-left"><p>Each thread only writes to its own unique output slot</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Shared-memory exclusivity</strong></p></td>
+<td class="text-left"><p>Lean 4 (<code class="docutils literal notranslate"><span class="pre">no_data_race</span></code> + barriers)</p></td>
+<td class="text-left"><p>Phase 0 writes one slot per thread or leader; Phase 1 reads</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>In-bounds indexing</strong></p></td>
+<td class="text-left"><p>Lean 4 (<code class="docutils literal notranslate"><span class="pre">no_oob_idx</span></code> + host check)</p></td>
+<td class="text-left"><p>Proved across all active threads before erasing bounds checks</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="how-the-compiler-translates-your-kernel">
+<h3>How the Compiler Translates Your Kernel<a class="headerlink" href="#how-the-compiler-translates-your-kernel" title="链接到此标题。">#</a></h3>
+<p>cuda-oxide translates the kernel instruction by instruction before loop unrolling (while loops are still small and compact):</p>
+<ul class="simple">
+<li><p><strong>Index math and branches</strong> (adds, shifts, masks, loop counters, and <code class="docutils literal notranslate"><span class="pre">if</span></code> checks) are copied one-for-one into Lean 4.</p></li>
+<li><p><strong>Floating-point and per-lane scalar/packed math is ignored for indexing</strong> (including standard float operators, math functions like <code class="docutils literal notranslate"><span class="pre">.sin()</span></code>, and explicit-rounding intrinsics like <code class="docutils literal notranslate"><span class="pre">mul_rn_f32</span></code> / <code class="docutils literal notranslate"><span class="pre">add_rn_f32</span></code>), because float values cannot change which memory slot a thread touches.</p></li>
+<li><p><strong>Barriers and async hardware ops</strong> (block syncs, cluster syncs, hardware barriers, DMA copies, work-stealing, and Tensor Memory) are tracked in a small control-flow state machine.</p></li>
+<li><p><strong>Lean 4 does all the proving</strong>: it turns every memory access and thread pair into plain integer math, checks the hardware ordering rules, and only lets the compiler delete a bounds check once the proof succeeds.</p></li>
+</ul>
+</section>
+<section id="trusted-computing-base">
+<h3>Trusted Computing Base<a class="headerlink" href="#trusted-computing-base" title="链接到此标题。">#</a></h3>
+<p>Lean 4 checks every proof from scratch and rejects anything that leaves a gap or adds custom assumptions. Keep two boundaries in mind when reading a verification result:</p>
+<ul class="simple">
+<li><p><strong>Safety scope (not functional math)</strong>: <code class="docutils literal notranslate"><span class="pre">#[verify(...)]</span></code> proves memory bounds, thread/shared race freedom, barrier convergence, and async hardware lifecycles (<code class="docutils literal notranslate"><span class="pre">mbarrier</span></code>, TMA, <code class="docutils literal notranslate"><span class="pre">tcgen05</span></code> / <code class="docutils literal notranslate"><span class="pre">TMEM</span></code>) so proven bounds checks can be erased safely. It does <strong>not</strong> prove functional correctness of floating-point values, numerical rounding, or tail-loop math formulas.</p></li>
+<li><p><strong>Trusted Computing Base (TCB)</strong>:</p>
+<ul>
+<li><p><strong>MIR import and SSA promotion</strong>: <code class="docutils literal notranslate"><span class="pre">rustc</span></code>, <code class="docutils literal notranslate"><span class="pre">mir-importer</span></code>, and <code class="docutils literal notranslate"><span class="pre">mem2reg</span></code> lowering Rust into compiler IR and promoting stack variables to SSA registers (<code class="docutils literal notranslate"><span class="pre">--device-debug</span></code> skips SSA promotion and is rejected on <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code> modules; pass <code class="docutils literal notranslate"><span class="pre">--lineinfo</span></code> for source-line info instead).</p></li>
+<li><p><strong>The Lean transcriber and kernel</strong>: <code class="docutils literal notranslate"><span class="pre">lean-exporter</span></code> copying <code class="docutils literal notranslate"><span class="pre">PostMem2Reg</span></code> basic blocks 1-to-1 into Lean 4 (failing closed on unsupported ops) and the Lean 4 proof kernel checking the generated theorems.</p></li>
+<li><p><strong>Downstream lowering (<code class="docutils literal notranslate"><span class="pre">Emitted</span> <span class="pre">PTX</span></code>)</strong>: Deleting proven bounds checks, unrolling loops, and lowering through <code class="docutils literal notranslate"><span class="pre">mir-lower</span></code>, LLVM / <code class="docutils literal notranslate"><span class="pre">libNVVM</span></code>, and <code class="docutils literal notranslate"><span class="pre">ptxas</span></code> after verification passes.</p></li>
+<li><p><strong>Host launch checks and CUDA driver</strong>: Checking block sizes and <code class="docutils literal notranslate"><span class="pre">requires</span></code> buffer lengths on the CPU before launching the kernel on the GPU.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="reading-verification-errors">
+<h2>3. Reading Verification Errors<a class="headerlink" href="#reading-verification-errors" title="链接到此标题。">#</a></h2>
+<p>When a kernel has a safety bug, compilation stops before PTX is generated. You will see one of two kinds of Lean 4 errors depending on what went wrong:</p>
+<section id="bounds-and-data-race-bugs-arithmetic-counterexample">
+<h3>Bounds and Data-Race Bugs (Arithmetic Counterexample)<a class="headerlink" href="#bounds-and-data-race-bugs-arithmetic-counterexample" title="链接到此标题。">#</a></h3>
+<p>If an index can walk out of bounds or two threads can collide on the same shared-memory slot (for example, writing <code class="docutils literal notranslate"><span class="pre">a[idx</span> <span class="pre">+</span> <span class="pre">1]</span></code> under <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">idx</span> <span class="pre">&lt;</span> <span class="pre">c.len()</span></code>, forgetting <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">lane</span> <span class="pre">==</span> <span class="pre">0</span></code>, or dropping a barrier between a write and a read), Lean's integer solver prints a counterexample:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ c ≤ 255
+  a - 256*b - c ≥ 1
+  256*b + c - e ≥ -1
+  a - e ≤ 0
+  ...
+where
+  a := ↑(hvc_512.sliceLen 2)   -- length of parameter 2 (output c)
+  b := ↑hvc_511.bx             -- blockIdx.x
+  c := ↑hvc_511.tx             -- threadIdx.x (0..255)
+  e := ↑(hvc_512.sliceLen 0)   -- length of parameter 0 (input a)
+</pre></div>
+</div>
+<p>How to read that output in three quick steps:</p>
+<ol class="arabic simple">
+<li><p><strong>Start with the <code class="docutils literal notranslate"><span class="pre">where</span></code> legend at the bottom</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sliceLen</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">sliceLen</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">sliceLen</span> <span class="pre">2</span></code> are your slice parameters in function order (<code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bx</span></code> and <code class="docutils literal notranslate"><span class="pre">tx</span></code> are the block and thread coordinates (<code class="docutils literal notranslate"><span class="pre">256</span> <span class="pre">*</span> <span class="pre">b</span> <span class="pre">+</span> <span class="pre">c</span></code> is the global thread index <code class="docutils literal notranslate"><span class="pre">idx</span></code>).</p></li>
+<li><p>Any <code class="docutils literal notranslate"><span class="pre">/</span> <span class="pre">18446744073709551616</span></code> terms are <code class="docutils literal notranslate"><span class="pre">2^64</span></code> from 64-bit <code class="docutils literal notranslate"><span class="pre">usize</span></code> wraparound checks; you can ignore them unless your index math itself overflows 64 bits.</p></li>
+</ul>
+</li>
+<li><p><strong>Read the constraints with those names</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-</span> <span class="pre">(256*b</span> <span class="pre">+</span> <span class="pre">c)</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code> means the thread passed <code class="docutils literal notranslate"><span class="pre">idx</span> <span class="pre">&lt;</span> <span class="pre">c.len()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-</span> <span class="pre">e</span> <span class="pre">&lt;=</span> <span class="pre">0</span></code> means the host launch check <code class="docutils literal notranslate"><span class="pre">a.len()</span> <span class="pre">&gt;=</span> <span class="pre">c.len()</span></code> holds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">(256*b</span> <span class="pre">+</span> <span class="pre">c)</span> <span class="pre">-</span> <span class="pre">e</span> <span class="pre">&gt;=</span> <span class="pre">-1</span></code> means <code class="docutils literal notranslate"><span class="pre">idx</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">&gt;=</span> <span class="pre">a.len()</span></code>, so <code class="docutils literal notranslate"><span class="pre">a[idx</span> <span class="pre">+</span> <span class="pre">1]</span></code> walks off the end of <code class="docutils literal notranslate"><span class="pre">a</span></code>!</p></li>
+</ul>
+</li>
+<li><p><strong>Plug in a tiny test case</strong>: If both <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">c</span></code> have length 10, thread 9 passes <code class="docutils literal notranslate"><span class="pre">9</span> <span class="pre">&lt;</span> <span class="pre">10</span></code> and reads <code class="docutils literal notranslate"><span class="pre">a[9</span> <span class="pre">+</span> <span class="pre">1]</span> <span class="pre">=</span> <span class="pre">a[10]</span></code>, which is out of bounds.</p></li>
+</ol>
+</section>
+<section id="barrier-ring-and-tensor-memory-bugs-state-machine-failure">
+<h3>Barrier, Ring, and Tensor Memory Bugs (State-Machine Failure)<a class="headerlink" href="#barrier-ring-and-tensor-memory-bugs-state-machine-failure" title="链接到此标题。">#</a></h3>
+<p>If a barrier sits inside a divergent <code class="docutils literal notranslate"><span class="pre">if</span></code>, a ring producer forgets to wait on its empty barrier, or a Tensor Memory op runs out of order, Lean's control-flow state machine returns <code class="docutils literal notranslate"><span class="pre">false</span></code> instead of <code class="docutils literal notranslate"><span class="pre">true</span></code> and names the check that failed:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>error: Application type mismatch: The argument
+  rfl
+... is expected to have type
+  checkTmemLifecycleWith controlFlowCfg cfgStateMap = true
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">checkUniformBarriersWith</span> <span class="pre">...</span> <span class="pre">=</span> <span class="pre">true</span></code> failing means a block sync, cluster sync, or cyclic ring barrier is not reached cleanly on all active paths.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">checkTmemLifecycleWith</span> <span class="pre">...</span> <span class="pre">=</span> <span class="pre">true</span></code> failing means an async proxy fence, barrier wait, full-warp allocation/free, or Tensor Memory column bound was violated.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">oxide</span> <span class="pre">lean-export</span> <span class="pre">&lt;target&gt;</span></code> at any time to inspect the generated Lean file alongside your MIR blocks.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="walkthroughs">
+<h2>4. Walkthroughs<a class="headerlink" href="#walkthroughs" title="链接到此标题。">#</a></h2>
+<section id="example-1-1d-vector-addition">
+<h3>Example 1: 1D Vector Addition<a class="headerlink" href="#example-1-1d-vector-addition" title="链接到此标题。">#</a></h3>
+<p>In <code class="docutils literal notranslate"><span class="pre">safe_vecadd</span></code>, each thread checks <code class="docutils literal notranslate"><span class="pre">c.get_mut(idx)</span></code> (<code class="docutils literal notranslate"><span class="pre">idx</span> <span class="pre">&lt;</span> <span class="pre">c.len()</span></code>) and then reads <code class="docutils literal notranslate"><span class="pre">a[idx_raw]</span></code> and <code class="docutils literal notranslate"><span class="pre">b[idx_raw]</span></code>:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    block = (256, 1, 1),</span>
+<span class="cp">    requires = (a.len() &gt;= c.len(), b.len() &gt;= c.len()),</span>
+<span class="cp">)]</span>
+<span class="cp">#[verify(</span>
+<span class="cp">    no_oob_idx(a, b, c),</span>
+<span class="cp">    disjoint_writes(c),</span>
+<span class="cp">    writes_all_elems(c),</span>
+<span class="cp">)]</span>
+<span class="cp">#[kernel]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">vecadd</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx_raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">c_elem</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">c_elem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">idx_raw</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">idx_raw</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>What happens when you build:</p>
+<ul class="simple">
+<li><p>The host contract guarantees <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> are at least as long as <code class="docutils literal notranslate"><span class="pre">c</span></code>.</p></li>
+<li><p>Lean 4 proves that any thread inside <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">let</span> <span class="pre">Some(c_elem)</span></code> is also in bounds for <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code>, and deletes those bounds checks before PTX lowering.</p></li>
+<li><p>Because <code class="docutils literal notranslate"><span class="pre">#[verify]</span></code> proves <code class="docutils literal notranslate"><span class="pre">no_oob_idx(c)</span></code> and <code class="docutils literal notranslate"><span class="pre">disjoint_writes(c)</span></code> across all GPU threads, you can also write the exact same kernel using plain <code class="docutils literal notranslate"><span class="pre">c:</span> <span class="pre">&amp;mut</span> <span class="pre">[f32]</span></code> and ordinary slice indexing (with all three bounds checks <code class="docutils literal notranslate"><span class="pre">a[idx]</span></code>, <code class="docutils literal notranslate"><span class="pre">b[idx]</span></code>, and <code class="docutils literal notranslate"><span class="pre">c[idx]</span></code> elided):</p></li>
+</ul>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    block = (256, 1, 1),</span>
+<span class="cp">    requires = (a.len() &gt;= c.len(), b.len() &gt;= c.len()),</span>
+<span class="cp">)]</span>
+<span class="cp">#[verify(no_oob_idx(a, b, c), disjoint_writes(c), writes_all_elems(c))]</span>
+<span class="cp">#[kernel]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">vecadd_mut_slice</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">f32</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">thread</span><span class="p">::</span><span class="n">blockIdx_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">thread</span><span class="p">::</span><span class="n">blockDim_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span>
+<span class="w">        </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">thread</span><span class="p">::</span><span class="n">threadIdx_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">c</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">idx</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>You can inspect the MIR input and generated Lean theorems at any time:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_vecadd
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-2-2d-tiled-matrix-multiply-shared-memory-barriers">
+<h3>Example 2: 2D Tiled Matrix Multiply (Shared Memory + Barriers)<a class="headerlink" href="#example-2-2d-tiled-matrix-multiply-shared-memory-barriers" title="链接到此标题。">#</a></h3>
+<p>In a 2D tiled matrix multiply (<code class="docutils literal notranslate"><span class="pre">safe_gemm_views</span></code>), a 16x16 block of 256 threads cooperates in two phases separated by a barrier:</p>
+<ul class="simple">
+<li><p><strong>Phase 0 (Stage)</strong>: Each thread <code class="docutils literal notranslate"><span class="pre">(tx,</span> <span class="pre">ty)</span></code> writes one float into shared memory at its own slot (<code class="docutils literal notranslate"><span class="pre">ty</span> <span class="pre">*</span> <span class="pre">16</span> <span class="pre">+</span> <span class="pre">tx</span></code>).</p></li>
+<li><p><strong>Barrier</strong>: All 256 threads wait at <code class="docutils literal notranslate"><span class="pre">sync_threads()</span></code> until both shared tiles are full.</p></li>
+<li><p><strong>Phase 1 (Scan)</strong>: Each thread loops 16 times (<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">=</span> <span class="pre">0..16</span></code>), reading across row <code class="docutils literal notranslate"><span class="pre">ty</span></code> of tile A and down column <code class="docutils literal notranslate"><span class="pre">tx</span></code> of tile B.</p></li>
+</ul>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../_images/phased-shared-memory.svg"><img alt="Phased shared memory verification across sync_threads" src="../_images/phased-shared-memory.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Phase 0 writes one unique slot per thread. After the barrier wall, Phase 1 only reads. Keeping writes and cross-thread reads in separate phases prevents data races.</span><a class="headerlink" href="#id3" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>Because Lean 4 proves bounds, race freedom, and uniform barriers at compile time:</p>
+<ul class="simple">
+<li><p><strong>Zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks with matrix views</strong>: Adding <code class="docutils literal notranslate"><span class="pre">#[verify(no_oob_idx(TILE_A,</span> <span class="pre">TILE_B),</span> <span class="pre">no_data_race(TILE_A,</span> <span class="pre">TILE_B),</span> <span class="pre">uniform_barriers)]</span></code> proves both phases of shared-memory access and removes all 4 shared-memory bounds checks.</p></li>
+<li><p><strong>Plain slice indexing without wrapper views</strong>: Even without matrix view types, <code class="docutils literal notranslate"><span class="pre">sgemm_tiled_raw</span></code> is 100% safe Rust and removes all 6 bounds checks (2 on global slices <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code>, plus 4 on shared tiles <code class="docutils literal notranslate"><span class="pre">TILE_A</span></code> and <code class="docutils literal notranslate"><span class="pre">TILE_B</span></code>).</p></li>
+</ul>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_bounds(256)]</span>
+<span class="cp">#[launch_contract(domain = 2, coordinates = u32, block = (16, 16, 1),</span>
+<span class="cp">    requires = (k &gt;= 1, a.len() &gt;= m * k, b.len() &gt;= k * n, c.len() &gt;= m * n))]</span>
+<span class="cp">#[verify(</span>
+<span class="cp">    no_oob_idx(a, b, TILE_A, TILE_B),</span>
+<span class="cp">    no_data_race(TILE_A, TILE_B),</span>
+<span class="cp">    uniform_barriers,</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sgemm_tiled_raw</span><span class="p">(</span>
+<span class="w">    </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Uniform</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">alpha</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span>
+<span class="w">    </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span>
+<span class="w">    </span><span class="n">beta</span><span class="p">:</span><span class="w"> </span><span class="kt">f32</span><span class="p">,</span>
+<span class="w">    </span><span class="k">mut</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="n">RuntimeRowMajorTiles</span><span class="o">&lt;</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TILE_A</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TILE_B</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// ...</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">tile</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">num_tiles</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ...</span>
+<span class="w">        </span><span class="c1">// Phase 0 (Lean-verified bounds and disjoint per-thread slot):</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">TILE_A</span><span class="p">[</span><span class="n">smem_idx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a_value</span><span class="p">;</span>
+<span class="w">            </span><span class="n">TILE_B</span><span class="p">[</span><span class="n">smem_idx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b_value</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Phase 1 (Lean-verified bounds and barrier separation):</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="w">            </span><span class="k">while</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">TILE</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">TILE_A</span><span class="p">[</span><span class="n">ty</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">TILE_B</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">];</span>
+<span class="w">                </span><span class="n">i</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+<span class="w">        </span><span class="n">tile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tile</span><span class="p">.</span><span class="n">wrapping_add</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Inspect both verified kernels or run the benchmark with:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_gemm_views
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_gemm_views
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Kernel Variant</p></th>
+<th class="head text-left"><p>Safety Status</p></th>
+<th class="head text-left"><p>Bounds Checks Removed by Lean 4</p></th>
+<th class="head text-right"><p>Throughput (1024³)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Naive with views</p></td>
+<td class="text-left"><p>Safe</p></td>
+<td class="text-left"><p>None (uses matrix views)</p></td>
+<td class="text-right"><p>~7,225 GFLOPS</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Tiled with views</p></td>
+<td class="text-left"><p>Safe</p></td>
+<td class="text-left"><p>4 shared-memory checks</p></td>
+<td class="text-right"><p>~9,405 GFLOPS</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Tiled without views (<code class="docutils literal notranslate"><span class="pre">tiled_raw</span></code>)</p></td>
+<td class="text-left"><p>Safe</p></td>
+<td class="text-left"><p>2 global + 4 shared-memory checks</p></td>
+<td class="text-right"><p>~9,390 GFLOPS</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-3-warp-2-phase-block-reduction">
+<h3>Example 3: Warp &amp; 2-Phase Block Reduction<a class="headerlink" href="#example-3-warp-2-phase-block-reduction" title="链接到此标题。">#</a></h3>
+<p>In a 256-thread block reduction, 8 warps of 32 threads sum 256 elements in two phases using an 8-element shared array (<code class="docutils literal notranslate"><span class="pre">WARP_SUMS</span></code>):</p>
+<ul class="simple">
+<li><p><strong>Phase 0 (Warp Leader Stage)</strong>: Every thread reduces across its 32-lane warp. Guarded by <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">lane</span> <span class="pre">==</span> <span class="pre">0</span></code>, only lane 0 of each warp writes its warp sum to <code class="docutils literal notranslate"><span class="pre">WARP_SUMS[tid</span> <span class="pre">/</span> <span class="pre">32]</span></code>.</p></li>
+<li><p><strong>Barrier</strong>: All 256 threads wait at <code class="docutils literal notranslate"><span class="pre">sync_threads()</span></code>.</p></li>
+<li><p><strong>Phase 1 (Block Scan)</strong>: Each thread scans <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">=</span> <span class="pre">0..8</span></code> across <code class="docutils literal notranslate"><span class="pre">WARP_SUMS[w]</span></code> to accumulate the 256-thread block sum.</p></li>
+</ul>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../_images/warp-leader-reduction.svg"><img alt="Leader-guarded warp and block reduction in shared memory" src="../_images/warp-leader-reduction.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">In Phase 0, only lane 0 of each warp writes <code class="docutils literal notranslate"><span class="pre">WARP_SUMS[tid</span> <span class="pre">/</span> <span class="pre">32]</span></code>, so each warp slot has a single writer. After the barrier, Phase 1 only reads.</span><a class="headerlink" href="#id4" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>Notice that the kernel uses the <strong>exact same three verification clauses</strong> as 2D tiled GEMM (<code class="docutils literal notranslate"><span class="pre">no_oob_idx</span></code>, <code class="docutils literal notranslate"><span class="pre">no_data_race</span></code>, <code class="docutils literal notranslate"><span class="pre">uniform_barriers</span></code>):</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_bounds(256)]</span>
+<span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    coordinates = u32,</span>
+<span class="cp">    block = (256, 1, 1),</span>
+<span class="cp">    requires = (data.len() &gt;= out.len()),</span>
+<span class="cp">)]</span>
+<span class="cp">#[verify(</span>
+<span class="cp">    no_oob_idx(WARP_SUMS),</span>
+<span class="cp">    no_data_race(WARP_SUMS),</span>
+<span class="cp">    uniform_barriers,</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">block_reduce_sum</span><span class="p">(</span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">WARP_SUMS</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">gid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">threadIdx_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">lane</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">lane_id</span><span class="p">();</span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">gid</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">gid</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">warp_sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">reduce_sum_f32</span><span class="p">(</span><span class="n">val</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Phase 0 (Lean-verified bounds and single leader writer per warp):</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">lane</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">WARP_SUMS</span><span class="p">[</span><span class="n">tid</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">32</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">warp_sum</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Phase 1 (Lean-verified bounds and barrier separation):</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">block_sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="k">f32</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">block_sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">WARP_SUMS</span><span class="p">[</span><span class="n">w</span><span class="p">];</span>
+<span class="w">        </span><span class="n">w</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">out_elem</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">out_elem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">block_sum</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>How Lean 4 proves this kernel (and what happens if you make a mistake):</p>
+<ul class="simple">
+<li><p><strong>Phase 0 bounds</strong>: Because <code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">&lt;</span> <span class="pre">256</span></code>, <code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">/</span> <span class="pre">32</span></code> is at most 7, which is strictly below 8.</p></li>
+<li><p><strong>Phase 0 race freedom</strong>: The exporter sees that the write happens inside <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">lane</span> <span class="pre">==</span> <span class="pre">0</span></code>. Lean 4 proves that two threads with <code class="docutils literal notranslate"><span class="pre">lane</span> <span class="pre">==</span> <span class="pre">0</span></code> and the same warp index <code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">/</span> <span class="pre">32</span></code> must be the exact same thread. If you forget <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">lane</span> <span class="pre">==</span> <span class="pre">0</span></code>, Lean 4 rejects the build with a counterexample (threads 0 and 1 both write slot 0).</p></li>
+<li><p><strong>Phase 1 bounds and barrier separation</strong>: The loop bound <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">&lt;</span> <span class="pre">8</span></code> stays inside the 8-element array, and <code class="docutils literal notranslate"><span class="pre">sync_threads()</span></code> separates Phase 0 writes from Phase 1 reads, erasing both shared-memory bounds checks before PTX lowering.</p></li>
+</ul>
+<p>Inspect both exported reduction kernels or run them on the GPU with:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_warp_reduce
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_warp_reduce
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-4-sub-warp-bitwise-splits-multi-buffer-staging">
+<h3>Example 4: Sub-Warp Bitwise Splits &amp; Multi-Buffer Staging<a class="headerlink" href="#example-4-sub-warp-bitwise-splits-multi-buffer-staging" title="链接到此标题。">#</a></h3>
+<p>High-throughput kernels often split a 256-thread block into <strong>16 sub-warps of 16 lanes</strong> using bit shifts and masks (<code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">&gt;&gt;</span> <span class="pre">4</span></code> and <code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">&amp;</span> <span class="pre">15</span></code>) and stage data across <strong>three shared-memory buffers</strong> of different sizes over three barrier phases:</p>
+<ul class="simple">
+<li><p><strong>Phase 0 (Guarded &amp; packed stage)</strong>: The first 64 threads each write one scale into the 64-float buffer and four packed activations into the 256-float buffer.</p></li>
+<li><p><strong>Phase 1 (Sub-warp scan &amp; leader write)</strong>: Every thread scans across its sub-warp's slice, reduces across 16 lanes with warp shuffles, and lets lane 0 of each sub-warp write one output into the 16-float buffer.</p></li>
+<li><p><strong>Phase 2 (Epilogue read)</strong>: After a second barrier, the first 16 threads read the 16 sub-warp results.</p></li>
+</ul>
+<figure class="align-center" id="id5">
+<a class="reference internal image-reference" href="../_images/subwarp-multibuffer-staging.svg"><img alt="Three-phase sub-warp bit-split and multi-buffer staging in shared memory" src="../_images/subwarp-multibuffer-staging.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Two barriers separate guarded packing in Phase 0, sub-warp scanning and leader writes in Phase 1, and the final epilogue read in Phase 2.</span><a class="headerlink" href="#id5" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_bounds(256)]</span>
+<span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    coordinates = u32,</span>
+<span class="cp">    block = (256, 1, 1),</span>
+<span class="cp">    requires = (data.len() &gt;= out.len()),</span>
+<span class="cp">)]</span>
+<span class="cp">#[verify(</span>
+<span class="cp">    no_oob_idx(S_X_DIRECT, S_XS_DIRECT, S_ACT_DIRECT),</span>
+<span class="cp">    no_data_race(S_X_DIRECT, S_XS_DIRECT, S_ACT_DIRECT),</span>
+<span class="cp">    uniform_barriers,</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">multibuf_subwarp_stage</span><span class="p">(</span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">f32</span><span class="p">],</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">S_X_DIRECT</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">S_XS_DIRECT</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">S_ACT_DIRECT</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">gid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">threadIdx_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">m_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">k_lane</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">15</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">base_val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">gid</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">gid</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="p">};</span>
+
+<span class="w">    </span><span class="c1">// Phase 0 (Lean-verified under `if tid &lt; 64`):</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">S_XS_DIRECT</span><span class="p">[</span><span class="n">tid</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span><span class="k">f32</span><span class="p">;</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">S_X_DIRECT</span><span class="p">[</span><span class="n">tid</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">w</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base_val</span><span class="p">;</span>
+<span class="w">            </span><span class="n">w</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Phase 1 (Lean-verified sub-warp lane scan + `if k_lane == 0` leader write):</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="k">f32</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">S_X_DIRECT</span><span class="p">[</span><span class="n">k_lane</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">g</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S_XS_DIRECT</span><span class="p">[</span><span class="n">k_lane</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">g</span><span class="p">];</span>
+<span class="w">        </span><span class="n">g</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">shuffle_xor_f32</span><span class="p">(</span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">shuffle_xor_f32</span><span class="p">(</span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">shuffle_xor_f32</span><span class="p">(</span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">shuffle_xor_f32</span><span class="p">(</span><span class="n">sum</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">k_lane</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">S_ACT_DIRECT</span><span class="p">[</span><span class="n">m_local</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Phase 2 (Lean-verified under `if tid &lt; 16` after second barrier):</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">final_val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">final_val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_ACT_DIRECT</span><span class="p">[</span><span class="n">tid</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">out_elem</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">out_elem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">final_val</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>How Lean 4 proves all three buffers and removes all 6 shared-memory bounds checks:</p>
+<ul class="simple">
+<li><p><strong>Phase 0 bounds and disjoint chunks</strong>: Inside <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">tid</span> <span class="pre">&lt;</span> <span class="pre">64</span></code>, each active thread stays below 64 on the scale buffer and owns its own 4-float chunk (<code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">*</span> <span class="pre">4</span> <span class="pre">+</span> <span class="pre">w</span> <span class="pre">&lt;</span> <span class="pre">256</span></code>) on the activation buffer.</p></li>
+<li><p><strong>Phase 1 sub-warp bounds and single writer</strong>: Masking with <code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">&amp;</span> <span class="pre">15</span></code> keeps every lane index below 16 across all 256 threads, while <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">k_lane</span> <span class="pre">==</span> <span class="pre">0</span></code> ensures only one leader thread writes each sub-warp slot (<code class="docutils literal notranslate"><span class="pre">tid</span> <span class="pre">&gt;&gt;</span> <span class="pre">4</span> <span class="pre">&lt;</span> <span class="pre">16</span></code>).</p></li>
+<li><p><strong>Phase 2 barrier separation</strong>: Two block-wide barriers separate Phase 0 writes, Phase 1 reads/writes, and Phase 2 reads. Widening the guard from 64 to 128 or dropping the second barrier is rejected at compile time.</p></li>
+</ul>
+<p>Inspect both sub-warp kernels or run them on the GPU with:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_subwarp_stage
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_subwarp_stage
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-5-asynchronous-tma-bulk-copy-barrier-ordering">
+<h3>Example 5: Asynchronous TMA Bulk Copy &amp; Barrier Ordering<a class="headerlink" href="#example-5-asynchronous-tma-bulk-copy-barrier-ordering" title="链接到此标题。">#</a></h3>
+<p>On Hopper and Blackwell GPUs, global-to-shared copies run asynchronously on the <strong>Tensor Memory Accelerator (TMA)</strong> engine while threads coordinate through a shared-memory hardware barrier instead of a full block sync:</p>
+<ul class="simple">
+<li><p><strong>Producer (thread 0)</strong>: Sets the expected byte count on the barrier and kicks off the 2D TMA copy into shared memory.</p></li>
+<li><p><strong>Consumer wait (all 256 threads)</strong>: Spins on the barrier until both the thread arrival and the byte transfer finish.</p></li>
+<li><p><strong>Consumer read (all 256 threads)</strong>: Reads from the shared tile with zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks in the kernel body.</p></li>
+</ul>
+<figure class="align-center" id="id6">
+<a class="reference internal image-reference" href="../_images/async-tma-mbarrier.svg"><img alt="Asynchronous 2D TMA bulk copy and hardware barrier handoff" src="../_images/async-tma-mbarrier.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Thread 0 arms the byte count and launches the 2D TMA transfer; all 256 threads wait on the barrier before reading the staged tile.</span><a class="headerlink" href="#id6" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_bounds(256)]</span>
+<span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    coordinates = u32,</span>
+<span class="cp">    block = (256, 1, 1),</span>
+<span class="cp">)]</span>
+<span class="cp">#[verify(</span>
+<span class="cp">    no_oob_idx(TILE),</span>
+<span class="cp">    no_data_race(TILE),</span>
+<span class="cp">    uniform_barriers,</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">async_copy_stage</span><span class="p">(</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">tensor_map</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TmaDescriptor</span><span class="p">,</span>
+<span class="w">    </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">tile_x</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">tile_y</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TILE</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="mi">4096</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">BAR</span><span class="p">:</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Barrier</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">threadIdx_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mbarrier_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">fence_proxy_async_shared_cta</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Producer (thread 0 kicks off the 16 KiB TMA copy):</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mbarrier_arrive_expect_tx</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">16384</span><span class="p">);</span>
+<span class="w">        </span><span class="n">cp_async_bulk_tensor_2d_g2s_cta</span><span class="p">(</span>
+<span class="w">            </span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TILE</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span>
+<span class="w">            </span><span class="n">tensor_map</span><span class="p">,</span>
+<span class="w">            </span><span class="n">tile_x</span><span class="p">,</span>
+<span class="w">            </span><span class="n">tile_y</span><span class="p">,</span>
+<span class="w">            </span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">BAR</span><span class="p">,</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// All 256 threads wait until the TMA transfer completes:</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="o">!</span><span class="n">mbarrier_try_wait_parity</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">    </span><span class="c1">// Safe read with bounds check removed:</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TILE</span><span class="p">[</span><span class="n">tid</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">out_elem</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">get_mut</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">*</span><span class="n">out_elem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>How Lean 4 checks this handoff:</p>
+<ul class="simple">
+<li><p><strong>Single producer</strong>: Because the TMA launch sits inside <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">tid</span> <span class="pre">==</span> <span class="pre">0</span></code>, only thread 0 starts the shared-memory write.</p></li>
+<li><p><strong>Transfer size fits</strong>: Lean 4 checks that the 16,384-byte transfer (4,096 floats) fits inside the shared array.</p></li>
+<li><p><strong>Wait before read</strong>: Lean 4 checks that the barrier is initialized, fenced, armed with the expected byte count, and awaited on every path before any thread reads the tile. Skipping the wait or forgetting to arm the byte count stops compilation.</p></li>
+</ul>
+<p>Inspect the exported Lean proof or run the TMA copy on the GPU with:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_async_copy
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_async_copy
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-6-blackwell-tensor-cores-tensor-memory">
+<h3>Example 6: Blackwell Tensor Cores &amp; Tensor Memory<a class="headerlink" href="#example-6-blackwell-tensor-cores-tensor-memory" title="链接到此标题。">#</a></h3>
+<p>On datacenter Blackwell GPUs (such as NVIDIA B200), 5th-generation Tensor Cores accumulate into dynamically allocated <strong>Tensor Memory (TMEM)</strong> instead of regular registers:</p>
+<ul class="simple">
+<li><p><strong>Allocation (warp 0)</strong>: Warp 0 allocates 128 columns of Tensor Memory and stores the base address in shared memory.</p></li>
+<li><p><strong>TMA + Tensor Core issue (thread 0)</strong>: Thread 0 loads the input tiles via TMA, issues the matrix multiply into Tensor Memory, and commits completion to a barrier.</p></li>
+<li><p><strong>Epilogue &amp; free (all 4 warps)</strong>: After waiting on the barrier, each warp reads its own 32-lane slice out of Tensor Memory, syncs across the block, and lets warp 0 free the 128 columns, all with zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks in the kernel.</p></li>
+</ul>
+<figure class="align-center" id="id7">
+<a class="reference internal image-reference" href="../_images/blackwell-tcgen05-tmem.svg"><img alt="Blackwell Tensor Core and Tensor Memory lifecycle verification" src="../_images/blackwell-tcgen05-tmem.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Warp 0 allocates 128 Tensor Memory columns, thread 0 issues and commits the Tensor Core multiply, each warp reads its own 32-lane slice, and warp 0 frees the columns after a block sync.</span><a class="headerlink" href="#id7" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="cp">#[kernel(launch_context = lc)]</span>
+<span class="cp">#[launch_bounds(128)]</span>
+<span class="cp">#[launch_contract(</span>
+<span class="cp">    domain = 1,</span>
+<span class="cp">    coordinates = u32,</span>
+<span class="cp">    block = (128, 1, 1),</span>
+<span class="cp">)]</span>
+<span class="cp">#[verify(</span>
+<span class="cp">    no_oob_idx(SMEM_A, SMEM_B, TMEM_ADDR),</span>
+<span class="cp">    no_data_race(SMEM_A, SMEM_B, TMEM_ADDR),</span>
+<span class="cp">    uniform_barriers,</span>
+<span class="cp">    tmem_lifecycle</span>
+<span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">tcgen05_matmul_verified</span><span class="p">(</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">a_tmap</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TmaDescriptor</span><span class="p">,</span>
+<span class="w">    </span><span class="cp">#[grid_constant]</span><span class="w"> </span><span class="n">b_tmap</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">TmaDescriptor</span><span class="p">,</span>
+<span class="w">    </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">:</span><span class="w"> </span><span class="nc">DisjointSlice</span><span class="o">&lt;</span><span class="kt">f32</span><span class="p">,</span><span class="w"> </span><span class="n">LinearTiles</span><span class="o">&lt;</span><span class="mi">128</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">tile_x</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">tile_y</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">SMEM_A</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="mi">4096</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">SMEM_B</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="mi">4096</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TMEM_ADDR</span><span class="p">:</span><span class="w"> </span><span class="nc">SharedArray</span><span class="o">&lt;</span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SharedArray</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TMA_A_BAR</span><span class="p">:</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Barrier</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TMA_B_BAR</span><span class="p">:</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Barrier</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">MMA_BAR</span><span class="p">:</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Barrier</span><span class="p">::</span><span class="n">UNINIT</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">idx32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">index_1d_u32</span><span class="p">(</span><span class="n">lc</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">threadIdx_x</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">warp_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">warp</span><span class="p">::</span><span class="n">warp_id</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mbarrier_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TMA_A_BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">mbarrier_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TMA_B_BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">mbarrier_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">MMA_BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">fence_proxy_async_shared_cta</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">warp_id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">tcgen05_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">raw</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">TMEM_ADDR</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="mi">128</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">tmem_addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TMEM_ADDR</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+<span class="w">    </span><span class="c1">// ... TMA loads, Tensor Core MMA + commit, barrier wait, and TMEM load ...</span>
+<span class="w">    </span><span class="n">thread</span><span class="p">::</span><span class="n">sync_threads</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">warp_id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">tcgen05_dealloc</span><span class="p">(</span><span class="n">tmem_addr</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Inspect the generated Lean proof or build and run on Blackwell:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_tcgen05_matmul
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_tcgen05_matmul<span class="w"> </span>--arch<span class="w"> </span>sm_100a
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-7-warp-specialized-ring-buffers">
+<h3>Example 7: Warp-Specialized Ring Buffers<a class="headerlink" href="#example-7-warp-specialized-ring-buffers" title="链接到此标题。">#</a></h3>
+<p>Fast persistent kernels rarely stop the whole block at a single barrier. Instead, they split warps by role: one <strong>producer warp</strong> streams tiles into a multi-stage ring buffer, while <strong>consumer warps</strong> compute on earlier stages at the same time, coordinating through arrays of barriers:</p>
+<figure class="align-center" id="id8">
+<a class="reference internal image-reference" href="../_images/warp-specialized-ring.svg"><img alt="Warp-specialized 4-stage producer and consumer ring buffer" src="../_images/warp-specialized-ring.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Warp 4 fills ring slots ahead of Warps 0..3; full-barrier and empty-barrier arrays keep each slot's writes and reads ordered across laps.</span><a class="headerlink" href="#id8" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>What Lean 4 checks in the warp-ring example (erasing all 9 bounds checks with zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks):</p>
+<ul class="simple">
+<li><p><strong>Ring wrap stays in bounds</strong>: Whether you advance the stage counter with an <code class="docutils literal notranslate"><span class="pre">if</span></code> wraparound, <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">4</span></code>, or <code class="docutils literal notranslate"><span class="pre">&amp;</span> <span class="pre">3</span></code>, Lean 4 proves the stage index stays below 4 on every lap. An off-by-one wrap like <code class="docutils literal notranslate"><span class="pre">==</span> <span class="pre">5</span></code> is caught at compile time.</p></li>
+<li><p><strong>Matching barrier and data slots</strong>: Waiting on slot <code class="docutils literal notranslate"><span class="pre">s</span></code> of the full-barrier array only unlocks slot <code class="docutils literal notranslate"><span class="pre">s</span></code> of the ring buffer. Waiting on slot <code class="docutils literal notranslate"><span class="pre">s</span></code> and accidentally reading <code class="docutils literal notranslate"><span class="pre">(s</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">&amp;</span> <span class="pre">3</span></code> is rejected as a data race.</p></li>
+<li><p><strong>No overwriting live data</strong>: If the producer loop forgets to wait on the empty barrier before refilling a slot on the next lap, Lean 4 rejects the loop.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_warp_ring
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-8-2-cta-clusters-hardware-work-stealing">
+<h3>Example 8: 2-CTA Clusters &amp; Hardware Work-Stealing<a class="headerlink" href="#example-8-2-cta-clusters-hardware-work-stealing" title="链接到此标题。">#</a></h3>
+<p>On Blackwell, two neighboring thread blocks can team up as a <strong>2-CTA cluster</strong> to share tiles across Distributed Shared Memory (DSMEM) and pull work dynamically from hardware <strong>Cluster Launch Control (CLC)</strong>:</p>
+<figure class="align-center" id="id9">
+<a class="reference internal image-reference" href="../_images/two-cta-cluster-clc.svg"><img alt="Two-CTA cluster DSMEM exchange and hardware work-stealing" src="../_images/two-cta-cluster-clc.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Two partner blocks synchronize across the cluster before reading each other's shared memory, while hardware work-stealing delivers the next tile into a verified 16-byte buffer.</span><a class="headerlink" href="#id9" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<ul class="simple">
+<li><p><strong>Safe peer rank</strong>: In a 2-block cluster, your block rank is 0 or 1, so flipping the low bit (<code class="docutils literal notranslate"><span class="pre">my_rank</span> <span class="pre">^</span> <span class="pre">1</span></code>) always points to your valid partner block. Lean 4 proves that peer rank is in bounds, and rejects bugs like <code class="docutils literal notranslate"><span class="pre">my_rank</span> <span class="pre">+</span> <span class="pre">1</span></code> (which walks out of bounds on block 1).</p></li>
+<li><p><strong>Cluster-wide syncs</strong>: A local block sync only waits for your own block. Lean 4 checks that you run a full cluster sync before reading your partner block's shared memory or freeing shared 2-CTA Tensor Memory.</p></li>
+<li><p><strong>Work-stealing mailbox</strong>: Hardware work-stealing writes a 16-byte response asynchronously. Lean 4 checks that the response buffer is at least 16 bytes wide and that threads wait on its completion barrier before reading the stolen tile ID.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_cluster_clc
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-9-speed-of-light-blackwell-gemm">
+<h3>Example 9: Speed-of-Light Blackwell GEMM<a class="headerlink" href="#example-9-speed-of-light-blackwell-gemm" title="链接到此标题。">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">safe_gemm_sol_final</span></code> puts every piece together in a size-specialized production FP16/BF16 matrix multiply suite for NVIDIA B200 (<code class="docutils literal notranslate"><span class="pre">gemm_sol_short_k_m128n256</span></code> for <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&lt;=</span> <span class="pre">512</span></code>, <code class="docutils literal notranslate"><span class="pre">gemm_sol_clc_multicast_4_stage_pipeline</span></code> for <code class="docutils literal notranslate"><span class="pre">4096^3</span></code>, and <code class="docutils literal notranslate"><span class="pre">gemm_sol_clc_multicast_4_stage_pipeline_large</span></code> for <code class="docutils literal notranslate"><span class="pre">8192^3</span></code> / <code class="docutils literal notranslate"><span class="pre">16384^3</span></code>, 6 warps per block):</p>
+<ul class="simple">
+<li><p><strong>Warp 4 (Producer + Work-Stealing)</strong>: Waits on Programmatic Dependent Launch, streams A and B tiles into a 6- or 7-stage (<code class="docutils literal notranslate"><span class="pre">192–224</span> <span class="pre">KiB</span></code>) shared-memory ring using 2-CTA multicast TMA, overlaps hardware work-stealing for the next tile, and posts tile coordinates to a 16-slot <code class="docutils literal notranslate"><span class="pre">TILE_INFO</span></code> mailbox.</p></li>
+<li><p><strong>Warp 5 (2-CTA Tensor Cores)</strong>: Issues cooperative 2-CTA Tensor Core instructions into two alternating 256-column halves of a 512-column Tensor Memory buffer.</p></li>
+<li><p><strong>Warps 0..3 (TMA <code class="docutils literal notranslate"><span class="pre">S2G</span></code> Epilogue)</strong>: Unload Tensor Memory into registers, release the Tensor Memory stage early so the next tile can start, stage packed BF16 tiles into <code class="docutils literal notranslate"><span class="pre">SMEM_EPI</span></code>, and issue asynchronous 2D TMA <code class="docutils literal notranslate"><span class="pre">S2G</span></code> stores (<code class="docutils literal notranslate"><span class="pre">cp.async.bulk.tensor.2d.global.shared::cta</span></code>).</p></li>
+</ul>
+<figure class="align-center" id="id10">
+<a class="reference internal image-reference" href="../_images/verified-blackwell-sol.svg"><img alt="Verified 2-CTA Blackwell GEMM pipeline in safe_gemm_sol_final" src="../_images/verified-blackwell-sol.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Lean 4 verifies all shared-memory and barrier arrays, partner CTA ranks, 16-slot work-stealing responses, TMA S2G FIFO staging, Programmatic Dependent Launch ordering, and 512-column Tensor Memory stages at compile time, erasing 95 bounds checks across the three kernels (<code class="docutils literal notranslate"><span class="pre">23</span> <span class="pre">+</span> <span class="pre">36</span> <span class="pre">+</span> <span class="pre">36</span></code>) with zero register spills.</span><a class="headerlink" href="#id10" title="链接到此图片">#</a></p>
+</figcaption>
+</figure>
+<p>All shared memory, hardware barriers, cross-block DSMEM signaling, hardware work-stealing, 2D TMA <code class="docutils literal notranslate"><span class="pre">G2S</span></code> / <code class="docutils literal notranslate"><span class="pre">S2G</span></code> transfers, Programmatic Dependent Launch synchronization, and all 512 columns of Tensor Memory compile with <strong>zero <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> blocks inside kernel source</strong>.</p>
+<p>Measured back-to-back on an NVIDIA B200 GPU, the Lean-verified suite matches the hand-tuned <code class="docutils literal notranslate"><span class="pre">--unchecked-indexing</span></code> baseline:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Problem Size</p></th>
+<th class="head text-left"><p>Unsafe Baseline</p></th>
+<th class="head text-left"><p>Lean-Verified Safe</p></th>
+<th class="head text-left"><p>Safe vs. Unsafe</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>4096 x 4096 x 64</p></td>
+<td class="text-left"><p>284.9 TFLOPS (7.54 us)</p></td>
+<td class="text-left"><p>266.6 TFLOPS (8.05 us)</p></td>
+<td class="text-left"><p>93.6%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>4096 x 4096 x 128</p></td>
+<td class="text-left"><p>508.8 TFLOPS (8.44 us)</p></td>
+<td class="text-left"><p>498.8 TFLOPS (8.61 us)</p></td>
+<td class="text-left"><p>98.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>4096 x 4096 x 192</p></td>
+<td class="text-left"><p>679.8 TFLOPS (9.48 us)</p></td>
+<td class="text-left"><p>679.4 TFLOPS (9.48 us)</p></td>
+<td class="text-left"><p>99.94%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>4096^3</p></td>
+<td class="text-left"><p>1,855.8 TFLOPS (74.1 us)</p></td>
+<td class="text-left"><p>1,849.0 TFLOPS (74.3 us)</p></td>
+<td class="text-left"><p>99.63%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>8192^3</p></td>
+<td class="text-left"><p>2,070.0 TFLOPS (531.2 us)</p></td>
+<td class="text-left"><p>2,074.2 TFLOPS (530.1 us)</p></td>
+<td class="text-left"><p>100.20%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>16384^3</p></td>
+<td class="text-left"><p>2,119.3 TFLOPS (4.15 ms)</p></td>
+<td class="text-left"><p>2,120.0 TFLOPS (4.15 ms)</p></td>
+<td class="text-left"><p>100.03%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Build and benchmark on B200 with:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>build<span class="w"> </span>safe_gemm_sol_final<span class="w"> </span>--arch<span class="w"> </span>sm_100a
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_gemm_sol_final<span class="w"> </span>--arch<span class="w"> </span>sm_100a
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="example-10-scoped-atomics-warp-votes-safe-atomics">
+<h3>Example 10: Scoped Atomics &amp; Warp Votes (<code class="docutils literal notranslate"><span class="pre">safe_atomics</span></code>)<a class="headerlink" href="#example-10-scoped-atomics-warp-votes-safe-atomics" title="链接到此标题。">#</a></h3>
+<p>Histograms, stream compaction, and sticky fault words intentionally let multiple threads update the same slot through hardware atomics while voting across 32-lane warps:</p>
+<ul class="simple">
+<li><p><strong>Warp convergence</strong>: Lean 4 checks that full-warp collectives (<code class="docutils literal notranslate"><span class="pre">warp::ballot</span></code>, <code class="docutils literal notranslate"><span class="pre">redux</span></code>, <code class="docutils literal notranslate"><span class="pre">match</span></code>) execute with all 32 warp lanes converged, rejecting votes hidden inside lane-divergent branches (<code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">lane</span> <span class="pre">==</span> <span class="pre">0</span></code>).</p></li>
+<li><p><strong>Scope-aware <code class="docutils literal notranslate"><span class="pre">no_data_race</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">BlockAtomic*</span></code> serializes threads inside one block (accepted on <code class="docutils literal notranslate"><span class="pre">SharedArray</span></code> or per-block global partitions, rejected when shared across blocks), while <code class="docutils literal notranslate"><span class="pre">DeviceAtomic*</span></code> and <code class="docutils literal notranslate"><span class="pre">SystemAtomic*</span></code> serialize across the entire grid. Mixing an atomic with a plain read or write in the same step is rejected.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>lean-export<span class="w"> </span>safe_atomics<span class="w"> </span>--function<span class="w"> </span>two_level_histogram
+<span class="gp">$ </span>cargo<span class="w"> </span>oxide<span class="w"> </span>run<span class="w"> </span>safe_atomics
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="bounds-checks.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">Bounds Checks: Pay Once or Opt Out</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../async-programming/the-device-operation-model.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">The DeviceOperation Model</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-core-idea-specify-and-verify">1. The Core Idea: Specify and Verify</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">2. How It Works</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-time-vs-runtime">Compile Time vs. Runtime</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-rust-proves-vs-what-lean-4-proves">What Rust Proves vs. What Lean 4 Proves</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-compiler-translates-your-kernel">How the Compiler Translates Your Kernel</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#trusted-computing-base">Trusted Computing Base</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-verification-errors">3. Reading Verification Errors</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bounds-and-data-race-bugs-arithmetic-counterexample">Bounds and Data-Race Bugs (Arithmetic Counterexample)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#barrier-ring-and-tensor-memory-bugs-state-machine-failure">Barrier, Ring, and Tensor Memory Bugs (State-Machine Failure)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#walkthroughs">4. Walkthroughs</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-1-1d-vector-addition">Example 1: 1D Vector Addition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-2-2d-tiled-matrix-multiply-shared-memory-barriers">Example 2: 2D Tiled Matrix Multiply (Shared Memory + Barriers)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-3-warp-2-phase-block-reduction">Example 3: Warp &amp; 2-Phase Block Reduction</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-4-sub-warp-bitwise-splits-multi-buffer-staging">Example 4: Sub-Warp Bitwise Splits &amp; Multi-Buffer Staging</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-5-asynchronous-tma-bulk-copy-barrier-ordering">Example 5: Asynchronous TMA Bulk Copy &amp; Barrier Ordering</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-6-blackwell-tensor-cores-tensor-memory">Example 6: Blackwell Tensor Cores &amp; Tensor Memory</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-7-warp-specialized-ring-buffers">Example 7: Warp-Specialized Ring Buffers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-8-2-cta-clusters-hardware-work-stealing">Example 8: 2-CTA Clusters &amp; Hardware Work-Stealing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-9-speed-of-light-blackwell-gemm">Example 9: Speed-of-Light Blackwell GEMM</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-10-scoped-atomics-warp-votes-safe-atomics">Example 10: Scoped Atomics &amp; Warp Votes (<code class="docutils literal notranslate"><span class="pre">safe_atomics</span></code>)</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item"><!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<footer class="bd-footer-content">
+  <div class="footer-container" style="padding: 1rem 0 2rem 0; border-top: 1px solid var(--pst-color-border); text-align: left;">
+    
+    <!-- NVIDIA Logo -->
+    <div style="margin-bottom: 1rem;">
+      <img src="../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem; filter: brightness(0);"
+           class="only-light">
+      <img src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" 
+           alt="NVIDIA" 
+           style="height: 3.5rem;"
+           class="only-dark pst-js-only">
+    </div>
+    
+    <!-- Footer Links - single line, left aligned -->
+    <div style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--pst-color-text-muted);">
+      <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" style="color: inherit; text-decoration: none;">Privacy Policy</a> | 
+      <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" style="color: inherit; text-decoration: none;">Your Privacy Choices</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" style="color: inherit; text-decoration: none;">Terms of Service</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" style="color: inherit; text-decoration: none;">Accessibility</a> | 
+      <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" style="color: inherit; text-decoration: none;">Corporate Policies</a> | 
+      <a href="https://www.nvidia.com/en-us/product-security/" target="_blank" style="color: inherit; text-decoration: none;">Product Security</a> | 
+      <a href="https://www.nvidia.com/en-us/contact/" target="_blank" style="color: inherit; text-decoration: none;">Contact</a>
+    </div>
+    
+    <!-- Copyright -->
+    <div style="font-size: 0.8125rem; color: var(--pst-color-text-muted);">
+      Copyright &copy; 2025-2026, NVIDIA.
+    </div>
+    
+  </div>
+</footer></div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>
