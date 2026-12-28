@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,7 +23,7 @@ msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:3
 msgid ""
-"On a CPU, `rustc` prevents data races through single-thread ownership: one "
+"On a CPU, rustc prevents data races through single-thread ownership: one "
 "mutable reference, zero aliases. On a GPU, thousands of threads execute the "
 "same kernel function at once against the same output buffer, so single-"
 "thread borrow checking alone is not enough."
@@ -31,7 +31,7 @@ msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:5
 msgid ""
-"`cuda-oxide` closes that gap in **three layers**, so most kernels need zero "
+"cuda-oxide closes that gap in **three layers**, so most kernels need zero "
 "`unsafe`:"
 msgstr ""
 
@@ -77,7 +77,7 @@ msgid "`#[verify(...)]` (Lean 4 proof, preview)"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:10
-msgid "`SharedArray`, `&mut [T]`, barriers, TMA, clusters, `TMEM`"
+msgid "`SharedArray`, `&mut [T]`, barriers, TMA, clusters, TMEM"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:11
@@ -99,14 +99,14 @@ msgstr ""
 #: ../../../gpu-safety/the-safety-model.md:13
 msgid ""
 "**Start in Layer 1** for elementwise, stencil, and view-based kernels "
-"(requires only `rustc`)."
+"(requires only rustc)."
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:14
 msgid ""
 "**Reach for Layer 2 (`#[verify]`, preview)** when threads cooperate through "
-"shared memory, plain `&mut [T]`, `mbarrier` rings, 2-CTA clusters, or "
-"Blackwell `tcgen05` / `TMEM`; see [Provably Safe Kernels (preview)](verified-"
+"shared memory, plain `&mut [T]`, mbarrier rings, 2-CTA clusters, or "
+"Blackwell tcgen05 / TMEM; see [Provably Safe Kernels (preview)](verified-"
 "kernels.md)."
 msgstr ""
 
@@ -115,11 +115,11 @@ msgid "**Drop to Layer 3 (`unsafe`)** only for operations outside both layers."
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:19
-msgid "Layer 1: Safe by Construction (`DisjointSlice` + `ThreadIndex`)"
+msgid "Layer 1: Safe by Construction (DisjointSlice + ThreadIndex)"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:21
-msgid "How `DisjointSlice` prevents cross-thread write races"
+msgid "How DisjointSlice prevents cross-thread write races"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:23
@@ -180,7 +180,7 @@ msgstr ""
 #: ../../../gpu-safety/the-safety-model.md:55
 msgid ""
 "**Unique coordinates**: `index_1d()` is unique when grid and block Y/Z "
-"dimensions are `1` (enforced on the host by a `domain = 1` `PreparedLaunch`; "
+"dimensions are 1 (enforced on the host by a `domain = 1` `PreparedLaunch`; "
 "raw launches with active Y/Z fail closed on device and return `None`)."
 msgstr ""
 
@@ -399,9 +399,9 @@ msgstr ""
 msgid ""
 "**Runtime stride (`Runtime2DIndex` and `RowWidth`)**: When matrix width `n` "
 "is only known at launch, two threads must never disagree on the stride "
-"(thread `(1, 0)` at stride `5` and thread `(0, 5)` at stride `100` both "
-"resolve flat slot `5`). Bind the width once on the host so every thread "
-"reads the same value from the slice itself:"
+"(thread `(1, 0)` at stride 5 and thread `(0, 5)` at stride 100 both resolve "
+"flat slot 5). Bind the width once on the host so every thread reads the same "
+"value from the slice itself:"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:126
@@ -437,7 +437,7 @@ msgid ""
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:148
-msgid "Layer 2: Cooperative & Async Kernels (`#[verify]`, preview)"
+msgid "Layer 2: Cooperative & Async Kernels (#[verify], preview)"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:150
@@ -490,21 +490,21 @@ msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:169
 msgid ""
-"**Async TMA, warp rings, 2-CTA clusters, and Blackwell `TMEM`**: Proves "
-"`mbarrier` token ordering, `SharedArray<Barrier, N>` ring back-pressure, 2-"
-"CTA `cluster_sync()` + `map_shared_rank` rank bounds, `CLC` responses, and "
-"`tcgen05` + `TMEM` lifecycles (`tmem_lifecycle`)."
+"**Async TMA, warp rings, 2-CTA clusters, and Blackwell TMEM**: Proves "
+"mbarrier token ordering, `SharedArray<Barrier, N>` ring back-pressure, 2-CTA "
+"`cluster_sync()` + `map_shared_rank` rank bounds, CLC responses, and tcgen05 "
+"+ TMEM lifecycles (`tmem_lifecycle`)."
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:171
 msgid ""
 "See [Provably Safe Kernels (preview)](verified-kernels.md) for the full "
-"guide and nine runnable examples from `safe_vecadd` to `2.118 PFLOP/s` "
+"guide and ten runnable examples from `safe_vecadd` to 2.120 PFLOP/s "
 "Blackwell GEMM."
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:175
-msgid "Layer 3: Scoped `unsafe` (When You Need an Escape Hatch)"
+msgid "Layer 3: Scoped unsafe (When You Need an Escape Hatch)"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:177
@@ -531,7 +531,7 @@ msgid "Unverified `SharedArray<T, N>`"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:181
-msgid "`rustc` cannot check 256 threads on `static mut`"
+msgid "rustc cannot check 256 threads on `static mut`"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:181
@@ -592,11 +592,11 @@ msgid "Unverified Hopper/Blackwell ops"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:186
-msgid "Manual proxy fences, `wgmma`, or raw global stores"
+msgid "Manual proxy fences, wgmma, or raw global stores"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:186
-msgid "Follow PTX ISA ordering or verify TMA/CLC/`tcgen05` in Layer 2"
+msgid "Follow PTX ISA ordering or verify TMA/CLC/tcgen05 in Layer 2"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:190
@@ -615,7 +615,7 @@ msgid ""
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:200
-msgid "Writing a good `// SAFETY:` comment"
+msgid "Writing a good // SAFETY: comment"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:202
@@ -643,7 +643,7 @@ msgid "Safety Property"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:217
-msgid "Status in `cuda-oxide`"
+msgid "Status in cuda-oxide"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:219
@@ -651,7 +651,7 @@ msgid "Ownership, lifetimes, and host non-aliasing"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:219
-msgid "Enforced (`rustc` borrow checker)"
+msgid "Enforced (rustc borrow checker)"
 msgstr ""
 
 #: ../../../gpu-safety/the-safety-model.md:220

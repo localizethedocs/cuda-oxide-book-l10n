@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-21 14:41+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,15 +18,345 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ../../../appendix/cuda-cpp-comparison.md:1
-msgid "cuda-oxide vs CUDA C++"
+msgid "cuda-oxide vs. CUDA C++"
 msgstr ""
 
-#: ../../../appendix/cuda-cpp-comparison.md:4
-msgid "This chapter is under construction."
+#: ../../../appendix/cuda-cpp-comparison.md:3
+msgid ""
+"If you already know CUDA C++, cuda-oxide maps directly onto the same SIMT "
+"execution and hardware model. You still choose grid/block dimensions, shared-"
+"memory tiles, warp shuffles, TMA descriptors, and Tensor Core instructions; "
+"what changes is single-source Cargo builds, RAII host memory, and compile-"
+"time safety guarantees."
 msgstr ""
 
 #: ../../../appendix/cuda-cpp-comparison.md:7
+msgid "Side-by-Side Cheat Sheet"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:9
+msgid "Concept"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:9
+msgid "CUDA C++ (nvcc)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:9
+msgid "cuda-oxide (Rust)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:11
+msgid "**Source & build**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:11
+msgid "`.cu` / `.cuh` + nvcc / CMake"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:11
+msgid "Single `.rs` file + `cargo oxide build` / `run`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:12
+msgid "**Kernel entry**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:12
+msgid "`__global__ void k(...)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:12
+msgid "`#[kernel] pub fn k(...)` inside `#[cuda_module]`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:13
+msgid "**Device helper**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:13
+msgid "`__device__ float f(float x)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:13
+msgid "Plain `fn f(x: f32) -> f32` (auto-discovered; `#[device]` for FFI)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:14
+msgid "**Thread / block IDs**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:14
+msgid "`threadIdx.x`, `blockIdx.x`, `blockDim.x`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:14
+msgid "`thread::threadIdx_x()`, `blockIdx_x()`, `blockDim_x()`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:15
+msgid "**Global 1D index**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:15
+msgid "`blockIdx.x * blockDim.x + threadIdx.x`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:15
+msgid "`thread::index_1d()` (typed `ThreadIndex` witness)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:16
+msgid "**Read-only buffer**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:16
+msgid "`const float* __restrict__ a, size_t n`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:16
+msgid "`a: &[f32]` (borrow-checked non-aliasing + length included)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:17
+msgid "**Parallel output**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:17
+msgid "`float* c` (unchecked raw pointer)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:17
+msgid "`mut c: DisjointSlice<f32>` (or `&mut [f32]` with `#[verify]`)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:18
+msgid "**Static shared memory**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:18
+msgid "`__shared__ float tile[256];`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:18
+msgid "`static mut TILE: SharedArray<f32, 256> = SharedArray::UNINIT;`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:19
+msgid "**Dynamic shared memory**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:19
+msgid "`extern __shared__ float smem[];`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:19
+msgid "`let smem = DynamicSharedArray::<f32>::get();`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:20
+msgid "**Constant memory**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:20
+msgid "`__constant__ float scale;` + `cudaMemcpyToSymbol`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:20
+msgid "`#[constant] static SCALE: ConstantMemory<f32>` + `module.set_scale`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:21
+msgid "**Grid-constant arg**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:21
+msgid "`const __grid_constant__ CUtensorMap map`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:21
+msgid "`#[grid_constant] map: &TmaDescriptor`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:22
+msgid "**Block barrier**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:22
+msgid "`__syncthreads()`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:22
+msgid "`thread::sync_threads()`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:23
+msgid "**Warp shuffle / vote**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:23
+msgid "`__shfl_xor_sync(0xffffffff, val, mask)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:23
+msgid "`warp::shuffle_xor_f32(val, mask)` / `warp::ballot(pred)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:24
+msgid "**Occupancy bounds**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:24
+msgid "`__launch_bounds__(256, 2)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:24
+msgid "`#[launch_bounds(256, 2)]`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:25
+msgid "**Loop unrolling**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:25
+msgid "`#pragma unroll 4` / `#pragma unroll 1`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:25
+msgid "`#[unroll(4)]` / `#[unroll]` / `#[nounroll]`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:26
+msgid "**Kernel launch**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:26
+msgid "`k<<<grid, block, smem, stream>>>(a, b, c, n)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:26
+msgid "`module.k(&stream, &prepared, &a, &b, &mut c)?`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:27
+msgid "**Device allocation**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:27
+msgid "`cudaMalloc` + manual `cudaFree`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:27
+msgid "`DeviceBuffer<T>` (`cuMemFree` on drop) / `DeviceBox<T>` (async)"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:28
+msgid "**Device print / assert**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:28
+msgid "`printf(...)` / `assert(cond)`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:28
+msgid "`gpu_printf!(...)` / `gpu_assert!(cond, \"msg\")`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:29
+msgid "**Inline PTX**"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:29
+msgid "`asm volatile(\"...\" : \"=r\"(y) : \"r\"(x));`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:29
+msgid "`unsafe { ptx_asm!(\"...\", out(\"=r\") y, in(\"r\") x); }`"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:33
+msgid "Side-by-Side Example: Vector Add"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:35
+msgid "**CUDA C++ (`vecadd.cu`)**:"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:37
 msgid ""
-"This appendix will offer a side-by-side comparison of cuda-oxide and CUDA C+"
-"+."
+"__global__ __launch_bounds__(256)\n"
+"void vecadd(const float* __restrict__ a, const float* __restrict__ b, float* "
+"__restrict__ c, int n) {\n"
+"    int i = blockIdx.x * blockDim.x + threadIdx.x;\n"
+"    if (i < n) {\n"
+"        c[i] = a[i] + b[i];\n"
+"    }\n"
+"}\n"
+"// Host: cudaMalloc x3, cudaMemcpy x2, vecadd<<<(n+255)/256, 256>>>(...), "
+"cudaMemcpy, cudaFree x3\n"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:48
+msgid "**cuda-oxide (`src/main.rs`)**:"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:50
+msgid ""
+"use cuda_core::{CudaContext, DeviceBuffer, LaunchConfig1D};\n"
+"use cuda_device::{DisjointSlice, kernel, launch_bounds, launch_contract, "
+"thread};\n"
+"use cuda_host::cuda_module;\n"
+"\n"
+"#[cuda_module]\n"
+"mod kernels {\n"
+"    use super::*;\n"
+"\n"
+"    #[kernel]\n"
+"    #[launch_bounds(256)]\n"
+"    #[launch_contract(domain = 1, block = (256, 1, 1))]\n"
+"    pub fn vecadd(a: &[f32], b: &[f32], mut c: DisjointSlice<f32>) {\n"
+"        if let Some((out, idx)) = c.get_mut_indexed() {\n"
+"            let i = idx.get();\n"
+"            *out = a[i] + b[i];\n"
+"        }\n"
+"    }\n"
+"}\n"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:73
+msgid "Four Practical Differences to Keep in Mind"
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:75
+msgid ""
+"**Bounds checks are on by default (and erasable when proved)**: In CUDA C++, "
+"`a[i]` is unchecked pointer arithmetic. In cuda-oxide, `a[i]` and `TILE[i]` "
+"trap if out of bounds unless you hoist the check with [`MatrixView32` / "
+"`LinearTiles`](../gpu-safety/bounds-checks.md), prove it in Lean 4 with "
+"[`#[verify(no_oob_idx(...))]`](../gpu-safety/verified-kernels.md), or "
+"explicitly opt out with `#[kernel(unchecked_indexing)]`."
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:76
+msgid ""
+"**Host resource leaks disappear via RAII**: `DeviceBuffer`, "
+"`PinnedHostBuffer`, `CudaStream`, `CudaGraph`, and VMM handles release their "
+"driver resources on `Drop`, while `DeviceBox<T>` frees asynchronously via "
+"`cuMemFreeAsync` without stalling concurrent streams."
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:77
+msgid ""
+"**Generics and closures instead of preprocessor macros**: Generic kernels "
+"(`pub fn scale<T: Copy + Mul<Output = T>>(...)`), `Fn` closures with "
+"captures, and zero-sized `Policy` traits monomorphize cleanly across crates "
+"without C++ header templates."
+msgstr ""
+
+#: ../../../appendix/cuda-cpp-comparison.md:78
+msgid ""
+"**No `#[repr(C)]` tax on structs**: Because both host and device code are "
+"compiled by the same rustc invocation, cuda-oxide queries rustc for exact "
+"byte offsets and reproduces `#[repr(Rust)]` struct and enum layouts "
+"automatically."
 msgstr ""

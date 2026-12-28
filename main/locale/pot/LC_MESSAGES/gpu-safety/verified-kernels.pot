@@ -8,10 +8,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -29,14 +30,14 @@ msgid ""
 "Compile-time Lean 4 verification (`#[verify(...)]` and `cuda-oxide/oxide-"
 "proofs-preview/`) is in preview. It covers a validated subset of "
 "`PostMem2Reg` integer, shared-memory, barrier, 2-CTA cluster, and Blackwell "
-"`tcgen05` / `TMEM` MIR through the pinned Lean `v4.33.1` toolchain. Kernels "
+"tcgen05 / TMEM MIR through the pinned Lean v4.33.1 toolchain. Kernels "
 "outside that subset fail closed at compile time, and attribute syntax and "
 "supported operations may change between releases."
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:7
 msgid ""
-"The Dev Container and `nix develop` shell include Lean `v4.33.1` out of the "
+"The Dev Container and `nix develop` shell include Lean v4.33.1 out of the "
 "box; for manual host setup, see the {ref}`installation guide <installation-"
 "lean-verifier>`."
 msgstr ""
@@ -198,7 +199,7 @@ msgid "`tmem_lifecycle`"
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:45
-msgid "Valid `TMEM` bounds, warpgroup slices, and async order"
+msgid "Valid TMEM bounds, warpgroup slices, and async order"
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:45
@@ -600,8 +601,8 @@ msgstr ""
 msgid ""
 "**Safety scope (not functional math)**: `#[verify(...)]` proves memory "
 "bounds, thread/shared race freedom, barrier convergence, and async hardware "
-"lifecycles (`mbarrier`, TMA, `tcgen05` / `TMEM`) so proven bounds checks can "
-"be erased safely. It does **not** prove functional correctness of floating-"
+"lifecycles (mbarrier, TMA, tcgen05 / TMEM) so proven bounds checks can be "
+"erased safely. It does **not** prove functional correctness of floating-"
 "point values, numerical rounding, or tail-loop math formulas."
 msgstr ""
 
@@ -611,15 +612,15 @@ msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:123
 msgid ""
-"**MIR import and SSA promotion**: `rustc`, `mir-importer`, and `mem2reg` "
-"lowering Rust into compiler IR and promoting stack variables to SSA "
-"registers (`--device-debug` skips SSA promotion and is rejected on "
-"`#[verify]` modules; pass `--lineinfo` for source-line info instead)."
+"**MIR import and SSA promotion**: rustc, mir-importer, and mem2reg lowering "
+"Rust into compiler IR and promoting stack variables to SSA registers (`--"
+"device-debug` skips SSA promotion and is rejected on `#[verify]` modules; "
+"pass `--lineinfo` for source-line info instead)."
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:124
 msgid ""
-"**The Lean transcriber and kernel**: `lean-exporter` copying `PostMem2Reg` "
+"**The Lean transcriber and kernel**: lean-exporter copying `PostMem2Reg` "
 "basic blocks 1-to-1 into Lean 4 (failing closed on unsupported ops) and the "
 "Lean 4 proof kernel checking the generated theorems."
 msgstr ""
@@ -627,8 +628,8 @@ msgstr ""
 #: ../../../gpu-safety/verified-kernels.md:125
 msgid ""
 "**Downstream lowering (`Emitted PTX`)**: Deleting proven bounds checks, "
-"unrolling loops, and lowering through `mir-lower`, LLVM / `libNVVM`, and "
-"`ptxas` after verification passes."
+"unrolling loops, and lowering through mir-lower, LLVM / libNVVM, and ptxas "
+"after verification passes."
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:126
@@ -697,7 +698,7 @@ msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:157
 msgid ""
-"Any `/ 18446744073709551616` terms are `2^64` from 64-bit `usize` wraparound "
+"Any `/ 18446744073709551616` terms are 2^64 from 64-bit `usize` wraparound "
 "checks; you can ignore them unless your index math itself overflows 64 bits."
 msgstr ""
 
@@ -1654,8 +1655,8 @@ msgid ""
 "`safe_gemm_sol_final` puts every piece together in a size-specialized "
 "production FP16/BF16 matrix multiply suite for NVIDIA B200 "
 "(`gemm_sol_short_k_m128n256` for `K <= 512`, "
-"`gemm_sol_clc_multicast_4_stage_pipeline` for `4096^3`, and "
-"`gemm_sol_clc_multicast_4_stage_pipeline_large` for `8192^3` / `16384^3`, 6 "
+"`gemm_sol_clc_multicast_4_stage_pipeline` for 4096^3, and "
+"`gemm_sol_clc_multicast_4_stage_pipeline_large` for 8192^3 / 16384^3, 6 "
 "warps per block):"
 msgstr ""
 
@@ -1832,7 +1833,7 @@ msgid ""
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:737
-msgid "Example 10: Scoped Atomics & Warp Votes (`safe_atomics`)"
+msgid "Example 10: Scoped Atomics & Warp Votes (safe_atomics)"
 msgstr ""
 
 #: ../../../gpu-safety/verified-kernels.md:739

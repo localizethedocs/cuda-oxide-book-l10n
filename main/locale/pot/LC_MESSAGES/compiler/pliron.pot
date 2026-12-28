@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,526 +18,260 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ../../../compiler/pliron.md:1
-msgid "Pliron -- Pliron IR (MLIR-like)"
+msgid "Pliron: MLIR-Style IR in Rust"
 msgstr ""
 
 #: ../../../compiler/pliron.md:3
 msgid ""
-"cuda-oxide does not compile Rust directly to PTX in one step. It lowers code "
-"through a series of intermediate representations, each capturing a different "
-"level of abstraction. The framework that makes this possible is **pliron** "
-"-- an extensible compiler IR framework written in pure Rust, inspired by "
-"LLVM's MLIR. We refer to the IR built on this framework as **Pliron IR**."
+"cuda-oxide lowers Rust kernels through multiple intermediate representations "
+"rather than jumping straight from rustc MIR to PTX. The library underneath "
+"all of those IR layers is **[Pliron](https://github.com/vaivaswatha/"
+"pliron)**, an extensible compiler IR framework written in pure Rust and "
+"modeled on LLVM's MLIR."
+msgstr ""
+
+#: ../../../compiler/pliron.md:7
+msgid "Why Dialects Instead of One Flat IR?"
 msgstr ""
 
 #: ../../../compiler/pliron.md:9
 msgid ""
-"This chapter explains what upstream MLIR is, why pliron exists as an "
-"alternative, and how its core data structures work. If you have never built "
-"a compiler, don't worry -- nothing here requires prior compiler experience, "
-"just a working knowledge of Rust."
+"LLVM IR has a fixed instruction set (`add`, `load`, `getelementptr`, `br`, "
+"and friends). Once you flatten high-level Rust types, slice bounds checks, "
+"or Tensor Core tile operations into raw pointer math and inline assembly, "
+"downstream passes have a much harder time proving invariants or optimizing "
+"loops."
 msgstr ""
 
-#: ../../../compiler/pliron.md:14
-msgid "What is MLIR (and why should you care)?"
-msgstr ""
-
-#: ../../../compiler/pliron.md:16
+#: ../../../compiler/pliron.md:11
 msgid ""
-"LLVM IR is a fixed instruction set. It has roughly 70 opcodes (`add`, "
-"`load`, `br`, `getelementptr`, and so on), and if your domain doesn't map "
-"cleanly to those opcodes, tough luck -- you flatten your high-level concepts "
-"into low-level instructions and hope the optimizer can reconstruct what you "
-"meant."
+"MLIR solves this by letting a compiler define multiple **dialects** (domain-"
+"specific sets of operations, types, and attributes) inside one shared module "
+"and lower between them in small, verifiable steps:"
 msgstr ""
 
-#: ../../../compiler/pliron.md:21
-msgid ""
-"**MLIR** (Multi-Level Intermediate Representation) takes a different "
-"approach. Instead of one fixed instruction set, MLIR gives you a framework "
-"for defining *many* instruction sets -- called **dialects** -- each tailored "
-"to a specific domain. A dialect is a collection of operations, types, and "
-"attributes that model the concepts you actually care about."
+#: ../../../compiler/pliron.md:13
+msgid "Dialect"
 msgstr ""
 
-#: ../../../compiler/pliron.md:27
-msgid "The key idea is straightforward:"
+#: ../../../compiler/pliron.md:13
+msgid "What It Models"
 msgstr ""
 
-#: ../../../compiler/pliron.md:29
-msgid "Define a dialect with operations that match your domain."
+#: ../../../compiler/pliron.md:13
+msgid "Example Operations"
 msgstr ""
 
-#: ../../../compiler/pliron.md:30
-msgid "Write **passes** that transform one dialect into another (lowering)."
-msgstr ""
-
-#: ../../../compiler/pliron.md:31
-msgid "Chain passes together until you reach something a backend can consume."
-msgstr ""
-
-#: ../../../compiler/pliron.md:33
-msgid ""
-"Consider how Triton (the GPU compiler behind PyTorch) uses MLIR. Python GPU "
-"code first lowers to **TTIR**, a tensor-level IR where operations like "
-"\"broadcast this scalar across a tensor\" are first-class. At that level, "
-"Triton can apply domain-specific optimizations -- for instance, replacing a "
-"`splat + mul` (broadcast a scalar, then multiply element-wise) with a single "
-"native vector-scalar multiply. That optimization is trivial to express when "
-"you have tensor operations in your IR and nearly impossible to recover after "
-"flattening to LLVM IR."
-msgstr ""
-
-#: ../../../compiler/pliron.md:42
-msgid ""
-"cuda-oxide faces a similar challenge. We need to represent three very "
-"different levels of abstraction:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:45
-msgid "Level"
-msgstr ""
-
-#: ../../../compiler/pliron.md:45
-msgid "What it models"
-msgstr ""
-
-#: ../../../compiler/pliron.md:45
-msgid "Example operations"
-msgstr ""
-
-#: ../../../compiler/pliron.md:47
+#: ../../../compiler/pliron.md:15
 msgid "**`dialect-mir`**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:47
-msgid "Rust semantics -- tuples, enums, slices, checked arithmetic"
+#: ../../../compiler/pliron.md:15
+msgid "Rust types, slices, enums, checked math, bounds asserts"
 msgstr ""
 
-#: ../../../compiler/pliron.md:47
-msgid "`mir.extract_field`, `mir.get_discriminant`"
+#: ../../../compiler/pliron.md:15
+msgid "`mir.extract_field`, `mir.assert`"
 msgstr ""
 
-#: ../../../compiler/pliron.md:48
-msgid "**LLVM dialect**"
+#: ../../../compiler/pliron.md:16
+msgid "**`dialect-cute`**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:48
-msgid "Machine-near operations -- integer math, memory, control flow"
+#: ../../../compiler/pliron.md:16
+msgid "CuTe layouts, TMA pipelines, and Tensor Core MMA (preview)"
 msgstr ""
 
-#: ../../../compiler/pliron.md:48
-msgid "`llvm.add`, `llvm.load`, `llvm.br`"
+#: ../../../compiler/pliron.md:16
+msgid "`cute.zipped_divide`, `cute.tiled_gemm`"
 msgstr ""
 
-#: ../../../compiler/pliron.md:49
+#: ../../../compiler/pliron.md:17
 msgid "**`dialect-nvvm`**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:49
-msgid "GPU intrinsics -- thread indexing, warp shuffles, TMA, WGMMA"
+#: ../../../compiler/pliron.md:17
+msgid "NVIDIA hardware registers, shuffles, barriers, TMA, TMEM"
 msgstr ""
 
-#: ../../../compiler/pliron.md:49
+#: ../../../compiler/pliron.md:17
 msgid "`nvvm.read_ptx_sreg_tid_x`, `nvvm.shfl_sync`"
 msgstr ""
 
-#: ../../../compiler/pliron.md:51
+#: ../../../compiler/pliron.md:18
+msgid "**`pliron-llvm`**"
+msgstr ""
+
+#: ../../../compiler/pliron.md:18
+msgid "Machine-level integers, pointers, GEPs, and control flow"
+msgstr ""
+
+#: ../../../compiler/pliron.md:18
+msgid "`llvm.add`, `llvm.load`, `llvm.cond_br`"
+msgstr ""
+
+#: ../../../compiler/pliron.md:20
 msgid ""
-"Without an extensible IR, we would have to either jam Rust enums into LLVM "
-"IR (losing semantic information) or build separate IR frameworks for each "
-"level of the pipeline. MLIR lets us define all three as dialects in a single "
-"system and lower between them with well-typed passes."
+"Upstream MLIR lives inside the C++ LLVM monorepo (requiring CMake, TableGen, "
+"and gigabytes of C++ build artifacts). Pliron gives cuda-oxide the same "
+"dialect, region, pass-manager, and DialectConversion model in pure Rust:"
 msgstr ""
 
-#: ../../../compiler/pliron.md:56
-msgid "Enter pliron"
-msgstr ""
-
-#: ../../../compiler/pliron.md:58
-msgid ""
-"MLIR's dialect-and-lowering model is the right abstraction for cuda-oxide: "
-"keep high-level semantics in the IR while progressively lowering toward code "
-"the GPU backend can consume. The question is implementation fit. Upstream "
-"MLIR is part of the LLVM C++ ecosystem, while cuda-oxide is a Rust compiler "
-"project built around Rust crates, Rust types, and Cargo workflows."
-msgstr ""
-
-#: ../../../compiler/pliron.md:64
-msgid ""
-"[Pliron](https://github.com/vaivaswatha/pliron) is an MLIR-inspired "
-"extensible compiler IR framework written in **pure Rust**. It follows the "
-"same conceptual model -- operations, regions, basic blocks, types, "
-"attributes, dialects, passes -- while fitting naturally into a Rust-native "
-"compiler stack."
-msgstr ""
-
-#: ../../../compiler/pliron.md:69
+#: ../../../compiler/pliron.md:22
 msgid "Aspect"
 msgstr ""
 
-#: ../../../compiler/pliron.md:69
-msgid "pliron"
+#: ../../../compiler/pliron.md:22
+msgid "pliron (`=0.20.0`)"
 msgstr ""
 
-#: ../../../compiler/pliron.md:69
-msgid "Upstream MLIR"
+#: ../../../compiler/pliron.md:22
+msgid "Upstream C++ MLIR"
 msgstr ""
 
-#: ../../../compiler/pliron.md:71
-msgid "Language"
+#: ../../../compiler/pliron.md:24
+msgid "**Language**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:71
+#: ../../../compiler/pliron.md:24
 msgid "Pure Rust"
 msgstr ""
 
-#: ../../../compiler/pliron.md:71
-msgid "C++ with Python bindings"
+#: ../../../compiler/pliron.md:24
+msgid "C++ (plus FFI glue)"
 msgstr ""
 
-#: ../../../compiler/pliron.md:72
-msgid "Build system"
+#: ../../../compiler/pliron.md:25
+msgid "**Build**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:72
+#: ../../../compiler/pliron.md:25
 msgid "`cargo build`"
 msgstr ""
 
-#: ../../../compiler/pliron.md:72
-msgid "CMake + full LLVM build"
+#: ../../../compiler/pliron.md:25
+msgid "CMake + LLVM monorepo"
 msgstr ""
 
-#: ../../../compiler/pliron.md:73
-msgid "DSLs required"
+#: ../../../compiler/pliron.md:26
+msgid "**Op definitions**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:73
-msgid "None -- just Rust macros"
+#: ../../../compiler/pliron.md:26
+msgid "Rust structs + `#[pliron_op]` macro"
 msgstr ""
 
-#: ../../../compiler/pliron.md:73
-msgid "TableGen, ODS"
+#: ../../../compiler/pliron.md:26
+msgid "TableGen / ODS DSLs"
 msgstr ""
 
-#: ../../../compiler/pliron.md:74
-msgid "Debugging"
+#: ../../../compiler/pliron.md:27
+msgid "**Debugging**"
 msgstr ""
 
-#: ../../../compiler/pliron.md:74
-msgid "Standard Rust tooling (`dbg!`, rust-gdb)"
+#: ../../../compiler/pliron.md:27
+msgid "Standard Rust tests and debuggers"
 msgstr ""
 
-#: ../../../compiler/pliron.md:74
-msgid "gdb on C++ templates"
+#: ../../../compiler/pliron.md:27
+msgid "C++ template frames + FFI boundary"
 msgstr ""
 
-#: ../../../compiler/pliron.md:75
-msgid "Extensibility"
+#: ../../../compiler/pliron.md:31
+msgid "Core Data Structures"
 msgstr ""
 
-#: ../../../compiler/pliron.md:75
-msgid "Add a dialect as a Rust crate"
+#: ../../../compiler/pliron.md:33
+msgid "Context and Generational Arenas (Ptr<T>)"
 msgstr ""
 
-#: ../../../compiler/pliron.md:75
-msgid "C++ extension against LLVM headers"
+#: ../../../compiler/pliron.md:33
+msgid "<T>"
 msgstr ""
 
-#: ../../../compiler/pliron.md:76
-msgid "Dependency weight"
-msgstr ""
-
-#: ../../../compiler/pliron.md:76
-msgid "One published crate"
-msgstr ""
-
-#: ../../../compiler/pliron.md:76
-msgid "Gigabytes of LLVM build artifacts"
-msgstr ""
-
-#: ../../../compiler/pliron.md:78
+#: ../../../compiler/pliron.md:35
 msgid ""
-"For cuda-oxide, this means the entire compiler -- from MIR import to LLVM IR "
-"export -- stays within the same Rust build and debugging environment as the "
-"rest of the project. Pliron gives us the extensible IR structure we need "
-"without moving the compiler out of the Rust ecosystem."
+"A `Context` owns every IR object in a compilation unit (operations, basic "
+"blocks, regions, and uniqued types) inside generational arenas (`slotmap`):"
 msgstr ""
 
-#: ../../../compiler/pliron.md:83
-msgid "Core data structures"
-msgstr ""
-
-#: ../../../compiler/pliron.md:85
+#: ../../../compiler/pliron.md:37
 msgid ""
-"Pliron's IR is built from a handful of core types. Understanding these is "
-"the key to reading (and writing) dialect code."
-msgstr ""
-
-#: ../../../compiler/pliron.md:88
-msgid "Context"
-msgstr ""
-
-#: ../../../compiler/pliron.md:90
-msgid ""
-"The `Context` is the central data structure that owns *all* IR data -- "
-"operations, basic blocks, regions, types, attributes, and dialect "
-"registrations. Think of it as the arena allocator for your entire "
-"compilation unit."
-msgstr ""
-
-#: ../../../compiler/pliron.md:94
-msgid ""
-"// Simplified -- the real Context has more fields\n"
+"// Simplified view of pliron::context::Context\n"
 "pub struct Context {\n"
 "    operations: SlotMap<Ptr<Operation>, Operation>,\n"
 "    basic_blocks: SlotMap<Ptr<BasicBlock>, BasicBlock>,\n"
 "    regions: SlotMap<Ptr<Region>, Region>,\n"
 "    dialects: HashMap<DialectName, Dialect>,\n"
-"    type_store: TypeStore,     // uniqued (deduplicated) types\n"
-"    // Attributes are not stored centrally -- see \"Types and attributes\" "
-"below.\n"
+"    type_store: TypeStore,\n"
 "}\n"
 msgstr ""
 
-#: ../../../compiler/pliron.md:106
+#: ../../../compiler/pliron.md:48
 msgid ""
-"Pliron uses **generational arenas** (from the `slotmap` crate) instead of "
-"`Box`-allocated heap nodes. This gives you:"
+"Instead of holding raw pointers or `Rc<RefCell<...>>` graphs, IR code passes "
+"lightweight `Copy` handles (`Ptr<Operation>`, `Ptr<BasicBlock>`) containing "
+"a 32-bit slot index plus a non-zero generation counter:"
 msgstr ""
 
-#: ../../../compiler/pliron.md:109
+#: ../../../compiler/pliron.md:50
+msgid "`ptr.deref(ctx)` borrows `&T` immutably from `ctx`."
+msgstr ""
+
+#: ../../../compiler/pliron.md:51
+msgid "`ptr.deref_mut(ctx)` borrows `&mut T` mutably from `ctx`."
+msgstr ""
+
+#: ../../../compiler/pliron.md:52
 msgid ""
-"**O(1) insert and remove** -- no tree rebalancing, no linked-list traversal."
+"Deleting an operation bumps its slot generation, so any stale "
+"`Ptr<Operation>` panics cleanly instead of reading a recycled node."
 msgstr ""
 
-#: ../../../compiler/pliron.md:110
+#: ../../../compiler/pliron.md:54
+msgid "Operations, Types, and Attributes"
+msgstr ""
+
+#: ../../../compiler/pliron.md:56
 msgid ""
-"**Stable indices** -- inserting or removing an element does not invalidate "
-"other indices."
+"Every operation belongs to a dialect (`dialect.op_name`) and is defined with "
+"proc macros from `pliron-derive`:"
 msgstr ""
 
-#: ../../../compiler/pliron.md:112
-msgid ""
-"**Generational versioning** -- each slot carries a generation counter. If "
-"you delete an operation and the slot gets reused, any old reference will "
-"have a stale generation and fail at runtime instead of silently reading "
-"garbage."
-msgstr ""
-
-#: ../../../compiler/pliron.md:116
-msgid ""
-"Every piece of IR is stored inside the Context. You never hold a direct "
-"`&mut Operation` across function boundaries -- you hold a `Ptr<Operation>` "
-"and deref it through the Context when needed."
-msgstr ""
-
-#: ../../../compiler/pliron.md:120
-msgid "Operations"
-msgstr ""
-
-#: ../../../compiler/pliron.md:122
-msgid ""
-"An **operation** is a single node in the IR graph. It has operands (inputs), "
-"results (outputs), attributes (compile-time metadata), and optionally "
-"regions (nested structure for things like function bodies and loop nests)."
-msgstr ""
-
-#: ../../../compiler/pliron.md:126
-msgid ""
-"Every operation belongs to a dialect. The naming convention is "
-"`dialect_name.op_name`:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:129
+#: ../../../compiler/pliron.md:58
 msgid ""
 "#[pliron_op(name = \"mir.func\", dialect = \"mir\")]\n"
 "pub struct MirFuncOp;\n"
 "\n"
 "#[pliron_op(name = \"nvvm.read_ptx_sreg_tid_x\", dialect = \"nvvm\")]\n"
 "pub struct ReadPtxSregTidXOp;\n"
-"\n"
-"#[pliron_op(name = \"llvm.add\", dialect = \"llvm\")]\n"
-"pub struct AddOp;\n"
 msgstr ""
 
-#: ../../../compiler/pliron.md:140
+#: ../../../compiler/pliron.md:66
 msgid ""
-"The `#[pliron_op(...)]` proc macro (from `pliron-derive`) generates the "
-"boilerplate for registering the operation with its dialect, assigning it an "
-"opcode, and wiring up the `Op` trait. You define the operation's semantics "
-"by implementing `Verify`, `Printable`, and `Parsable`."
+"**Types (`#[pliron_type]`) are uniqued**: Creating `MirTupleType { types: "
+"vec![i32, f32] }` twice returns the same `Ptr<TypeObj>`, making type "
+"equality a pointer comparison."
 msgstr ""
 
-#: ../../../compiler/pliron.md:145
-msgid "Types and attributes"
-msgstr ""
-
-#: ../../../compiler/pliron.md:147
+#: ../../../compiler/pliron.md:67
 msgid ""
-"**Types** represent data types in the IR. Pliron's built-in dialect provides "
-"integers (`i1`, `i32`, `i64`) and floats (`f32`, `f64`). cuda-oxide's MIR "
-"dialect extends these with Rust-specific types:"
+"**Attributes (`#[pliron_attr]`) are stored inline per operation** (matching "
+"MLIR's modern properties design). Large shared payloads such as constant "
+"lookup tables can opt into deduplication explicitly via `UniquedKey<T>`."
 msgstr ""
 
-#: ../../../compiler/pliron.md:151
+#: ../../../compiler/pliron.md:69
+msgid "Memory-Safe Def-Use Chains"
+msgstr ""
+
+#: ../../../compiler/pliron.md:71
 msgid ""
-"#[pliron_type(name = \"mir.tuple\", dialect = \"mir\")]\n"
-"pub struct MirTupleType {\n"
-"    pub types: Vec<Ptr<TypeObj>>,\n"
-"}\n"
-"\n"
-"#[pliron_type(name = \"mir.slice\", dialect = \"mir\")]\n"
-"pub struct MirSliceType {\n"
-"    pub element_ty: Ptr<TypeObj>,\n"
-"}\n"
-"\n"
-"#[pliron_type(name = \"mir.enum\", dialect = \"mir\")]\n"
-"pub struct MirEnumType {\n"
-"    pub name: String,\n"
-"    pub discriminant_ty: Ptr<TypeObj>,\n"
-"    pub variant_names: Vec<String>,\n"
-"    // ...\n"
-"}\n"
+"Every SSA `Value` in Pliron is either an operation result or a basic-block "
+"argument (Pliron's representation of PHI nodes):"
 msgstr ""
 
-#: ../../../compiler/pliron.md:171
-msgid ""
-"**Attributes** attach compile-time metadata to operations -- constant "
-"values, flags, predicate kinds, cast kinds, and so on."
-msgstr ""
-
-#: ../../../compiler/pliron.md:174
-msgid "Types and attributes are stored differently:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:176
-msgid ""
-"**Types are uniqued** (deduplicated). If you create two `MirTupleType "
-"{ types: vec![i32, f32] }` instances, pliron stores only one copy and hands "
-"back the same pointer. Type equality becomes a pointer comparison instead of "
-"a deep structural compare."
-msgstr ""
-
-#: ../../../compiler/pliron.md:180
-msgid ""
-"**Attributes are not uniqued by default.** Each operation carries its own "
-"attribute values inline. This matches how MLIR's \"properties\" work -- MLIR "
-"originally uniqued attributes too, found that mutation and per-op state were "
-"awkward, and introduced properties as the unstored, per-op alternative. "
-"Pliron skipped that detour and started with the property-shaped design."
-msgstr ""
-
-#: ../../../compiler/pliron.md:187
-msgid ""
-"If you do want to dedup an attribute (for example, a 4 KB constant lookup "
-"table that many ops reference), opt into uniquing per-attribute via the "
-"`uniqued_any` utility. The pattern is to wrap the heavy payload in a "
-"`UniquedKey<T>` and store the key inside the attribute:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:192
-msgid ""
-"struct SomeData { /* large or expensive-to-compare payload */ }\n"
-"\n"
-"#[pliron_attr(name = \"...\", dialect = \"...\")]\n"
-"pub struct SomeDataAttr(pub UniquedKey<SomeData>);\n"
-msgstr ""
-
-#: ../../../compiler/pliron.md:199
-msgid ""
-"Now `SomeDataAttr` is a small handle that compares by key; the underlying "
-"`SomeData` lives once in the uniquing table."
-msgstr ""
-
-#: ../../../compiler/pliron.md:202
-msgid "Ptr\\<T\\> -- safe arena references"
-msgstr ""
-
-#: ../../../compiler/pliron.md:204
-msgid ""
-"`Ptr<T>` is pliron's equivalent of a pointer into the arena. Under the hood, "
-"it is composed of two fields:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:207
-msgid ""
-"pub struct Ptr<T> {\n"
-"    index: u32,           // slot index in the arena\n"
-"    version: NonZeroU32,  // generational version\n"
-"    _phantom: PhantomData<T>,\n"
-"}\n"
-msgstr ""
-
-#: ../../../compiler/pliron.md:215
-msgid ""
-"The **version** field is what makes this safe. When you delete an operation, "
-"pliron bumps the generation counter on that slot. If someone later tries to "
-"dereference an old `Ptr<Operation>` whose version no longer matches the "
-"slot's current generation, the access fails instead of reading the new "
-"(unrelated) occupant."
-msgstr ""
-
-#: ../../../compiler/pliron.md:221
-msgid ""
-"The `PhantomData<T>` ensures type safety at compile time -- you cannot "
-"accidentally use a `Ptr<Operation>` to index into the `BasicBlock` arena. "
-"The compiler won't let you."
-msgstr ""
-
-#: ../../../compiler/pliron.md:226
-msgid "You interact with arena contents through the Context:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:228
-msgid "`ptr.deref(ctx)` returns a shared reference (`&T`)."
-msgstr ""
-
-#: ../../../compiler/pliron.md:229
-msgid "`ptr.deref_mut(ctx)` returns an exclusive reference (`&mut T`)."
-msgstr ""
-
-#: ../../../compiler/pliron.md:231
-msgid ""
-"This follows Rust's borrow model -- the Context is the owner, and you borrow "
-"through it."
-msgstr ""
-
-#: ../../../compiler/pliron.md:235
-msgid "Def-use chains (memory-safe)"
-msgstr ""
-
-#: ../../../compiler/pliron.md:237
-msgid "In any compiler IR, you need to answer two questions constantly:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:239
-msgid ""
-"**Use-def**: \"Where is this value defined?\" (Given a use, find the "
-"definition.)"
-msgstr ""
-
-#: ../../../compiler/pliron.md:240
-msgid ""
-"**Def-use**: \"Where is this value used?\" (Given a definition, find all "
-"uses.)"
-msgstr ""
-
-#: ../../../compiler/pliron.md:242
-msgid ""
-"Traditional compilers implement these chains with raw pointers and manual "
-"bookkeeping. Forget to update a use-list when you delete an operation? "
-"Dangling pointer. Replace a value but miss one use? Stale reference. Welcome "
-"to your afternoon of debugging a segfault in `opt -O2`."
-msgstr ""
-
-#: ../../../compiler/pliron.md:247
-msgid ""
-"Pliron implements def-use chains using Rust's type system. A `Value` in "
-"pliron is an enum:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:250
+#: ../../../compiler/pliron.md:73
 msgid ""
 "pub enum Value {\n"
 "    OpResult { op: Ptr<Operation>, index: usize },\n"
@@ -545,64 +279,27 @@ msgid ""
 "}\n"
 msgstr ""
 
-#: ../../../compiler/pliron.md:257
+#: ../../../compiler/pliron.md:80
 msgid ""
-"Every value is either the result of an operation or an argument to a basic "
-"block. Each definition tracks the set of all its uses, and each use stores a "
-"pointer back to its definition. When you call `replace_all_uses_with`, both "
-"sides update automatically."
+"Definitions track their uses and uses point back to their definitions inside "
+"the arena. Calling `replace_all_uses_with` or erasing an operation updates "
+"both sides automatically without dangling `Value*` pointers."
 msgstr ""
 
-#: ../../../compiler/pliron.md:262
-msgid "This means:"
+#: ../../../compiler/pliron.md:84
+msgid "Op Interfaces and PassManager"
 msgstr ""
 
-#: ../../../compiler/pliron.md:264
+#: ../../../compiler/pliron.md:86
 msgid ""
-"**No dangling references** -- removing an operation updates all use-lists."
+"Cross-cutting compiler passes (verification, printing, and dialect lowering) "
+"dispatch through **op interfaces** (`#[op_interface]`) rather than giant "
+"central `match` statements:"
 msgstr ""
 
-#: ../../../compiler/pliron.md:265
-msgid "**No stale uses** -- replacing a value propagates to every consumer."
-msgstr ""
-
-#: ../../../compiler/pliron.md:266
+#: ../../../compiler/pliron.md:88
 msgid ""
-"**No segfaults during IR transforms** -- the borrow checker and generational "
-"arenas prevent the entire class of bugs that plague C++ compiler frameworks."
-msgstr ""
-
-#: ../../../compiler/pliron.md:270
-msgid ""
-"If you are familiar with LLVM's `Value` / `Use` / `User` system, pliron's "
-"design serves the same purpose. The difference is that LLVM implements it "
-"with intrusive linked lists and raw `Value*` pointers, while pliron "
-"implements it with arena indices and `HashSet<UseNode>`. The semantics are "
-"similar, but the ownership model fits Rust IR transforms directly."
-msgstr ""
-
-#: ../../../compiler/pliron.md:277
-msgid "Op interfaces"
-msgstr ""
-
-#: ../../../compiler/pliron.md:279
-msgid ""
-"Most things you want to do across an entire IR -- verify it, print it, lower "
-"it to another dialect -- naturally express as \"every op that implements "
-"interface `X` knows how to do `X`\". Pliron makes that pattern first-class "
-"through **op interfaces**: small Rust traits, marked with `#[op_interface]`, "
-"that any op (or type, or attribute) can implement."
-msgstr ""
-
-#: ../../../compiler/pliron.md:285
-msgid ""
-"You define an interface like a normal Rust trait, with the `#[op_interface]` "
-"attribute on top:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:288
-msgid ""
-"use pliron::derive::op_interface;\n"
+"use pliron::derive::{op_interface, op_interface_impl};\n"
 "\n"
 "#[op_interface]\n"
 "pub trait MirToLlvmConversion {\n"
@@ -613,15 +310,6 @@ msgid ""
 "        operands_info: &OperandsInfo,\n"
 "    ) -> Result<()>;\n"
 "}\n"
-msgstr ""
-
-#: ../../../compiler/pliron.md:302
-msgid "Each op implements the interface with `#[op_interface_impl]`:"
-msgstr ""
-
-#: ../../../compiler/pliron.md:304
-msgid ""
-"use pliron::derive::op_interface_impl;\n"
 "\n"
 "#[op_interface_impl]\n"
 "impl MirToLlvmConversion for MirAddOp {\n"
@@ -631,168 +319,69 @@ msgid ""
 "        rewriter: &mut DialectConversionRewriter,\n"
 "        operands_info: &OperandsInfo,\n"
 "    ) -> Result<()> {\n"
-"        // ...lower MirAddOp into one or more LLVM dialect ops...\n"
+"        // Replace `mir.add` with `llvm.add` or `llvm.fadd`\n"
 "    }\n"
 "}\n"
 msgstr ""
 
-#: ../../../compiler/pliron.md:320
+#: ../../../compiler/pliron.md:114
 msgid ""
-"The framework then dispatches against the interface, not against a specific "
-"concrete op type. A pass that lowers MIR to LLVM looks roughly like:"
+"During lowering, DialectConversion queries `op_cast::<dyn "
+"MirToLlvmConversion>(op)` on each operation. Adding a new op only requires "
+"implementing the trait in its crate; dialect and interface registrations run "
+"automatically at link time when `Context::default()` initializes."
 msgstr ""
 
-#: ../../../compiler/pliron.md:324
+#: ../../../compiler/pliron.md:116
 msgid ""
-"// Inside DialectConversion::rewrite, for each op encountered:\n"
-"if let Some(converter) = op_cast::<dyn MirToLlvmConversion>(op) {\n"
-"    converter.convert(ctx, rewriter, operands_info)?;\n"
-"}\n"
+"Analysis and optimization passes follow the same discipline through "
+"`pliron::pass::{Pass, Passes, Analysis, AnalysisManager}`: analyses like "
+"`LoopInfo` and dominance are computed on demand and cached in "
+"AnalysisManager until a mutating `Pass` reports `IRStatus::Changed`."
 msgstr ""
 
-#: ../../../compiler/pliron.md:331
+#: ../../../compiler/pliron.md:120
+msgid "Dialects in cuda-oxide"
+msgstr ""
+
+#: ../../../compiler/pliron.md:122
 msgid ""
-"If you add a new MIR op tomorrow and write its `#[op_interface_impl]`, the "
-"lowering pass picks it up automatically -- no central match statement to "
-"update, no enum to grow. The same pattern is used for verification "
-"(`#[op_interface] trait Verify`), printing, and any other cross-cutting "
-"behavior."
+"cuda-oxide defines five Pliron dialects locally and consumes one upstream:"
 msgstr ""
 
-#: ../../../compiler/pliron.md:337
+#: ../../../compiler/pliron.md:124
 msgid ""
-"The same `#[op_interface]` / `#[op_interface_impl]` mechanism applies to "
-"types and attributes too: a type can implement `dyn MemorySemantics`, a "
-"constant attribute can implement `dyn TypedAttr`, and so on."
+"**dialect-mir**: Rust MIR types (`mir.tuple`, `mir.struct`, `mir.enum`, "
+"`mir.slice`, `mir.disjoint_slice`, address-spaced `mir.ptr`), checked/"
+"unchecked math, `mir.assert`, and control flow."
 msgstr ""
 
-#: ../../../compiler/pliron.md:342
+#: ../../../compiler/pliron.md:125
 msgid ""
-"Under the hood, `op_cast` is a small runtime lookup (one hash table probe) "
-"that maps the op's concrete type to the interface implementation the macros "
-"registered. It only fires during pass dispatch, not in the hot path of IR "
-"construction. The benefit is that adding a dialect is adding a crate -- "
-"never modifying a central enum or generics-tangled function signature."
+"**dialect-nvvm**: 592 typed NVIDIA GPU intrinsic ops (special registers, "
+"warp shuffles/votes/reductions, mbarrier, TMA, WGMMA, and tcgen05 / TMEM)."
 msgstr ""
 
-#: ../../../compiler/pliron.md:350
-msgid "How cuda-oxide uses pliron"
-msgstr ""
-
-#: ../../../compiler/pliron.md:352
+#: ../../../compiler/pliron.md:126
 msgid ""
-"The lowering path works with three dialects: cuda-oxide defines `dialect-"
-"mir` and `dialect-nvvm` locally (each as its own crate) and consumes the "
-"LLVM dialect from the upstream `pliron-llvm` crate. Two further local "
-"dialects sit off that path -- `dialect-iket` for in-kernel event tracing and "
-"`dialect-ptx` for structured terminal PTX -- and the sections below cover "
-"only the three above. Registration is automatic: every dialect, op, type, "
-"and attribute linked into the binary registers itself when a `Context` is "
-"created (`Context::default` runs all link-time registrations), so kernel "
-"authors and pass authors never have to think about dialect setup -- "
-"depending on the crate is the only thing you do."
+"**dialect-cute**: Semantic IR for cute-rs tensors, layouts, TMA pipelines, "
+"and Tensor Core MMAs exported to CUTLASS MLIR."
 msgstr ""
 
-#: ../../../compiler/pliron.md:363
-msgid "dialect-mir -- Rust semantics"
-msgstr ""
-
-#: ../../../compiler/pliron.md:365
+#: ../../../compiler/pliron.md:127
 msgid ""
-"`dialect-mir` captures Rust's mid-level IR as pliron operations, preserving "
-"semantic information that would be lost if we lowered directly to LLVM."
+"**pliron-llvm** (re-exported by llvm-export): Machine-level LLVM operations "
+"and types exported to .ll text."
 msgstr ""
 
-#: ../../../compiler/pliron.md:368
+#: ../../../compiler/pliron.md:128
 msgid ""
-"**Function definition**: `MirFuncOp` -- entry point for each device "
-"function, with typed block arguments matching the Rust function signature."
+"**dialect-iket** and **`dialect-ptx`**: Off-path dialects for in-kernel "
+"event tracing and structured PTX analysis/fuzzing."
 msgstr ""
 
-#: ../../../compiler/pliron.md:370
+#: ../../../compiler/pliron.md:130
 msgid ""
-"**Arithmetic and comparison**: checked and unchecked binary ops (`mir.add`, "
-"`mir.sub`, `mir.eq`, `mir.lt`, ...) that preserve Rust's overflow semantics."
-msgstr ""
-
-#: ../../../compiler/pliron.md:372
-msgid ""
-"**Aggregate types**: `MirTupleType`, `MirStructType`, `MirEnumType`, "
-"`MirSliceType`, `MirArrayType` -- first-class Rust compound types with "
-"operations like `mir.extract_field` and `mir.get_discriminant`."
-msgstr ""
-
-#: ../../../compiler/pliron.md:375
-msgid ""
-"**Memory and control flow**: `mir.load`, `mir.store`, `mir.ref`, `mir.goto`, "
-"`mir.cond_br`, `mir.return` -- with GPU address-space tracking (`global`, "
-"`shared`, `local`, `tmem`)."
-msgstr ""
-
-#: ../../../compiler/pliron.md:379
-msgid "LLVM dialect -- machine-near IR"
-msgstr ""
-
-#: ../../../compiler/pliron.md:381
-msgid ""
-"The LLVM dialect models LLVM IR as pliron operations, providing a 1:1 "
-"mapping to textual `.ll` files. Its modeling lives upstream in the `pliron-"
-"llvm` crate; cuda-oxide re-exports it (and adds the textual exporter) "
-"through the `llvm-export` crate."
-msgstr ""
-
-#: ../../../compiler/pliron.md:386
-msgid ""
-"**Arithmetic and casts**: all 19 LLVM binary ops (`llvm.add` through "
-"`llvm.frem`), plus 13 cast ops (`llvm.sext`, `llvm.trunc`, "
-"`llvm.bitcast`, ...)."
-msgstr ""
-
-#: ../../../compiler/pliron.md:388
-msgid ""
-"**Control flow**: `llvm.br`, `llvm.cond_br`, `llvm.switch`, `llvm.return`, "
-"`llvm.unreachable` -- with block arguments translated to PHI nodes on export."
-msgstr ""
-
-#: ../../../compiler/pliron.md:390
-msgid ""
-"**Textual export**: the `llvm_export::export` module emits valid LLVM IR "
-"text, including `@llvm.used` arrays and `!nvvm.annotations` metadata for GPU "
-"kernels."
-msgstr ""
-
-#: ../../../compiler/pliron.md:393
-msgid "dialect-nvvm -- GPU intrinsics"
-msgstr ""
-
-#: ../../../compiler/pliron.md:395
-msgid ""
-"`dialect-nvvm` wraps LLVM's NVPTX backend intrinsics as typed pliron "
-"operations."
-msgstr ""
-
-#: ../../../compiler/pliron.md:398
-msgid ""
-"**Thread indexing**: `nvvm.read_ptx_sreg_tid_x`, "
-"`nvvm.read_ptx_sreg_ctaid_x`, `nvvm.barrier0` -- the building blocks of "
-"`thread::index_1d()`."
-msgstr ""
-
-#: ../../../compiler/pliron.md:400
-msgid ""
-"**Warp-level primitives**: shuffle (`nvvm.shfl_sync`), vote, and reduce "
-"operations for warp-cooperative algorithms."
-msgstr ""
-
-#: ../../../compiler/pliron.md:402
-msgid ""
-"**Accelerator ops**: TMA bulk copies, WGMMA matrix multiply-accumulate "
-"(Hopper), and tcgen05 tensor core operations (Blackwell) -- the hardware "
-"instructions behind the [Advanced GPU Features](../advanced/tensor-memory-"
-"accelerator.md) chapters."
-msgstr ""
-
-#: ../../../compiler/pliron.md:407
-msgid ""
-"Each dialect is covered in detail in [Pliron Dialects](mlir-dialects.md)."
+"See [Pliron Dialects](mlir-dialects.md) for a closer look at the operations "
+"on the main SIMT lowering path."
 msgstr ""

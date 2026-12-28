@@ -47,9 +47,9 @@
     "branch" : "main",
     "commit" : 
     {
-      "date" : "2026-12-18 19:16:21 +0530",
-      "hash" : "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
-      "title" : "fix(mir-transforms): order loops by region and scale prep rounds (#1974)"
+      "date" : "2026-12-24 17:16:46 +0530",
+      "hash" : "92b68869333f8dc16146657942d95db292932b78",
+      "title" : "docs(cuda-oxide): refresh cuda-oxide-book for 0.5.0 with unified animated SVGs (#2011)"
     }
   },
   "type" : "branch",
