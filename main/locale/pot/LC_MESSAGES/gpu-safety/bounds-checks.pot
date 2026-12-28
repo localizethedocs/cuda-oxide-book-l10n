@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,13 +25,13 @@ msgstr ""
 msgid ""
 "Every `a[i]` in Rust compiles to a bounds comparison and a conditional trap "
 "branch. On a CPU branch predictor you rarely notice; inside a GPU inner "
-"loop, two extra checks per multiply-add cut naive `1024^3` SGEMM on RTX 5090 "
+"loop, two extra checks per multiply-add cut naive 1024^3 SGEMM on RTX 5090 "
 "from **7,160 GFLOPS** down to **2,940 GFLOPS**."
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:5
 msgid ""
-"`cuda-oxide` gives you **four ways** to remove per-element bounds checks, "
+"cuda-oxide gives you **four ways** to remove per-element bounds checks, "
 "ordered from simplest safe APIs to the unverified escape hatch:"
 msgstr ""
 
@@ -128,7 +128,7 @@ msgstr ""
 msgid ""
 "Those extra trap branches also split the loop body across basic blocks and "
 "block loop unrolling. Because `a.len()` is an opaque runtime parameter to "
-"`rustc`, the compiler cannot erase those checks unless you give it a strip "
+"rustc, the compiler cannot erase those checks unless you give it a strip "
 "view, a launch precondition, or a `#[verify]` proof."
 msgstr ""
 
@@ -176,8 +176,8 @@ msgstr ""
 #: ../../../gpu-safety/bounds-checks.md:69
 msgid ""
 "The emitted inner loop (`load a, load b, fma, advance, branch`) has zero "
-"trap branches and matches hand-written `unsafe` pointer code on `1024^3` "
-"SGEMM (`examples/gemm_views`):"
+"trap branches and matches hand-written `unsafe` pointer code on 1024^3 SGEMM "
+"(`examples/gemm_views`):"
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:71
@@ -237,7 +237,7 @@ msgid ""
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:81
-msgid "3. `requires`: Check Buffer Sizes Once on the Host"
+msgid "3. requires: Check Buffer Sizes Once on the Host"
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:83
@@ -291,7 +291,7 @@ msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:111
 msgid ""
-"4. `#[verify(no_oob_idx(...))]` (preview): Erase General & Shared-Memory "
+"4. #[verify(no_oob_idx(...))] (preview): Erase General & Shared-Memory "
 "Checks Safely"
 msgstr ""
 
@@ -318,8 +318,8 @@ msgstr ""
 #: ../../../gpu-safety/bounds-checks.md:118
 msgid ""
 "On 2-CTA Blackwell GEMM (`safe_gemm_sol_final`), Lean 4 erases all 36 per-"
-"kernel (`95` total across 3 specialized entries) shared-memory and barrier-"
-"array checks (`2,120 TFLOPS` on B200, `100%+` of `--unchecked-indexing`)."
+"kernel (95 total across 3 specialized entries) shared-memory and barrier-"
+"array checks (2,120 TFLOPS on B200, `100%+` of `--unchecked-indexing`)."
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:120
@@ -328,7 +328,7 @@ msgid ""
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:124
-msgid "5. The Unverified Escape Hatch: `unchecked_indexing`"
+msgid "5. The Unverified Escape Hatch: unchecked_indexing"
 msgstr ""
 
 #: ../../../gpu-safety/bounds-checks.md:126

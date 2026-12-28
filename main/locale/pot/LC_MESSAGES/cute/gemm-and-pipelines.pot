@@ -8,10 +8,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,7 +38,7 @@ msgstr ""
 #: ../../../cute/gemm-and-pipelines.md:9
 msgid ""
 "In `blockscale_gemm_cute`, one producer warp (warp 8) fills a 3-stage TMA "
-"ring buffer in shared memory while eight compute warps (warps `0..7`) load "
+"ring buffer in shared memory while eight compute warps (warps 0..7) load "
 "swizzled FP4 fragments and `Float8E8M0FNU` scales into `Mxf4TiledMma`:"
 msgstr ""
 
@@ -86,9 +87,9 @@ msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:49
 msgid ""
-"On datacenter Blackwell (`sm_100a`), two CTAs cooperate on a `256×352` "
-"output tile (`256×192` + `256×160` N-partitions sharing the A collector) and "
-"accumulate into Tensor Memory (TMEM)."
+"On datacenter Blackwell (sm_100a), two CTAs cooperate on a 256×352 output "
+"tile (256×192 + 256×160 N-partitions sharing the A collector) and accumulate "
+"into Tensor Memory (TMEM)."
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:51
@@ -96,7 +97,7 @@ msgid ""
 "`fp16_gemm_256x352_cute` expresses its cluster TMA, 5-stage "
 "`PipelineTmaUmma`, accumulator `PipelineUmmaAsync`, paired `Sm100TiledMma`, "
 "collective `Sm100Tmem::<512>`, and `Sm100TmemEpilogue` slices directly "
-"through **cute-rs** (`dialect-cute`):"
+"through **cute-rs** (dialect-cute):"
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:57
@@ -136,14 +137,13 @@ msgid ""
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:87
-msgid "3. Vera Rubin (`sm_107a`): `K = 64` MXFP8, B-Collector Reuse, and PDL"
+msgid "3. Vera Rubin (sm_107a): K = 64 MXFP8, B-Collector Reuse, and PDL"
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:89
 msgid ""
-"Vera Rubin (`sm_107a`) keeps the same `tcgen05` and `TMEM` programming model "
-"as SM100, and adds two hardware upgrades that `cute-rs` exposes directly in "
-"types:"
+"Vera Rubin (sm_107a) keeps the same tcgen05 and TMEM programming model as "
+"SM100, and adds two hardware upgrades that cute-rs exposes directly in types:"
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:91
@@ -151,17 +151,16 @@ msgid ""
 "**Deeper `K = 64` `MXFP8` Tensor Cores (`SM107BlockScaledMmaMXF8F6F4Op`):** "
 "Every 32 `Float8E4M3FN` values share one power-of-two `UE8M0` scale byte "
 "(`Sm1xxBlockScaleKMajor<32>`). One `K = 128` TMA stage holds a single 512-"
-"byte scale atom and feeds two `K = 64` MMA instructions (`sub_k = 0` and "
-"`1`)."
+"byte scale atom and feeds two `K = 64` MMA instructions (`sub_k = 0` and 1)."
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:92
 msgid ""
 "**Hardware B-collector reuse (`CollectorFill` + `CollectorLastUse`):** When "
-"a CTA computes a tall `256x128` output tile from two `128x128` `A` halves "
-"(`a0`, `a1`) and one shared `128x128` `B` tile, the first MMA stashes `B` "
-"inside the Tensor Core's B-collector so the second MMA reuses `B` without "
-"touching shared memory again:"
+"a CTA computes a tall 256x128 output tile from two 128x128 `A` halves (`a0`, "
+"`a1`) and one shared 128x128 `B` tile, the first MMA stashes `B` inside the "
+"Tensor Core's B-collector so the second MMA reuses `B` without touching "
+"shared memory again:"
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:94
@@ -187,7 +186,7 @@ msgstr ""
 #: ../../../cute/gemm-and-pipelines.md:108
 msgid ""
 "Both Rubin GEMM examples (`sm107_bf16_gemm_cute` and "
-"`sm107_mxfp8_gemm_cute`) also show **Programmatic Dependent Launch (`PDL`)** "
+"`sm107_mxfp8_gemm_cute`) also show **Programmatic Dependent Launch (PDL)** "
 "via `cute_rs::arch::{griddepcontrol_wait, griddepcontrol_launch_dependents}"
 "`, which lets the next kernel in a chain start prefetching weights while the "
 "previous kernel finishes writing its last output tiles."
@@ -267,7 +266,7 @@ msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:120
 msgid ""
-"2-CTA BF16 (`2.67 PFLOP/s`) and `K=64` MXFP8 + B-collector (`5.17 PFLOP/s`)."
+"2-CTA BF16 (2.67 PFLOP/s) and `K=64` MXFP8 + B-collector (5.17 PFLOP/s)."
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:121
@@ -279,8 +278,7 @@ msgid "`cuda-oxide/cute-rs-preview/models/nemotron3_moe_cute`"
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:121
-msgid ""
-"Block-scaled NVFP4 (`mxf4nvf4`) grouped MoE on B200 (`sm_100a`) & Rubin."
+msgid "Block-scaled NVFP4 (`mxf4nvf4`) grouped MoE on B200 (sm_100a) & Rubin."
 msgstr ""
 
 #: ../../../cute/gemm-and-pipelines.md:122

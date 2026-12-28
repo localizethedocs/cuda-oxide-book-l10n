@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,274 +23,34 @@ msgstr ""
 
 #: ../../../gpu-programming/launching-kernels.md:3
 msgid ""
-"Writing a kernel is only half the story. The host must load device code, "
-"configure the launch grid, marshal arguments, and dispatch the work to the "
-"GPU. The primary cuda-oxide launch path is `#[cuda_module]`: it embeds the "
-"generated device artifact into the host binary and generates typed launch "
-"methods. The lower-level `load_kernel_module` and `cuda_launch!` APIs remain "
-"available when you need explicit sidecar loading or custom launch code; note "
-"`cuda_launch!` is unsafe and must be wrapped in `unsafe { }`."
+"`#[cuda_module]` is the standard way to load and launch GPU kernels in cuda-"
+"oxide: it embeds the compiled .oxart bundle into your host binary and "
+"generates typed Rust methods for every `#[kernel]` inside the module."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:12
+#: ../../../gpu-programming/launching-kernels.md:9
 msgid ""
-"[CUDA Programming Guide -- Execution Configuration](https://docs.nvidia.com/"
-"cuda/cuda-programming-guide/#execution-configuration) for the authoritative "
-"reference on `<<<grid, block, smem, stream>>>` semantics."
+"Host launch flow: create a `CudaContext`, load the embedded module once, "
+"validate geometry with `prepare_*`, and enqueue the typed launch on a stream."
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:14
+msgid "1. Safe Contracted Launches (#[launch_contract] + PreparedLaunch)"
 msgstr ""
 
 #: ../../../gpu-programming/launching-kernels.md:16
-msgid "The launch lifecycle"
+msgid ""
+"Adding `#[launch_contract(...)]` declares the grid/block rank, exact block "
+"shape, and optional buffer-length `requires` invariants that your kernel "
+"relies on:"
 msgstr ""
 
 #: ../../../gpu-programming/launching-kernels.md:18
-msgid "Every kernel launch follows the same sequence:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:20
-msgid "**Initialize a CUDA context** -- bind to a GPU device."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:21
 msgid ""
-"**Load the device module** -- usually from the embedded artifact bundle."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:22
-msgid "**Look up the kernel function** -- by its PTX entry point name."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:23
-msgid ""
-"**Configure the grid** -- block dimensions, grid dimensions, shared memory."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:24
-msgid "**Launch** -- enqueue the kernel on a stream."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:25
-msgid "**Synchronize** -- wait for results (explicit or implicit)."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:31
-msgid ""
-"The kernel launch lifecycle. The host initializes a context, loads the "
-"device module, configures the grid, and launches via a typed method. The GPU "
-"scheduler dispatches blocks to SMs."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:36
-msgid ""
-"In practice, `#[cuda_module]` handles steps 2--5 behind a generated Rust "
-"API. You normally interact with context creation, `kernels::load`, and a "
-"typed method call."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:40
-msgid "`#[cuda_module]` -- typed arguments"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:42
-msgid ""
-"Wrap kernels in an inline `#[cuda_module]` module to generate a typed loader "
-"and one method per `#[kernel]`. The generated signature checks kernel "
-"arguments, but a raw `LaunchConfig` does not prove the kernel's indexing "
-"shape or resource requirements. The raw launch method is therefore unsafe."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:47
-msgid ""
-"raw LaunchConfig   -> unsafe launch\n"
-"PreparedLaunch<K>  -> safe launch of exactly K\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:52
-msgid ""
-"\"Synchronous\" here means that you provide a stream and enqueue "
-"immediately; GPU execution can still overlap the host until you synchronize."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:55
-msgid ""
-"use cuda_core::LaunchConfig;\n"
-"use cuda_core::{CudaContext, DeviceBuffer};\n"
-"use cuda_device::{DisjointSlice, cuda_module, kernel, thread};\n"
-"\n"
-"#[cuda_module]\n"
-"mod kernels {\n"
-"    use super::*;\n"
-"\n"
-"    #[kernel]\n"
-"    pub fn vecadd(a: &[f32], b: &[f32], mut c: DisjointSlice<f32>) {\n"
-"        let idx = thread::index_1d();\n"
-"        let i = idx.get();\n"
-"        if let Some(c_elem) = c.get_mut(idx) {\n"
-"            *c_elem = a[i] + b[i];\n"
-"        }\n"
-"    }\n"
-"}\n"
-"\n"
-"fn main() {\n"
-"    let ctx = CudaContext::new(0).unwrap();\n"
-"    let stream = ctx.default_stream();\n"
-"    let module = kernels::load(&ctx).unwrap();\n"
-"\n"
-"    let a = DeviceBuffer::from_host(&stream, &[1.0f32; 1024]).unwrap();\n"
-"    let b = DeviceBuffer::from_host(&stream, &[2.0f32; 1024]).unwrap();\n"
-"    let mut c = DeviceBuffer::<f32>::zeroed(&stream, 1024).unwrap();\n"
-"\n"
-"    // SAFETY: this is a 1D launch and all three buffers contain 1024 "
-"elements.\n"
-"    unsafe {\n"
-"        module.vecadd(&stream, LaunchConfig::for_num_elems(1024), &a, &b, "
-"&mut c)\n"
-"    }\n"
-"    .expect(\"Kernel launch failed\");\n"
-"\n"
-"    let result = c.to_host_vec(&stream).unwrap();\n"
-"    assert_eq!(result[0], 3.0);\n"
-"}\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:94
-msgid "Field-by-field breakdown"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:96
-msgid "Piece"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:96
-#: ../../../gpu-programming/launching-kernels.md:532
-msgid "Description"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:98
-msgid "`#[cuda_module]`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:98
-msgid "Generates loader and launch methods"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:99
-msgid "`kernels::load(&ctx)`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:99
-msgid "Loads the embedded artifact bundle"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:100
-msgid "`module.vecadd(...)`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:100
-msgid "Type-checks arguments; raw config requires `unsafe`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:101
-#: ../../../gpu-programming/launching-kernels.md:518
-msgid "`LaunchConfig`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:101
-msgid "Grid/block dimensions and smem"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:103
-msgid "Argument mapping"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:105
-msgid "The generated method maps kernel parameters to host values:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:107
-msgid "Kernel parameter"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:107
-msgid "Host argument"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:107
-msgid "GPU ABI"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:109
-msgid "`&[T]`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:109
-msgid "`&DeviceBuffer<T>`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:109
-#: ../../../gpu-programming/launching-kernels.md:110
-#: ../../../gpu-programming/launching-kernels.md:111
-msgid "Pointer + length"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:110
-msgid "`&mut [T]`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:110
-#: ../../../gpu-programming/launching-kernels.md:111
-msgid "`&mut DeviceBuffer<T>`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:111
-msgid "`DisjointSlice<T>`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:112
-msgid "scalar/raw pointer"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:112
-msgid "Same value"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:112
-msgid "Value directly"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:114
-msgid ""
-"Plain `&mut [T]` kernel parameters require `#[verify(no_oob_idx(...), "
-"disjoint_writes(...))]` (preview); unverified kernels take "
-"`DisjointSlice<T>` instead (see [The Safety Model](../gpu-safety/the-safety-"
-"model.md))."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:116
-msgid "Return value"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:118
-msgid ""
-"Raw typed launch methods return `Result<(), DriverError>`. The `Ok` case "
-"means the kernel was successfully **enqueued** -- not that it finished. To "
-"check for runtime errors (e.g., out-of-bounds trap), synchronize the stream "
-"or context afterward."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:123
-msgid "Safe prepared launches"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:125
-msgid "Declare the kernel's geometry when it is part of correctness:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:127
-msgid ""
-"use cuda_core::LaunchConfig1D;\n"
-"use cuda_device::{DisjointSlice, cuda_module, kernel, launch_bounds, "
-"launch_contract, thread};\n"
+"use cuda_core::{CudaContext, DeviceBuffer, LaunchConfig1D};\n"
+"use cuda_device::{DisjointSlice, kernel, launch_bounds, launch_contract, "
+"thread};\n"
+"use cuda_host::cuda_module;\n"
 "\n"
 "#[cuda_module]\n"
 "mod contracted {\n"
@@ -300,486 +60,250 @@ msgid ""
 "    #[launch_bounds(256)]\n"
 "    #[launch_contract(domain = 1, block = (256, 1, 1))]\n"
 "    pub fn vecadd(a: &[f32], b: &[f32], mut c: DisjointSlice<f32>) {\n"
-"        let idx = thread::index_1d();\n"
-"        let i = idx.get();\n"
-"\n"
-"        if let Some(c_elem) = c.get_mut(idx) {\n"
-"            *c_elem = a[i] + b[i];\n"
+"        if let Some((out, idx)) = c.get_mut_indexed() {\n"
+"            let i = idx.get();\n"
+"            *out = a[i] + b[i];\n"
 "        }\n"
 "    }\n"
 "}\n"
 "\n"
-"// SAFETY: this package embeds the artifact compiled from this `contracted` "
-"module.\n"
-"let module = unsafe { contracted::load(&ctx)? };\n"
-"let config = LaunchConfig1D::new(4, 256, 0);\n"
-"let prepared = module.prepare_vecadd(config)?;\n"
-"module.vecadd(&stream, &prepared, &a, &b, &mut c)?;\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:155
-msgid ""
-"Loading a contracted module is unsafe because the caller must ensure the "
-"selected artifact was compiled from this module. A matching package or "
-"kernel name alone does not prove that its ABI and launch requirements match. "
-"Once the correct artifact is loaded, preparation checks its declared launch "
-"contract."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:160
-msgid ""
-"`prepare_vecadd` checks the exact block shape, device limits, dynamic shared "
-"memory, context, and any cluster/cooperative requirements. `LaunchConfig1D` "
-"cannot represent active Y/Z dimensions, and `PreparedLaunch<vecadd>` cannot "
-"be used with another kernel. Preparation may fail; once it succeeds, the "
-"branded launch can be reused safely."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:166
-msgid ""
-"Cluster and cooperative attributes may be declared together "
-"(`#[cluster_launch(...)]` + `#[cooperative_launch]`). Preparation proves the "
-"cluster shape with `cuOccupancyMaxActiveClusters`, then requires the whole "
-"grid to fit in that concurrent cluster capacity so a cooperative "
-"`grid::sync()` cannot hang on non-resident blocks. An oversized grid fails "
-"preparation with `LaunchContractError::CooperativeGridTooLarge` (or a "
-"related cluster residency error) instead of submitting an unsound launch."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:174
-msgid ""
-"For a contracted kernel, the raw escape hatch is named `vecadd_unchecked` "
-"and remains unsafe. Uncontracted kernels expose only unsafe raw launch "
-"methods."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:177
-msgid "Compile-time policy configuration"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:179
-msgid ""
-"A kernel policy is a named collection of compile-time choices. It can "
-"describe tile shapes, operation atoms, launch bounds, loop-unroll factors, "
-"or any other configuration that a kernel library wants to expose."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:183
-msgid ""
-"Policies are represented by Rust types rather than runtime values. A generic "
-"kernel is monomorphized once for every concrete policy type used by the host:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:186
-msgid ""
-"transform::<SmallTilePolicy> -> transform_TID_<A>\n"
-"transform::<WideTilePolicy>  -> transform_TID_<B>\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:191
-msgid ""
-"Each specialization has its own PTX entry point and its own folded "
-"constants. The policy is not passed as a kernel argument, and the generated "
-"kernel does not contain a runtime branch that selects a policy."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:195
-msgid "Define a domain-specific policy"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:197
-msgid ""
-"`cuda_device::config::Policy` deliberately contains only a stable "
-"identifier. Kernel libraries extend it with associated types and constants "
-"that are meaningful for their domain:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:201
-msgid ""
-"use cuda_device::config::{\n"
-"    Atom, AtomKind, AtomSpec, Block, Global, Policy, PolicyId, RowMajor, "
-"Shape1, Thread, Tile,\n"
-"    TileSpec,\n"
-"};\n"
+"fn main() -> Result<(), Box<dyn std::error::Error>> {\n"
+"    let ctx = CudaContext::new(0)?;\n"
+"    let stream = ctx.default_stream();\n"
 "\n"
-"enum XorRotate {}\n"
-"impl AtomKind for XorRotate {}\n"
+"    // SAFETY: this binary embeds the artifact compiled from `contracted`.\n"
+"    let module = unsafe { contracted::load(&ctx)? };\n"
 "\n"
-"trait VectorPolicy: Policy {\n"
-"    type BlockTile: TileSpec<\n"
-"        Layout = RowMajor,\n"
-"        MemorySpace = Global,\n"
-"        Scope = Block,\n"
-"    >;\n"
+"    let a = DeviceBuffer::from_host(&stream, &[1.0f32; 1024])?;\n"
+"    let b = DeviceBuffer::from_host(&stream, &[2.0f32; 1024])?;\n"
+"    let mut c = DeviceBuffer::<f32>::zeroed(&stream, 1024)?;\n"
 "\n"
-"    type ElementAtom: AtomSpec<\n"
-"        Kind = XorRotate,\n"
-"        Scope = Thread,\n"
-"    >;\n"
+"    let prepared = module.prepare_vecadd(LaunchConfig1D::new(4, 256, 0))?;\n"
+"    module.vecadd(&stream, &prepared, &a, &b, &mut c)?;\n"
 "\n"
-"    const MAX_THREADS: u32;\n"
-"    const MIN_BLOCKS: u32;\n"
-"    const ITEMS_PER_THREAD: u32;\n"
-"    const UNROLL: u32;\n"
-"    const TAG: u32;\n"
+"    assert_eq!(c.to_host_vec(&stream)?[0], 3.0);\n"
+"    Ok(())\n"
 "}\n"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:230
+#: ../../../gpu-programming/launching-kernels.md:57
 msgid ""
-"`Tile`, `Atom`, `Shape`, layout, memory-space, and scope types are metadata. "
-"They do not allocate memory, provide pointer access, emit an instruction, or "
-"synchronize threads. The domain-specific trait and kernel implementation "
-"decide what those descriptions mean and which combinations are valid."
+"**`prepare_vecadd`** checks block dimensions, SM shared-memory and thread "
+"limits, context ownership, and any cluster/cooperative residency limits once "
+"on the CPU, returning a reusable `PreparedLaunch<vecadd>` token that cannot "
+"be passed to any other kernel."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:235
-msgid "Define concrete policies"
+#: ../../../gpu-programming/launching-kernels.md:58
+msgid ""
+"**Loading (`contracted::load`)** is the single `unsafe` step on a contracted "
+"module: the caller vouches that the embedded artifact matches this module's "
+"ABI."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:237
+#: ../../../gpu-programming/launching-kernels.md:59
 msgid ""
-"A concrete policy implements both `Policy` and the domain-specific policy "
-"trait:"
+"**Raw escape hatch**: Contracted kernels also generate "
+"`vecadd_unchecked(&stream, raw_config, ...)` (`unsafe`) for one-off "
+"geometries outside the contract."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:240
+#: ../../../gpu-programming/launching-kernels.md:63
+msgid "2. Raw Typed Launches (Uncontracted Kernels)"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:65
 msgid ""
-"enum SmallTilePolicy {}\n"
+"If a kernel omits `#[launch_contract]`, `#[cuda_module]` still type-checks "
+"every argument, and the launch method takes a raw `LaunchConfig` inside "
+"`unsafe` (because a raw `(grid_dim, block_dim)` tuple does not prove that "
+"`Y`/`Z` are inactive for `index_1d()`):"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:67
+msgid ""
+"use cuda_core::LaunchConfig;\n"
 "\n"
-"impl Policy for SmallTilePolicy {\n"
-"    const ID: PolicyId =\n"
-"        PolicyId::new(0x706f_6c69_6379_5f63, 1);\n"
-"}\n"
-"\n"
-"impl VectorPolicy for SmallTilePolicy {\n"
-"    type BlockTile =\n"
-"        Tile<Shape1<1024>, RowMajor, Global, Block>;\n"
-"\n"
-"    type ElementAtom =\n"
-"        Atom<XorRotate, Shape1<1>, Thread>;\n"
-"\n"
-"    const MAX_THREADS: u32 = 64;\n"
-"    const MIN_BLOCKS: u32 = 2;\n"
-"    const ITEMS_PER_THREAD: u32 = 16;\n"
-"    const UNROLL: u32 = 2;\n"
-"    const TAG: u32 = 0x1357_9bdf;\n"
-"}\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:263
-msgid ""
-"A second policy can select a different tile, launch bound, and unroll factor "
-"without duplicating the kernel:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:266
-msgid ""
-"enum WideTilePolicy {}\n"
-"\n"
-"impl Policy for WideTilePolicy {\n"
-"    const ID: PolicyId =\n"
-"        PolicyId::new(0x706f_6c69_6379_5f63, 2);\n"
-"}\n"
-"\n"
-"impl VectorPolicy for WideTilePolicy {\n"
-"    type BlockTile =\n"
-"        Tile<Shape1<4096>, RowMajor, Global, Block>;\n"
-"\n"
-"    type ElementAtom =\n"
-"        Atom<XorRotate, Shape1<1>, Thread>;\n"
-"\n"
-"    const MAX_THREADS: u32 = 256;\n"
-"    const MIN_BLOCKS: u32 = 1;\n"
-"    const ITEMS_PER_THREAD: u32 = 16;\n"
-"    const UNROLL: u32 = 4;\n"
-"    const TAG: u32 = 0x2468_ace0;\n"
-"}\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:289
-msgid ""
-"`PolicyId` is an explicit library-facing identity. Its namespace and value "
-"are supplied by the policy author and must remain stable while the policy's "
-"generated behavior remains unchanged. It is not derived from Rust `TypeId`, "
-"compiler mangling, a type name, or a compiler-generated hash."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:294
-msgid ""
-"cuda-oxide does not maintain a global policy-ID registry. A policy library "
-"is responsible for choosing its namespace and preventing duplicate IDs."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:297
-msgid "Use policy constants in a kernel"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:299
-msgid ""
-"Policy-associated constants can be used by supported compile-time attributes:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:301
-msgid ""
-"use cuda_device::{cuda_module, kernel, launch_bounds, launch_contract, "
-"thread};\n"
-"\n"
-"#[cuda_module]\n"
-"mod kernels {\n"
-"    use super::*;\n"
-"\n"
-"    #[kernel]\n"
-"    #[launch_bounds(P::MAX_THREADS, P::MIN_BLOCKS)]\n"
-"    #[launch_contract(domain = 1)]\n"
-"    pub unsafe fn transform<P: VectorPolicy>(\n"
-"        input: *const u32,\n"
-"        output: *mut u32,\n"
-"        count: u32,\n"
-"    ) {\n"
-"        let base =\n"
-"            thread::index_1d().get()\n"
-"                * P::ITEMS_PER_THREAD as usize;\n"
-"\n"
-"        let mut lane = 0;\n"
-"\n"
-"        #[unroll(P::UNROLL)]\n"
-"        while lane < count {\n"
-"            let index = base + lane as usize;\n"
-"\n"
-"            // SAFETY: the caller provides readable and writable storage\n"
-"            // for every active thread and keeps count within the tile.\n"
-"            let value =\n"
-"                unsafe { input.add(index).read_volatile() } ^ P::TAG;\n"
-"\n"
-"            unsafe {\n"
-"                output.add(index).write_volatile(value);\n"
-"            }\n"
-"\n"
-"            lane += 1;\n"
-"        }\n"
-"    }\n"
-"}\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:341
-msgid ""
-"rustc resolves the associated constants after monomorphization. cuda-oxide "
-"therefore sees concrete values for each specialization:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:344
-msgid ""
-"SmallTilePolicy:\n"
-"  launch_bounds = (64, 2)\n"
-"  unroll         = 2\n"
-"\n"
-"WideTilePolicy:\n"
-"  launch_bounds = (256, 1)\n"
-"  unroll         = 4\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:354
-msgid ""
-"`MAX_THREADS` specifies the maximum block size accepted by that "
-"specialization. It does not force every launch to use exactly that number of "
-"threads."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:357
-msgid ""
-"`MIN_BLOCKS` is a compiler occupancy hint represented by PTX "
-"`.minnctapersm`. It is not a grid or block dimension and is not enforced as "
-"launch geometry."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:361
-msgid ""
-"`UNROLL` is a partial-unroll factor. `UNROLL = 4` groups four loop "
-"iterations per transformed loop body; it does not limit the loop to four "
-"iterations. Runtime bounds and remainder iterations are preserved."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:365
-msgid ""
-"Invalid or unevaluatable policy expressions produce compilation errors "
-"instead of silently using default values."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:368
-msgid "Prepare a policy-specific launch"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:370
-msgid ""
-"Generic kernels generate generic host methods whose policy parameter selects "
-"the concrete kernel specialization:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:373
-msgid ""
-"use cuda_core::LaunchConfig1D;\n"
-"\n"
-"let small_launch =\n"
-"    module.prepare_transform::<SmallTilePolicy>(\n"
-"        LaunchConfig1D::new(1, 64, 0),\n"
-"    )?;\n"
-"\n"
-"let wide_launch =\n"
-"    module.prepare_transform::<WideTilePolicy>(\n"
-"        LaunchConfig1D::new(1, 256, 0),\n"
-"    )?;\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:387
-msgid ""
-"The generated launch contract is evaluated independently for each "
-"specialization:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:390
-msgid "`SmallTilePolicy` rejects blocks larger than 64 threads."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:391
-msgid "`WideTilePolicy` rejects blocks larger than 256 threads."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:393
-msgid ""
-"A prepared launch remains branded for the selected kernel specialization. A "
-"`PreparedLaunch` created for one policy cannot be passed to another policy's "
-"launch method."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:397
-msgid ""
-"The policy changes compile-time code generation and launch validation, but "
-"it does not prove raw-pointer memory safety. Kernels that accept raw "
-"pointers remain unsafe to call:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:401
-msgid ""
-"// SAFETY: the pointers cover the complete policy tile and remain valid\n"
-"// until the stream completes the launch.\n"
+"// SAFETY: 1D grid/block matches index_1d(), and all buffers hold 1024 "
+"elements.\n"
 "unsafe {\n"
-"    module.transform::<SmallTilePolicy>(\n"
-"        &stream,\n"
-"        &small_launch,\n"
-"        input,\n"
-"        output,\n"
-"        count,\n"
-"    )?;\n"
+"    module.vecadd(&stream, LaunchConfig::for_num_elems(1024), &a, &b, &mut "
+"c)?;\n"
 "}\n"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:415
-msgid "Where policy expressions apply"
+#: ../../../gpu-programming/launching-kernels.md:76
+msgid "Kernel Parameter"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:417
+#: ../../../gpu-programming/launching-kernels.md:76
+msgid "Host Argument"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:76
+msgid "Notes"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:78
+msgid "`&[T]`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:78
+msgid "`&DeviceBuffer<T>`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:78
+msgid "Splits into `(ptr, len)`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:79
+msgid "`DisjointSlice<T>`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:79
+#: ../../../gpu-programming/launching-kernels.md:80
+msgid "`&mut DeviceBuffer<T>`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:79
+msgid "Safe parallel output (`RowWidth` for runtime 2D)"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:80
+msgid "`&mut [T]`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:80
+msgid "Requires `#[verify(no_oob_idx, disjoint_writes)]`"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:81
+msgid "`T` (`Copy` scalar / struct)"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:81
+msgid "`T` by value"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:81
+msgid "Passed directly or as one `byval` slot"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:83
 msgid ""
-"Policy expressions can be used in `#[launch_bounds(...)]` and partial loop "
-"`#[unroll(...)]`. `launch_contract` fields, cluster dimensions, and dynamic "
-"shared-memory sizes take literal values."
+"Remember that `Ok(())` from a launch means the kernel was **enqueued** on "
+"`stream`, not that it finished executing; synchronize the stream (or call "
+"`to_host_vec`) to observe runtime traps or results."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:421
+#: ../../../gpu-programming/launching-kernels.md:85
 msgid ""
-"A policy-derived maximum launch bound can still be combined with a host "
-"launch contract. The contract and the policy maximum are checked separately "
-"for each monomorphized specialization."
+"For tuning one generic kernel across multiple block sizes and unroll factors "
+"without runtime arguments, see [Compile-Time Kernel Policies](closures-and-"
+"generics.md)."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:425
+#: ../../../gpu-programming/launching-kernels.md:89
+msgid "3. LaunchConfig Shapes"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:91
 msgid ""
-"Any additional named constants referenced by a policy-derived launch-bound "
-"maximum must be visible at module scope because the host launch contract is "
-"generated beside the kernel function."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:429
-msgid "Complete example"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:431
-msgid ""
-"The [`policy_config`](https://github.com/NVIDIA/cuda-rust/tree/main/cuda-"
-"oxide/crates/rustc-codegen-cuda/examples/policy_config) example defines two "
-"policies for one generic kernel and verifies that they produce:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:436
-msgid "distinct host-addressable PTX entries"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:437
-msgid "distinct `.maxntid` and `.minnctapersm` directives"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:438
-msgid "folded policy-specific constants"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:439
-msgid "different partial-unroll factors in raw LLVM IR"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:440
-msgid "policy-specific prepared-launch validation"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:442
-msgid "Build and inspect the generated artifacts without a GPU:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:444
-msgid ""
-"cargo oxide build policy_config\n"
+"use cuda_core::LaunchConfig;\n"
 "\n"
-"cargo run --release \\\n"
-"  --manifest-path cuda-oxide/crates/rustc-codegen-cuda/examples/"
-"policy_config/Cargo.toml \\\n"
-"  -- --verify-ptx\n"
+"// 1D helper: 256 threads/block, ceil(N / 256) blocks\n"
+"let cfg_1d = LaunchConfig::for_num_elems(n as u32);\n"
+"\n"
+"// Explicit 2D matrix grid with dynamic shared memory\n"
+"let cfg_2d = LaunchConfig {\n"
+"    grid_dim: ((cols + 15) / 16, (rows + 15) / 16, 1),\n"
+"    block_dim: (16, 16, 1),\n"
+"    shared_mem_bytes: 1024,\n"
+"};\n"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:452
+#: ../../../gpu-programming/launching-kernels.md:105
 msgid ""
-"Use `--release` for the verifier because compiler-generated specialization "
-"names can differ between build profiles. `PolicyId` remains the explicit, "
-"profile-independent policy identity."
+"See {ref}`Choosing block size <execution-choosing-block-size>` for occupancy "
+"rules of thumb."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:456
-msgid "`cuda_launch!` -- unsafe lower-level launch"
+#: ../../../gpu-programming/launching-kernels.md:109
+msgid "4. Typed Async Launches (cuda-async)"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:458
+#: ../../../gpu-programming/launching-kernels.md:111
 msgid ""
-"`cuda_launch!` is the explicit, unsafe escape hatch below `#[cuda_module]`. "
-"Its niche is modules loaded at runtime by name (a sidecar PTX/cubin/LTOIR "
-"artifact you choose manually), where no compile-time kernel signature exists "
-"to check against."
+"Enabling the `async` feature on `cuda-host` adds `{kernel}_async` (borrowing "
+"`&DeviceBuffer` / `&DeviceBox`) and `{kernel}_async_owned` (moving "
+"`DeviceBox` ownership for `'static` `tokio::spawn` tasks). Both return a "
+"lazy `DeviceOperation` with no stream argument:"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:463
+#: ../../../gpu-programming/launching-kernels.md:113
 msgid ""
-"Because the macro cannot verify the argument list, every use must sit inside "
-"an `unsafe { }` block. The caller promises that argument count, order, and "
-"types match the kernel's actual signature, and that pointer arguments are "
-"device-accessible. A mismatch is undefined behavior: the driver reads past "
-"the end of the args array, or the device dereferences junk."
+"use cuda_async::device_context::init_device_contexts;\n"
+"use cuda_async::device_operation::DeviceOperation;\n"
+"use std::future::IntoFuture;\n"
+"\n"
+"init_device_contexts(0, 1)?;\n"
+"let module = kernels::load_async(0)?;\n"
+"\n"
+"// Borrowed form (checked PreparedLaunch is safe here too):\n"
+"let op = module.vecadd_async(&prepared, &a_dev, &b_dev, &mut c_dev)?;\n"
+"op.await?; // or op.sync()? without Tokio\n"
+"\n"
+"// Owned form for spawning across Tokio tasks:\n"
+"let owned_op = module.vecadd_async_owned(&prepared, a_box, b_box, c_box)?;\n"
+"let (a_box, b_box, c_box) = tokio::spawn(owned_op.into_future()).await??;\n"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:469
+#: ../../../gpu-programming/launching-kernels.md:130
+msgid ""
+"See [Async GPU Programming](../async-programming/the-device-operation-"
+"model.md) for stream-pool scheduling and `and_then` / `zip!` composition."
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:134
+msgid "5. Cluster and Cooperative Launches"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:136
+msgid ""
+"**Thread Block Clusters (`#[cluster_launch(x, y, z)]`, sm_90+)**: Emits "
+"`.reqnctapercluster` in PTX and submits via `cuLaunchKernelEx` so blocks in "
+"a cluster can exchange data through Distributed Shared Memory "
+"(`cuda_device::cluster`)."
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:137
+msgid ""
+"**Grid-Wide Cooperative Sync (`#[cooperative_launch]`, sm_70+)**: Submits "
+"with `CU_LAUNCH_ATTRIBUTE_COOPERATIVE` so every block is co-resident when "
+"calling `cuda_device::grid::sync()`. When paired with `#[launch_contract]`, "
+"`prepare_*` queries `cuOccupancyMaxActiveClusters` / SM residency and "
+"returns `CooperativeGridTooLarge` up front if the grid exceeds single-wave "
+"device capacity."
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:141
+msgid "6. Low-Level Escape Hatch (cuda_launch!) and Artifact Policy"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:143
+msgid ""
+"When loading an external sidecar .ptx / .cubin / .ltoir file by name at "
+"runtime without a compile-time `#[cuda_module]`, use `load_kernel_module` + "
+"`unsafe { cuda_launch! { ... } }`:"
+msgstr ""
+
+#: ../../../gpu-programming/launching-kernels.md:145
 msgid ""
 "use cuda_host::{cuda_launch, load_kernel_module};\n"
 "\n"
-"let module = load_kernel_module(&ctx, \"vecadd\").unwrap();\n"
-"\n"
-"// SAFETY: args match vecadd, buffers are live, and the config is 1D with\n"
-"// bounds guarded by c.get_mut(idx).\n"
+"let module = load_kernel_module(&ctx, \"vecadd\")?;\n"
+"// SAFETY: argument types/count match `vecadd`, and buffers outlive the "
+"stream.\n"
 "unsafe {\n"
 "    cuda_launch! {\n"
 "        kernel: vecadd,\n"
@@ -787,573 +311,102 @@ msgid ""
 "        module: module,\n"
 "        config: LaunchConfig::for_num_elems(1024),\n"
 "        args: [slice(a), slice(b), slice_mut(c)]\n"
-"    }\n"
-"}\n"
-".expect(\"Kernel launch failed\");\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:488
-msgid ""
-"The wrappers in `args` produce the same host packet as the generated "
-"`#[cuda_module]` methods: `slice(...)` and `slice_mut(...)` push the `(ptr, "
-"len)` pair, scalar arguments push their value directly, and a closure or by-"
-"value struct pushes as a single byval value (the kernel boundary receives it "
-"as one `.param`, not as per-field flattened parameters)."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:495
-msgid "Artifact policy"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:497
-msgid ""
-"`#[cuda_module]` is a launch-surface feature, not a target-selection "
-"feature. It loads the embedded payload that the compiler placed in the host "
-"binary. Decisions such as PTX versus LTOIR, cubin versus fatbin, or single-"
-"arch versus multi-arch packaging live in the compiler and artifact/runtime "
-"loader layers. Keeping that policy separate lets the generated Rust launch "
-"methods stay stable as payload formats evolve."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:504
-msgid ""
-"PTX and cubin payloads load directly. NVVM IR records its target because pre-"
-"Blackwell GPUs use LLVM 7 typed pointers, while Blackwell and newer GPUs use "
-"opaque pointers. The loader uses that recorded target when invoking libNVVM."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:508
-msgid ""
-"NVVM IR and LTOIR normally compile for their original target. For a standard "
-"pre-Blackwell target such as `sm_86`, the loader can instead produce PTX and "
-"let the CUDA driver JIT it on Blackwell. This is not supported for suffixed "
-"targets such as `sm_90a`, or for running newer-GPU artifacts on older GPUs. "
-"The driver must also support the PTX version produced by the selected "
-"toolkit. CUDA error 222 means the toolkit is too new for the driver's PTX "
-"JIT; select a compatible toolkit or upgrade the driver. The {ref}"
-"`installation guide <installation-toolkit-driver-compatibility>` explains "
-"why this can differ from the normal LLVM-to-PTX path."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:520
-msgid "`LaunchConfig` specifies the grid shape:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:522
-msgid ""
-"use cuda_core::LaunchConfig;\n"
-"\n"
-"let config = LaunchConfig {\n"
-"    grid_dim: (num_blocks, 1, 1),\n"
-"    block_dim: (256, 1, 1),\n"
-"    shared_mem_bytes: 0,\n"
-"};\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:532
-msgid "Field"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:532
-msgid "Type"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:534
-msgid "`grid_dim`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:534
-#: ../../../gpu-programming/launching-kernels.md:535
-msgid "`(u32, u32, u32)`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:534
-msgid "Number of blocks in x, y, z"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:535
-msgid "`block_dim`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:535
-msgid "Threads per block in x, y, z"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:536
-msgid "`shared_mem_bytes`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:536
-msgid "`u32`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:536
-msgid "Dynamic shared memory per block"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:538
-msgid "`for_num_elems` helper"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:540
-msgid ""
-"For 1D data-parallel kernels, the common pattern is one thread per element:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:542
-msgid "let config = LaunchConfig::for_num_elems(N as u32);\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:546
-msgid ""
-"This uses 256 threads per block and computes the grid size via ceiling "
-"division: `grid_x = (N + 255) / 256`. It is a convenient 1D shape, but it is "
-"still raw data; only preparation ties a configuration to a kernel."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:550
-msgid "2D and 3D configurations"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:552
-msgid "For matrix operations, use 2D block and grid dimensions:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:554
-msgid ""
-"let config = LaunchConfig {\n"
-"    grid_dim: ((cols + 15) / 16, (rows + 15) / 16, 1),\n"
-"    block_dim: (16, 16, 1),\n"
-"    shared_mem_bytes: 0,\n"
-"};\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:562
-msgid ""
-"Inside the kernel, combine `threadIdx_x()` / `blockIdx_x()` with their "
-"`_y()` counterparts to compute row and column indices."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:565
-msgid "Choosing block size"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:567
-msgid ""
-"The block size is the single most important tuning parameter (see the {ref}"
-"`Execution Model <execution-choosing-block-size>` chapter for details). "
-"Quick guidelines:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:571
-msgid "**256** is a safe default for most kernels."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:572
-msgid "**Powers of 2** (128, 256, 512) align with warp boundaries."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:573
-msgid ""
-"Use `#[launch_bounds]` to hint the compiler about your intended block size."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:575
-msgid "Typed async launch"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:577
-msgid ""
-"With the `cuda-host` async feature enabled, `#[cuda_module]` also generates "
-"borrowed and owned async methods. These return lazy `DeviceOperation` values "
-"instead of enqueuing immediately. No stream is specified at launch time -- "
-"the scheduling policy chooses one when the operation is executed:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:582
-msgid ""
-"use cuda_async::device_context::init_device_contexts;\n"
-"use cuda_async::device_operation::DeviceOperation;\n"
-"\n"
-"init_device_contexts(0, 1)?;\n"
-"let module = kernels::load_async(0)?;\n"
-"\n"
-"// SAFETY: this is 1D, buffers contain 1024 elements, and module/scheduler "
-"share a context.\n"
-"let op = unsafe {\n"
-"    module.vecadd_async(\n"
-"        LaunchConfig::for_num_elems(1024),\n"
-"        &a_dev,\n"
-"        &b_dev,\n"
-"        &mut c_dev,\n"
-"    )\n"
-"}?;\n"
-"\n"
-"// Execute and wait\n"
-"op.sync()?;\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:603
-msgid ""
-"Use the owned form when the operation must be spawned or stored as a "
-"`'static` future:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:606
-msgid ""
-"use std::future::IntoFuture;\n"
-"\n"
-"// SAFETY: this is 1D, owned buffers contain 1024 elements, and contexts "
-"match.\n"
-"let op = unsafe {\n"
-"    module.vecadd_async_owned(\n"
-"        LaunchConfig::for_num_elems(1024),\n"
-"        a_dev,\n"
-"        b_dev,\n"
-"        c_dev,\n"
-"    )\n"
-"}?;\n"
-"\n"
-"let (a_dev, b_dev, c_dev) = tokio::spawn(op.into_future()).await??;\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:622
-msgid "Async buffer lifetimes"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:624
-msgid "Async launches are lazy, so pointer lifetimes matter:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:626
-msgid ""
-"raw pointer shape:\n"
-"  build op from CUdeviceptr\n"
-"  drop buffer\n"
-"  run op later  -> stale pointer\n"
-"\n"
-"borrowed typed shape:\n"
-"  build op from &DeviceBuffer\n"
-"  Rust keeps the buffer borrowed until op completes\n"
-"\n"
-"owned typed shape:\n"
-"  move DeviceBox into op\n"
-"  spawned task owns the allocation until completion\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:641
-msgid ""
-"For a contracted kernel, both async forms accept `&PreparedLaunch<K>` and "
-"are safe. `cuda_launch_async!` remains a lower-level unsafe migration API; "
-"its invocation must be inside an `unsafe` block. Raw pointer async launches "
-"are only correct when the caller can prove that the allocation outlives the "
-"lazy operation."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:647
-msgid "`.sync()` vs `.await`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:649
-msgid "Method"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:649
-msgid "What it does"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:651
-msgid "`.sync()`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:651
-msgid ""
-"Execute on the default scheduling policy, block the current thread until "
-"complete"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:652
-msgid "`.await`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:652
-msgid "Execute and yield the current async task (requires a Tokio runtime)"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:654
-msgid "Composing GPU work"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:656
-msgid ""
-"`DeviceOperation` supports functional composition. Chain operations with "
-"`and_then` and run independent work in parallel with `zip!`:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:659
-msgid ""
-"use cuda_async::zip;\n"
-"\n"
-"let forward_pass = layer1_op\n"
-"    .and_then(|output1| layer2_op(output1))\n"
-"    .and_then(|output2| layer3_op(output2));\n"
-"\n"
-"// Run two independent operations concurrently\n"
-"let combined = zip!(branch_a, branch_b);\n"
-"let (result_a, result_b) = combined.sync()?;\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:671
-msgid ""
-"Each operation in the chain is scheduled onto a stream only when it "
-"executes. The `and_then` combinator passes the output of one operation as "
-"input to the next, forming a lazy computation graph."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:676
-msgid ""
-"The [Async GPU Programming](../async-programming/the-device-operation-"
-"model.md) section covers `DeviceOperation`, scheduling policies, and stream "
-"management in depth."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:681
-msgid "Cluster launch"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:683
-msgid ""
-"Thread Block Clusters (Hopper and newer) allow blocks to cooperate beyond "
-"shared memory via **distributed shared memory** (DSMEM). To launch with "
-"clusters, add `#[cluster_launch]` to the kernel and include `cluster_dim` in "
-"the launch:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:687
-msgid ""
-"use cuda_device::{DisjointSlice, cluster, cluster_launch, kernel};\n"
-"\n"
-"#[kernel]\n"
-"#[cluster_launch(4, 1, 1)]\n"
-"pub fn cluster_kernel(mut out: DisjointSlice<u32>) {\n"
-"    let rank = cluster::block_rank();\n"
-"    // Blocks 0-3 can communicate via DSMEM\n"
+"    }?;\n"
 "}\n"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:698
+#: ../../../gpu-programming/launching-kernels.md:161
 msgid ""
-"On the host, the launch uses `launch_kernel_ex` (the extended launch API) "
-"with cluster dimensions. `cuda_launch!` supports this via the `cluster_dim` "
-"field:"
+"Embedded .oxart bundles load PTX and cubins directly, and invoke libNVVM / "
+"nvJitLink using recorded target metadata for NVVM IR and LTOIR payloads (see "
+"the {ref}`installation guide <installation-toolkit-driver-compatibility>` if "
+"the driver reports PTX version error `222`)."
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:701
-msgid ""
-"// SAFETY: args/config match cluster_kernel, including its 4-block cluster;\n"
-"// out_dev stays live through synchronization.\n"
-"unsafe {\n"
-"    cuda_launch! {\n"
-"        kernel: cluster_kernel,\n"
-"        stream: stream,\n"
-"        module: module,\n"
-"        config: config,\n"
-"        cluster_dim: (4, 1, 1),\n"
-"        args: [slice_mut(out_dev)]\n"
-"    }\n"
-"}\n"
-".expect(\"Cluster launch failed\");\n"
+#: ../../../gpu-programming/launching-kernels.md:165
+msgid "Common Launch Errors"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:718
-msgid ""
-"Cluster launch requires **Hopper (sm_90)** or newer. The maximum cluster "
-"size is typically 16 blocks. Use `cargo oxide build --arch sm_90` to target "
-"Hopper."
+#: ../../../gpu-programming/launching-kernels.md:167
+msgid "Driver Error"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:722
-msgid "Cooperative launch"
+#: ../../../gpu-programming/launching-kernels.md:167
+msgid "Typical Cause"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:724
-msgid ""
-"Grid-wide barriers (`cuda_device::grid::sync()` or `this_grid().sync()`) "
-"only work when every block in the grid is resident on the device at the same "
-"time. A **cooperative launch** asks the driver to guarantee exactly that; "
-"without it, blocks that have not been scheduled yet can never reach the "
-"barrier and the kernel deadlocks."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:730
-msgid ""
-"On the typed `#[cuda_module]` path, mark the kernel with "
-"`#[cooperative_launch]`. Every generated launch method (sync, async, and "
-"owned-async) then submits through `cuLaunchKernelEx` with the "
-"`CU_LAUNCH_ATTRIBUTE_COOPERATIVE` attribute set:"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:735
-msgid ""
-"use cuda_device::{DisjointSlice, cooperative_launch, grid, kernel};\n"
-"\n"
-"#[cuda_module]\n"
-"mod kernels {\n"
-"    use super::*;\n"
-"\n"
-"    #[kernel]\n"
-"    #[cooperative_launch]\n"
-"    pub fn grid_sync_kernel(mut out: DisjointSlice<u32>) {\n"
-"        // ... per-block work ...\n"
-"        grid::sync();\n"
-"        // ... grid-wide post-barrier work ...\n"
-"    }\n"
-"}\n"
-"\n"
-"let module = kernels::load(&ctx)?;\n"
-"// SAFETY: config satisfies the kernel's indexing, residency, and output "
-"bounds.\n"
-"unsafe { module.grid_sync_kernel(&stream, config, &mut out_dev) }?;\n"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:756
-msgid ""
-"Unlike `#[cluster_launch]`, the attribute changes nothing in the PTX; it "
-"only changes how the host submits the launch. The two attributes may be "
-"combined on one kernel, in which case both launch attributes go into the "
-"same `cuLaunchKernelEx` call."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:761
-msgid ""
-"The legacy (caller-unsafe) `cuda_launch!` macro offers the same behaviour "
-"through its `cooperative: true` field."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:765
-msgid ""
-"The whole grid must fit on the device in a single wave, or the driver "
-"rejects the launch with `CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE`. Size the "
-"grid from `cuOccupancyMaxActiveBlocksPerMultiprocessor` (blocks per SM × SM "
-"count) when in doubt."
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:771
-msgid "Common launch errors"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:773
-msgid "Error"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:773
-msgid "Likely cause"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:773
+#: ../../../gpu-programming/launching-kernels.md:167
 msgid "Fix"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:775
+#: ../../../gpu-programming/launching-kernels.md:169
 msgid "`CUDA_ERROR_INVALID_VALUE`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:775
-msgid "Grid or block dimensions are zero or exceed limits"
+#: ../../../gpu-programming/launching-kernels.md:169
+msgid "Zero grid/block axis or `> 1024` threads/block"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:775
-msgid "Check `LaunchConfig` values; max block is 1024 threads"
+#: ../../../gpu-programming/launching-kernels.md:169
+msgid "Check `LaunchConfig` dimensions"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:776
-msgid "`CUDA_ERROR_NOT_FOUND`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:776
-msgid "PTX entry point name doesn't match"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:776
-msgid "Verify `#[kernel]` name matches the loaded module"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:777
+#: ../../../gpu-programming/launching-kernels.md:170
 msgid "`CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:777
-msgid "Too much shared memory or too many registers per block"
+#: ../../../gpu-programming/launching-kernels.md:170
+msgid "Shared memory or per-block registers exceed SM"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:777
-msgid "Reduce `shared_mem_bytes` or block size; use `#[launch_bounds]`"
+#: ../../../gpu-programming/launching-kernels.md:170
+msgid "Lower `shared_mem_bytes` / block size or add `#[launch_bounds]`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:778
-msgid "`CUDA_ERROR_ILLEGAL_INSTRUCTION`"
+#: ../../../gpu-programming/launching-kernels.md:171
+msgid "`CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:778
-msgid "Kernel hit a trap (panic, assert failure, OOB)"
+#: ../../../gpu-programming/launching-kernels.md:171
+msgid "Grid exceeds single-wave SM residency"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:778
-msgid "Debug with `cargo oxide debug` or `gpu_printf!`"
+#: ../../../gpu-programming/launching-kernels.md:171
+msgid "Shrink grid to `active_blocks_per_sm * num_sms`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:779
+#: ../../../gpu-programming/launching-kernels.md:172
 msgid "`CUDA_ERROR_NO_BINARY_FOR_GPU`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:779
-msgid "PTX compiled for wrong architecture"
+#: ../../../gpu-programming/launching-kernels.md:172
+msgid "Cubin/PTX built for incompatible SM"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:779
-msgid "Rebuild with `--arch` matching your GPU"
+#: ../../../gpu-programming/launching-kernels.md:172
+msgid "Rebuild with matching `--arch sm_XX`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:780
-msgid "`CUDA_ERROR_UNSUPPORTED_PTX_VERSION` (222)"
+#: ../../../gpu-programming/launching-kernels.md:173
+msgid "`CUDA_ERROR_UNSUPPORTED_PTX_VERSION`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:780
-msgid "Driver cannot compile the PTX version in the module"
+#: ../../../gpu-programming/launching-kernels.md:173
+msgid "Toolkit PTX newer than installed driver (222)"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:780
-msgid "Select a compatible `CUDA_TOOLKIT_PATH` or upgrade the driver"
+#: ../../../gpu-programming/launching-kernels.md:173
+msgid "Upgrade driver or point `CUDA_TOOLKIT_PATH` at 13.0"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:781
-msgid "`CUDA_ERROR_NOT_INITIALIZED`"
+#: ../../../gpu-programming/launching-kernels.md:174
+msgid "`CUDA_ERROR_ILLEGAL_INSTRUCTION`"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:781
-msgid ""
-"`libcuda` missing, or the driver's CUDA major is older than the toolkit's"
+#: ../../../gpu-programming/launching-kernels.md:174
+msgid "Kernel hit `trap` (`panic!`, `assert!`, OOB)"
 msgstr ""
 
-#: ../../../gpu-programming/launching-kernels.md:781
-msgid ""
-"Install an R580+ driver; the error text names the files the loader tried"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:782
-msgid "`CUDA_ERROR_NOT_FOUND` (from a non-launch call)"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:782
-msgid "Driver symbol missing from the loaded `libcuda`"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:782
-msgid "Upgrade the driver to the toolkit's CUDA version"
-msgstr ""
-
-#: ../../../gpu-programming/launching-kernels.md:785
-msgid ""
-"The [Error Handling and Debugging](error-handling-and-debugging.md) chapter "
-"covers how to diagnose and fix kernel failures in detail."
+#: ../../../gpu-programming/launching-kernels.md:174
+msgid "Run `cargo oxide sanitize` or `cargo oxide debug`"
 msgstr ""

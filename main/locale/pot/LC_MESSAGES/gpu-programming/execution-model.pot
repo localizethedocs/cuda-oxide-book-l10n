@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,119 +23,110 @@ msgstr ""
 
 #: ../../../gpu-programming/execution-model.md:3
 msgid ""
-"This chapter covers the CUDA SIMT execution model -- how work is organized "
-"into threads, warps, blocks, and grids -- and how cuda-oxide exposes each "
-"level through safe, ergonomic Rust APIs."
+"Every CUDA kernel launch runs across a hierarchy of **threads**, **warps**, "
+"**blocks**, and a **grid**. This chapter shows how that hardware model works "
+"and how cuda-oxide exposes each level in Rust."
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:8
+#: ../../../gpu-programming/execution-model.md:6
 msgid ""
-"[CUDA Programming Guide -- Programming Model](https://docs.nvidia.com/cuda/"
-"cuda-programming-guide/#programming-model) for the authoritative reference "
-"on the CUDA execution model."
+"[CUDA Programming Guide: Programming Model](https://docs.nvidia.com/cuda/"
+"cuda-programming-guide/#programming-model) for NVIDIA's hardware "
+"specification."
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:12
-msgid "Threads, blocks, and grids"
+#: ../../../gpu-programming/execution-model.md:11
+msgid "Threads, Warps, Blocks, and Grids"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:14
-msgid ""
-"Every kernel launch creates a **grid** of **thread blocks**. The three-level "
-"hierarchy is the foundation of GPU programming:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:17
+#: ../../../gpu-programming/execution-model.md:13
 msgid "Level"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:17
-msgid "What it is"
+#: ../../../gpu-programming/execution-model.md:13
+msgid "What It Is"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:17
+#: ../../../gpu-programming/execution-model.md:13
 msgid "Size"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:17
-msgid "Key property"
+#: ../../../gpu-programming/execution-model.md:13
+msgid "Key Property"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:19
+#: ../../../gpu-programming/execution-model.md:15
 msgid "**Grid**"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:19
+#: ../../../gpu-programming/execution-model.md:15
 msgid "All blocks launched by one kernel call"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:19
-msgid "Up to 2³¹ - 1 blocks per dimension"
+#: ../../../gpu-programming/execution-model.md:15
+msgid "Up to $2^{31} - 1$ blocks/axis"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:19
-msgid "Blocks execute independently"
+#: ../../../gpu-programming/execution-model.md:15
+msgid "Blocks execute independently (unless clustered)"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:20
+#: ../../../gpu-programming/execution-model.md:16
 msgid "**Block**"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:20
-msgid "A group of threads that can cooperate"
+#: ../../../gpu-programming/execution-model.md:16
+msgid "Cooperating group of threads"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:20
-msgid "Up to 1024 threads"
+#: ../../../gpu-programming/execution-model.md:16
+msgid "Up to 1,024 threads"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:20
-msgid "Threads share fast on-chip memory"
+#: ../../../gpu-programming/execution-model.md:16
+msgid "Shares fast on-chip `SharedArray` SRAM"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:21
+#: ../../../gpu-programming/execution-model.md:17
 msgid "**Warp**"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:21
-msgid "32 consecutive threads within a block"
+#: ../../../gpu-programming/execution-model.md:17
+msgid "32 consecutive threads inside a block"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:21
-msgid "Always 32"
+#: ../../../gpu-programming/execution-model.md:17
+msgid "Always 32 lanes"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:21
-msgid "Execute instructions in lockstep (SIMT)"
+#: ../../../gpu-programming/execution-model.md:17
+msgid "Executes instructions in lockstep (SIMT)"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:23
+#: ../../../gpu-programming/execution-model.md:19
 msgid ""
-"A kernel launch specifies two things: how many blocks in the grid (the "
-"**grid dimensions**) and how many threads in each block (the **block "
-"dimensions**). The hardware then groups every 32 consecutive threads into "
-"warps automatically -- you never create warps explicitly."
+"You specify the **grid dimensions** (blocks per grid) and **block "
+"dimensions** (threads per block) at launch; the hardware automatically "
+"groups every 32 consecutive threads into warps."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:25
+msgid ""
+"A 2x2 grid of thread blocks, each holding 256 threads arranged as 8 warps of "
+"32 lanes, alongside their cuda-oxide accessors."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:30
+msgid "Thread Indexing in cuda-oxide"
 msgstr ""
 
 #: ../../../gpu-programming/execution-model.md:32
 msgid ""
-"The three-level CUDA thread hierarchy. A 2×2 grid of blocks, each containing "
-"256 threads arranged in 8 warps of 32. The bottom legend maps CUDA concepts "
-"to their cuda-oxide API equivalents."
+"Inside a kernel, each thread computes which element(s) it owns using "
+"`cuda_device::thread`:"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:37
-msgid "Thread indexing in cuda-oxide"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:39
-msgid ""
-"Inside a kernel, every thread needs to know *which* element it should work "
-"on. CUDA provides built-in variables (`threadIdx`, `blockIdx`, `blockDim`, "
-"`gridDim`); cuda-oxide wraps these in the `cuda_device::thread` module:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:43
+#: ../../../gpu-programming/execution-model.md:34
 msgid ""
 "use cuda_device::{DisjointSlice, kernel, thread};\n"
 "\n"
@@ -149,402 +140,241 @@ msgid ""
 "}\n"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:56
-msgid ""
-"`thread::index_1d()` computes `blockIdx.x * blockDim.x + threadIdx.x`. It "
-"maps threads to distinct array elements when grid and block Y/Z dimensions "
-"are 1. That is the common shape for 1D data-parallel kernels; a `domain = 1` "
-"prepared launch proves it."
+#: ../../../gpu-programming/execution-model.md:47
+msgid "`cuda-oxide` API"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:61
-msgid ""
-"For cases where you need individual components, cuda-oxide exposes the raw "
-"accessors:"
+#: ../../../gpu-programming/execution-model.md:47
+msgid "CUDA C++ Equivalent"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:64
-msgid "cuda-oxide API"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:64
-msgid "Equivalent CUDA C++"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:64
+#: ../../../gpu-programming/execution-model.md:47
 msgid "Returns"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:66
+#: ../../../gpu-programming/execution-model.md:49
 msgid "`thread::index_1d()`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:66
+#: ../../../gpu-programming/execution-model.md:49
 msgid "`blockIdx.x * blockDim.x + threadIdx.x`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:66
-msgid "Global 1D thread index"
+#: ../../../gpu-programming/execution-model.md:49
+msgid "Typed 1D `ThreadIndex` witness"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:67
+#: ../../../gpu-programming/execution-model.md:50
 msgid "`thread::threadIdx_x()`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:67
+#: ../../../gpu-programming/execution-model.md:50
 msgid "`threadIdx.x`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:67
-msgid "Thread's position within its block"
+#: ../../../gpu-programming/execution-model.md:50
+msgid "Thread position within its block"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:68
+#: ../../../gpu-programming/execution-model.md:51
 msgid "`thread::blockIdx_x()`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:68
+#: ../../../gpu-programming/execution-model.md:51
 msgid "`blockIdx.x`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:68
-msgid "Block's position within the grid"
+#: ../../../gpu-programming/execution-model.md:51
+msgid "Block position within the grid"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:69
+#: ../../../gpu-programming/execution-model.md:52
 msgid "`thread::blockDim_x()`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:69
+#: ../../../gpu-programming/execution-model.md:52
 msgid "`blockDim.x`"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:69
-msgid "Number of threads per block (x)"
+#: ../../../gpu-programming/execution-model.md:52
+msgid "Threads per block along X"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:72
+#: ../../../gpu-programming/execution-model.md:54
 msgid ""
-"For multi-dimensional indexing (e.g., 2D matrix operations), use "
-"`threadIdx_y()`, `blockIdx_y()`, and `blockDim_y()` alongside the `_x` "
-"variants to compute row/column indices."
+"`thread::index_1d()` maps threads to distinct elements when grid and block "
+"`Y` and `Z` dimensions are 1 (proved on the host by a `domain = 1` "
+"`PreparedLaunch`). For 2D and 3D kernels, combine the `_x()`, `_y()`, and "
+"`_z()` accessors, or use `thread::index_2d::<STRIDE>()` / "
+"`thread::index_2d_runtime(&slice)`."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:58
+msgid "Warps and Branch Divergence"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:60
+msgid ""
+"All 32 lanes of a warp share one instruction counter (**SIMT**: Single "
+"Instruction, Multiple Thread). When all 32 lanes take the same branch, the "
+"warp runs at full throughput; when lanes split across `if` / `else` arms "
+"(**branch divergence**), the hardware masks off inactive lanes, executes "
+"each taken path in turn, and reconverges:"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:66
+msgid ""
+"Left: uniform control flow executes in one pass across all 32 lanes. Right: "
+"odd/even branch divergence serializes the two arms before reconverging."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:69
+msgid ""
+"**Warp-uniform branches are free**: Conditions like `if warp::warp_id() == "
+"0` or `if block_idx < limit` evaluate identically across all 32 lanes of a "
+"warp."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:70
+msgid ""
+"**Boundary guards only diverge in the tail warp**: In `if i < n`, every full "
+"interior warp takes the `true` path together; only the final partial warp "
+"masks off out-of-range lanes."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:71
+msgid ""
+"**Avoid lane-alternating branches in hot loops**: Patterns like `if "
+"thread::threadIdx_x() % 2 == 0` split every warp in half on every iteration."
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:75
+msgid "SM Scheduling and Occupancy"
 msgstr ""
 
 #: ../../../gpu-programming/execution-model.md:77
-msgid "Warps and SIMT execution"
+msgid ""
+"The GPU hardware scheduler assigns thread blocks to **Streaming "
+"Multiprocessors (SMs)** as resources free up. Blocks run in any order, so "
+"launching far more blocks than the GPU has SMs is normal and lets the same "
+"kernel scale from a laptop GPU to a datacenter GPU:"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:79
+#: ../../../gpu-programming/execution-model.md:83
 msgid ""
-"A **warp** is the fundamental scheduling unit on NVIDIA GPUs. Every 32 "
-"consecutive threads in a block form one warp, and all 32 threads in a warp "
-"execute the **same instruction** at the **same time** -- but on **different "
-"data**. This model is called **SIMT** (Single Instruction, Multiple Thread)."
+"Eight thread blocks scheduled across four SMs; queued blocks launch "
+"automatically as earlier blocks finish and release registers and shared "
+"memory."
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:84
+#: ../../../gpu-programming/execution-model.md:86
 msgid ""
-"When all threads in a warp follow the same control-flow path, the warp "
-"achieves full throughput. When threads diverge (different threads take "
-"different `if` branches), the hardware serializes the paths: it executes one "
-"branch with some threads masked off, then the other branch, then "
-"reconverges. This is called **branch divergence** and it directly reduces "
-"throughput."
+"How many blocks can reside on one SM at the same time (**occupancy**) is "
+"bounded by whichever SM pool fills up first:"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:94
-msgid ""
-"Left: uniform execution where all 32 threads run the same instruction in one "
-"cycle. Right: branch divergence where even and odd threads take different "
-"paths, requiring two serial passes."
+#: ../../../gpu-programming/execution-model.md:88
+msgid "SM Resource"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:88
+msgid "Typical Cap (Ampere / Blackwell)"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:88
+msgid "Controlled By"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:90
+msgid "Resident threads"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:90
+msgid "1,536 to 2,048 per SM"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:90
+msgid "`block_dim`"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:91
+msgid "32-bit registers"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:91
+msgid "65,536 per SM"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:91
+msgid "Kernel register usage"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:92
+msgid "Shared memory"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:92
+msgid "Up to 164-228 KB per SM"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:92
+msgid "`SharedArray` / `shared_mem_bytes`"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:93
+msgid "Resident blocks"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:93
+msgid "16 to 32 per SM"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:93
+msgid "Grid & block dimensions"
+msgstr ""
+
+#: ../../../gpu-programming/execution-model.md:97
+msgid "Launch Configuration and Tail Bounds"
 msgstr ""
 
 #: ../../../gpu-programming/execution-model.md:99
-msgid "Why this matters"
+msgid ""
+"On the host, `LaunchConfig1D` (with `#[launch_contract]`) or raw "
+"`LaunchConfig` sets grid and block sizes:"
 msgstr ""
 
 #: ../../../gpu-programming/execution-model.md:101
 msgid ""
-"You don't need to think about warps to write *correct* kernels -- cuda-oxide "
-"handles the details. But understanding SIMT helps you write *fast* ones:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:104
-msgid ""
-"**Prefer uniform control flow.** When all threads in a warp evaluate the "
-"same branch, there is no divergence penalty."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:106
-msgid ""
-"**Data-dependent branches are fine** as long as nearby threads (those in the "
-"same warp) tend to take the same path."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:108
-msgid ""
-"**Avoid thread-ID-based branching** like `if thread::threadIdx_x() % 2 == 0` "
-"inside hot loops -- this guarantees every warp diverges."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:112
-msgid ""
-"[CUDA Programming Guide -- SIMT Architecture](https://docs.nvidia.com/cuda/"
-"cuda-programming-guide/#simt-architecture) for the full hardware "
-"specification of warp execution and reconvergence."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:116
-msgid "Hardware mapping"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:118
-msgid ""
-"When you launch a kernel, the GPU's hardware scheduler assigns each block to "
-"a **Streaming Multiprocessor** (SM). Multiple blocks can run concurrently on "
-"the same SM -- the exact number depends on the block's resource usage "
-"(registers, shared memory, threads)."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:123
-msgid ""
-"The key insight: **you control the grid and block dimensions; the hardware "
-"controls everything else.** You never specify which SM runs which block, or "
-"in what order blocks execute. This separation is what lets the same kernel "
-"scale from a laptop GPU with a handful of SMs to a data-center GPU with 100+."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:132
-msgid ""
-"Eight blocks assigned to four SMs by the GPU scheduler. Each SM has its own "
-"warp schedulers, CUDA cores, and shared memory/L1 cache. Blocks 4-7 (dashed "
-"arrows) run after blocks 0-3 complete or are queued alongside them if "
-"resources permit."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:138
-msgid "What limits concurrency"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:140
-msgid ""
-"Each SM has a fixed pool of resources. A block is assigned to an SM only if "
-"the SM has enough of *all* of the following:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:143
-msgid "Resource"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:143
-msgid "Typical limit (Ampere)"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:143
-msgid "Controlled by"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:145
-msgid "Threads"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:145
-msgid "2048 per SM"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:145
-msgid "`block_dim`"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:146
-msgid "Registers"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:146
-msgid "65536 per SM"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:146
-msgid "Compiler allocation"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:147
-msgid "Shared memory"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:147
-msgid "164 KB per SM (configurable)"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:147
-msgid "`shared_mem_bytes`"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:148
-msgid "Block slots"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:148
-msgid "32 per SM"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:148
-msgid "Grid size"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:150
-msgid ""
-"When a block finishes, its resources are freed and the scheduler immediately "
-"assigns a queued block to that SM. This is why launching *more* blocks than "
-"the GPU has SMs is not just okay -- it's the normal and expected pattern."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:155
-msgid ""
-"[CUDA Programming Guide -- Hardware Implementation](https://docs.nvidia.com/"
-"cuda/cuda-programming-guide/#hardware-implementation) for architecture-"
-"specific SM resource limits and occupancy calculations."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:159
-msgid "Launch configuration"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:161
-msgid ""
-"On the host side, `LaunchConfig` tells the runtime how to shape the grid:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:163
-msgid ""
-"use cuda_core::LaunchConfig;\n"
+"use cuda_core::{LaunchConfig, LaunchConfig1D};\n"
 "\n"
-"// Quick 1D launch: 256 threads per block, enough blocks to cover N "
-"elements\n"
-"let cfg = LaunchConfig::for_num_elems(N as u32);\n"
+"// Contract-checked 1D config: ceil(N / 256) blocks of 256 threads, 0 "
+"dynamic smem\n"
+"let cfg_checked = LaunchConfig1D::new((n as u32).div_ceil(256), 256, 0);\n"
+"\n"
+"// Or raw 1D/2D config (requires an `unsafe` launch call)\n"
+"let cfg_raw = LaunchConfig::for_num_elems(n as u32);\n"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:170
-msgid ""
-"`for_num_elems` uses a block size of 256 and computes the grid size via "
-"ceiling division -- the right default for most element-wise kernels. For "
-"more control, construct `LaunchConfig` directly:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:174
-msgid ""
-"let cfg = LaunchConfig {\n"
-"    grid_dim: (4, 4, 1),      // 4×4 = 16 blocks\n"
-"    block_dim: (16, 16, 1),   // 16×16 = 256 threads per block\n"
-"    shared_mem_bytes: 0,       // no dynamic shared memory\n"
-"};\n"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:182
-msgid ""
-"Then pass it to the generated raw launch method. The call is unsafe because "
-"`LaunchConfig` itself does not prove that hidden Y/Z dimensions are inactive:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:185
-msgid ""
-"// SAFETY: `for_num_elems` is 1D and all three buffers contain N elements.\n"
-"unsafe {\n"
-"    module.vecadd(\n"
-"        &stream,\n"
-"        LaunchConfig::for_num_elems(N as u32),\n"
-"        &a_dev,\n"
-"        &b_dev,\n"
-"        &mut c_dev,\n"
-"    )\n"
-"}\n"
-".expect(\"Kernel launch failed\");\n"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:199
-msgid "Or with the async API:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:201
-msgid ""
-"// SAFETY: this is 1D, buffers contain N elements, and module/scheduler "
-"share a context.\n"
-"unsafe {\n"
-"    module.vecadd_async(\n"
-"        LaunchConfig::for_num_elems(N as u32),\n"
-"        &a_dev,\n"
-"        &b_dev,\n"
-"        &mut c_dev,\n"
-"    )\n"
-"}?\n"
-".sync()?;\n"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:216
+#: ../../../gpu-programming/execution-model.md:113
 msgid "Choosing block size"
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:218
-msgid "The block size is the single most important tuning knob:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:220
+#: ../../../gpu-programming/execution-model.md:115
 msgid ""
-"**256 threads** is a safe default. It balances occupancy (multiple blocks "
-"per SM) with register pressure on most architectures."
+"**256 threads** (8 warps) is a solid default for elementwise and reduction "
+"kernels, balancing SM occupancy against per-thread register budget."
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:222
+#: ../../../gpu-programming/execution-model.md:116
 msgid ""
-"**Powers of 2** (128, 256, 512) align naturally with warp boundaries and "
-"avoid wasting threads."
+"**Keep block sizes a multiple of 32** (such as 128, 256, or 512) so every "
+"allocated warp is full."
 msgstr ""
 
-#: ../../../gpu-programming/execution-model.md:224
-msgid "**Too small** (< 128) may leave warp schedulers underutilized."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:225
+#: ../../../gpu-programming/execution-model.md:117
 msgid ""
-"**Too large** (1024) uses the full block thread limit, which may reduce the "
-"number of concurrent blocks per SM."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:228
-msgid ""
-"The grid size follows from the block size and the problem size: `grid_x = (N "
-"+ block_x - 1) / block_x`. This is exactly what "
-"`LaunchConfig::for_num_elems` computes."
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:232
-msgid "Bounds checking"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:234
-msgid ""
-"Because the grid size is rounded up, some threads will have indices beyond "
-"the array length. cuda-oxide's `DisjointSlice` handles this safely -- "
-"`get_mut` returns `None` for out-of-bounds indices, so those threads simply "
-"do nothing:"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:238
-msgid ""
-"#[kernel]\n"
-"pub fn vecadd(a: &[f32], b: &[f32], mut c: DisjointSlice<f32>) {\n"
-"    let idx = thread::index_1d();\n"
-"    let i = idx.get();\n"
-"    if let Some(c_elem) = c.get_mut(idx) {   // out-of-bounds threads skip\n"
-"        *c_elem = a[i] + b[i];\n"
-"    }\n"
-"}\n"
-msgstr ""
-
-#: ../../../gpu-programming/execution-model.md:249
-msgid ""
-"This is a deliberate departure from CUDA C++, where bounds-checking is the "
-"programmer's responsibility. cuda-oxide's approach eliminates an entire "
-"class of out-of-bounds memory bugs at the cost of a single branch (which is "
-"uniform across the warp for all but the last block)."
+"**Guard the rounded-up tail**: Because `div_ceil(256)` rounds the grid up to "
+"a whole block, trailing threads in the last block have `idx >= n`. "
+"`DisjointSlice::get_mut(idx)` returns `None` for those threads automatically "
+"so they exit cleanly without writing out of bounds."
 msgstr ""

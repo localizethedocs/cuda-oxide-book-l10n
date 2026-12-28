@@ -8,10 +8,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -84,8 +85,8 @@ msgstr ""
 
 #: ../../../cute/contracts.md:21
 msgid ""
-"`sm_100a`, `sm_103a`, `sm_107a`, or `sm_120a`; `tcgen05` on `sm_100a`/`103a`/"
-"`107a`; SM107 `MXF8F6F4` on `sm_107a`; MXF4 `mma.sync` on `sm_120a`"
+"sm_100a, sm_103a, sm_107a, or sm_120a; tcgen05 on sm_100a/`103a`/`107a`; "
+"SM107 `MXF8F6F4` on sm_107a; MXF4 mma.sync on sm_120a"
 msgstr ""
 
 #: ../../../cute/contracts.md:22

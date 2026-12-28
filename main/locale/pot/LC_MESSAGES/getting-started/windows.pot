@@ -8,10 +8,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cuda-oxide \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:24+0000\n"
+"POT-Creation-Date: 2026-12-28 18:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,63 +23,65 @@ msgstr ""
 
 #: ../../../getting-started/windows.md:3
 msgid ""
-"`cuda-oxide` supports `x86_64-pc-windows-msvc` on Windows 10 22H2 and "
-"Windows 11. For Linux, see [Installation](installation.md)."
+"cuda-oxide supports `x86_64-pc-windows-msvc` on Windows 10 22H2 and Windows "
+"11. For Linux, see [Installation](installation.md)."
 msgstr ""
 
-#: ../../../getting-started/windows.md:6
+#: ../../../getting-started/windows.md:5
 msgid "Requirements"
 msgstr ""
 
-#: ../../../getting-started/windows.md:8
-msgid "NVIDIA GPU and a driver compatible with the installed CUDA Toolkit."
+#: ../../../getting-started/windows.md:7
+msgid ""
+"NVIDIA GPU and a driver compatible with the installed CUDA Toolkit (R580+ "
+"for CUDA 13.x)."
 msgstr ""
 
-#: ../../../getting-started/windows.md:9
+#: ../../../getting-started/windows.md:8
 msgid ""
 "[CUDA Toolkit 13.0+](https://docs.nvidia.com/cuda/cuda-installation-guide-"
-"microsoft-windows/) (including `nvcc`, `libNVVM`, `nvJitLink`, and `cuRAND` "
+"microsoft-windows/) (including nvcc, libNVVM, nvJitLink, and `cuRAND` "
 "headers)."
 msgstr ""
 
-#: ../../../getting-started/windows.md:10
+#: ../../../getting-started/windows.md:9
 msgid ""
 "Visual Studio 2022 or newer with MSVC x64 Build Tools, Windows SDK, and C++ "
 "Clang tools (`libclang.dll` and `lld-link.exe`)."
 msgstr ""
 
-#: ../../../getting-started/windows.md:11
+#: ../../../getting-started/windows.md:10
 msgid ""
-"Rust 1.99.1 (`x86_64-pc-windows-msvc`) with `rust-src`, `rustc-dev`, `rust-"
-"analyzer`, `rustfmt`, `clippy`, and `llvm-tools`."
+"Rust 1.99.1 (`x86_64-pc-windows-msvc`) with rust-src, rustc-dev, `rust-"
+"analyzer`, rustfmt, clippy, and llvm-tools."
 msgstr ""
 
-#: ../../../getting-started/windows.md:12
+#: ../../../getting-started/windows.md:11
 msgid "`libffi:x64-windows` installed via `vcpkg`."
 msgstr ""
 
-#: ../../../getting-started/windows.md:14
+#: ../../../getting-started/windows.md:13
 msgid "Install the pinned Rust toolchain and components:"
 msgstr ""
 
-#: ../../../getting-started/windows.md:16
+#: ../../../getting-started/windows.md:15
 msgid ""
 "rustup toolchain install 1.99.1\n"
 "rustup component add rust-src rustc-dev rust-analyzer rustfmt clippy llvm-"
 "tools --toolchain 1.99.1\n"
 msgstr ""
 
-#: ../../../getting-started/windows.md:21
+#: ../../../getting-started/windows.md:20
 msgid "CUDA and LLVM Environment"
 msgstr ""
 
-#: ../../../getting-started/windows.md:23
+#: ../../../getting-started/windows.md:22
 msgid ""
 "Point `CUDA_PATH` / `CUDA_TOOLKIT_PATH` at your installed CUDA Toolkit and "
 "`LIBCLANG_PATH` at your LLVM/Clang `bin` directory:"
 msgstr ""
 
-#: ../../../getting-started/windows.md:25
+#: ../../../getting-started/windows.md:24
 msgid ""
 "$env:CUDA_PATH = \"C:\\Program Files\\NVIDIA GPU Computing "
 "Toolkit\\CUDA\\v13.2\"\n"
@@ -88,17 +91,17 @@ msgid ""
 "$env:LIBCLANG_PATH;$env:PATH\"\n"
 msgstr ""
 
-#: ../../../getting-started/windows.md:32
-msgid "Build from Source"
+#: ../../../getting-started/windows.md:31
+msgid "Build and Verify"
 msgstr ""
 
-#: ../../../getting-started/windows.md:34
+#: ../../../getting-started/windows.md:33
 msgid ""
-"Open a Developer PowerShell for VS 2022 (x64) and install `libffi:x64-"
-"windows` with `vcpkg`:"
+"Open a Developer PowerShell for VS 2022 (x64), install `libffi:x64-windows`, "
+"and run `doctor` + `vecadd`:"
 msgstr ""
 
-#: ../../../getting-started/windows.md:36
+#: ../../../getting-started/windows.md:35
 msgid ""
 "$env:VCPKG_ROOT = \"C:\\vcpkg\"\n"
 "& \"$env:VCPKG_ROOT\\vcpkg.exe\" install libffi:x64-windows\n"
@@ -109,27 +112,25 @@ msgid ""
 "cargo oxide run vecadd\n"
 msgstr ""
 
-#: ../../../getting-started/windows.md:46
-msgid ""
-"For a build-only check without a GPU, run `scripts/smoketest.ps1 -BuildOnly` "
-"from `cuda-oxide/`:"
+#: ../../../getting-started/windows.md:45
+msgid "For a build-only check on a machine without a GPU, run:"
 msgstr ""
 
-#: ../../../getting-started/windows.md:48
+#: ../../../getting-started/windows.md:47
 msgid ".\\scripts\\smoketest.ps1 -BuildOnly\n"
 msgstr ""
 
-#: ../../../getting-started/windows.md:52
+#: ../../../getting-started/windows.md:51
 msgid "Compute Sanitizer on Windows (WDDM)"
 msgstr ""
 
-#: ../../../getting-started/windows.md:54
+#: ../../../getting-started/windows.md:53
 msgid ""
-"When running `cargo oxide sanitize` on a Windows GPU using the WDDM driver "
+"Before running `cargo oxide sanitize` on a Windows GPU using the WDDM driver "
 "model, enable the WDDM debugger interface once from an elevated "
 "Administrator prompt:"
 msgstr ""
 
-#: ../../../getting-started/windows.md:56
+#: ../../../getting-started/windows.md:55
 msgid "& \"$env:CUDA_PATH\\compute-sanitizer\\EnableDebuggerInterface.bat\"\n"
 msgstr ""
